@@ -397,6 +397,18 @@ public class PdfCopy extends PdfWriter {
 			*/
         }
     }
+    // Get a form field parent. There is an additional check to make
+    // sure the parent is really another form field, since some inputs
+    // in the wild have pointers to wrong parents.
+    // See https://gitlab.com/pdftk-java/pdftk/-/issues/124
+    public PdfIndirectReference getParent(PdfDictionary annot) {
+        PdfIndirectReference parent_ref= annot.getAsIndirectObject(PdfName.PARENT);
+        if (parent_ref == null) return null;
+        PdfDictionary parent = annot.getAsDict(PdfName.PARENT);
+        if (parent == null) return null;
+        if (!parent.contains(PdfName.KIDS)) return null;
+        return parent_ref;
+    }
     /**
      * Add an imported page to our output
      * @param iPage an imported page
@@ -467,12 +479,11 @@ public class PdfCopy extends PdfWriter {
 									//
 									// dig upwards, parent-wise; replace annot as we go with the
 									// top-most form field dictionary
-									PdfIndirectReference parent_ref=
-										(PdfIndirectReference)annot.get(PdfName.PARENT);
-									while( parent_ref!= null && parent_ref.isIndirect() ) {
+									while( true ) {
+										PdfIndirectReference parent_ref= getParent(annot);
+										if (parent_ref == null) break;
 										annot_ref= parent_ref;
 										annot= (PdfDictionary)PdfReader.getPdfObject(annot_ref);
-										parent_ref= (PdfIndirectReference)annot.get(PdfName.PARENT);
 
 										tt_obj= PdfReader.getPdfObject(annot.get(PdfName.T));
 										if( tt_obj!= null && tt_obj.isString() ) {
@@ -590,12 +601,11 @@ public class PdfCopy extends PdfWriter {
 									// we have a form field
 
 									// dig upwards, parent-wise
-									PdfIndirectReference parent_ref=
-										(PdfIndirectReference)annot.get(PdfName.PARENT);
-									while( parent_ref!= null && parent_ref.isIndirect() ) {
+									while( true ) {
+										PdfIndirectReference parent_ref= getParent(annot);
+										if (parent_ref == null) break;
 										annot_ref= parent_ref;
 										annot= (PdfDictionary)PdfReader.getPdfObject(annot_ref);
-										parent_ref= (PdfIndirectReference)annot.get(PdfName.PARENT);
 									}
 								
 									RefKey annot_key= new RefKey(annot_ref);
