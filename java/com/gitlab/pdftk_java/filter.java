@@ -138,7 +138,13 @@ class filter {
           // maybe it's xfdf?
           try {
             xfdf_reader_p = new XfdfReader(new ByteArrayInputStream(buffer));
-          } catch (IOException ioe2_p) { // file open error
+          } catch (IOException | RuntimeException ioe2_p) { // file open error
+            // A RuntimeException may occur if the input looks like an
+            // XML file but does not contain an XFDF tag. Probably it
+            // should be an IOException for consistency for
+            // SimpleXMLDocHandler, and certainly not an unchecked
+            // exception. See
+            // https://gitlab.com/pdftk-java/pdftk/-/issues/125
             System.err.println("Error: Failed read form data on stdin.");
             return ErrorCode.ERROR;
           }
