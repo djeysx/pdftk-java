@@ -222,7 +222,8 @@ class cat {
                 // use the greater base version or the greater extension level
 
                 PdfName base_version_p =
-                    (PdfName) reader_p.getPdfObject(dev_exts_p.get(PdfName.BASEVERSION));
+                    new PdfName(
+                        reader_p.getPdfObject(dev_exts_p.get(PdfName.BASEVERSION)).toString());
                 PdfNumber ext_level_p =
                     (PdfNumber) reader_p.getPdfObject(dev_exts_p.get(PdfName.EXTENSIONLEVEL));
 
