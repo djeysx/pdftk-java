@@ -204,6 +204,10 @@ public class FdfReader extends PdfReader {
                     return new String(b, "GBK");
                 else if (encoding.equals(PdfName.BIGFIVE))
                     return new String(b, "Big5");
+                else if (encoding.equals(PdfName.UTF_8))
+                    return new String(b, "UTF-8");
+                else if (encoding.equals(PdfName.UTF_16))
+                    return new String(b, "UTF-16");
             }
             catch (Exception e) {
             }
