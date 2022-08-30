@@ -29,13 +29,12 @@ to the documentation of your package manager for instructions.
 are older than 3.0.4, which fixed many crashes. Consider
 updating to an unstable package with a more recent version.
 
-:warning: As of May 2021 homebrew packages do not yet support M1
-chips; a temporary alternative is to [install an Intel version of
 homebrew](https://gitlab.com/pdftk-java/pdftk/-/issues/89#note_576347882)
 alongside the M1 version.
 
-A third-party [docker image](https://hub.docker.com/r/minidocks/pdftk)
-based on a native image is also available.
+Third party Docker images are available from
+https://hub.docker.com/r/pdftk/pdftk and
+https://hub.docker.com/r/minidocks/pdftk.
 
 ### Pre-built binaries
 
@@ -45,6 +44,7 @@ available:
 
  - [Standalone jar](https://gitlab.com/api/v4/projects/5024297/packages/generic/pdftk-java/v3.3.2/pdftk-all.jar), including dependencies. Requires a JRE at runtime.
  - :warning: **Experimental** [Native Image](https://gitlab.com/api/v4/projects/5024297/packages/generic/pdftk-java/v3.3.2/pdftk) for x86_64 GNU/Linux systems. Does not require any runtime dependencies.
+ - :warning: **Experimental, third party** [Native Image](https://gitlab.com/pdftk-java/pdftk/uploads/2b32d1c2f855f92cea379f566a882ac3/native-image.zip) for aarch64/M1 macOS systems. Does not require any runtime dependencies. Note this image was built by a third party and is not verified (see #129).
 
 ## Dependencies
 
