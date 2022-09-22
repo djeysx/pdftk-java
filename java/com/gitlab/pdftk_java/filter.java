@@ -40,6 +40,7 @@ import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
 import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNumber;
 import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfObject;
 import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
+import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfRectangle;
 import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfStamperImp;
 import com.gitlab.pdftk_java.com.lowagie.text.pdf.XfdfReader;
 import java.awt.geom.AffineTransform;
