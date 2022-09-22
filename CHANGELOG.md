@@ -1,3 +1,17 @@
+## [3.3.3] - 2022-09-22
+
+### Added
+ - Support UTF-8 encoded FDF files
+
+### Changed
+ - Preserve external links originating from stamps
+
+### Fixed
+ - Crash reading invalid bookmarks
+ - Detect invalid parent entries in root form fields
+ - Crash reading invalid XFDF forms
+ - Crashes with non-conforming inputs 
+
 ## [3.3.2] - 2021-12-20
 
 ### Fixed
