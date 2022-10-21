@@ -719,8 +719,16 @@ class report {
     }
   }
 
+  static class DanglingObject {
+    PdfObject o;
+  }
+
   static void ReportPageLabels(
-      PrintStream ofs, PdfDictionary numtree_node_p, PdfReader reader_p, boolean utf8_b)
+      PrintStream ofs,
+      PdfDictionary numtree_node_p,
+      PdfReader reader_p,
+      boolean utf8_b,
+      DanglingObject dangling_p)
         // if *numtree_node_p has Nums, report them;
         // else if *numtree_node_p has Kids, recurse
         // output 1-based page numbers; that's what we do for bookmarks
@@ -729,11 +737,23 @@ class report {
     if (nums_p != null && nums_p.isArray()) {
       // report page numbers
 
+      // This array should be even, but seen odd in the wild.
+      // https://gitlab.com/pdftk-java/pdftk/-/issues/144
+      // If the array is odd-length, we add the last element to the
+      // beginning of the next array.
       ArrayList<PdfObject> labels_p = ((PdfArray) nums_p).getArrayList();
+      if (dangling_p != null && dangling_p.o != null) {
+        labels_p.add(0, dangling_p.o);
+        dangling_p.o = null;
+      }
       for (Iterator<PdfObject> labels_ii = labels_p.iterator(); labels_ii.hasNext(); ) {
 
         // label index
         PdfObject index_p = reader_p.getPdfObject(labels_ii.next());
+        if (!labels_ii.hasNext()) {
+          dangling_p.o = index_p;
+          return;
+        }
 
         // label dictionary
         PdfObject label_po = reader_p.getPdfObject(labels_ii.next());
@@ -783,14 +803,14 @@ class report {
       PdfObject kids_p = reader_p.getPdfObject(numtree_node_p.get(PdfName.KIDS));
       if (kids_p != null && kids_p.isArray()) {
 
+        dangling_p = new DanglingObject();
         ArrayList<PdfObject> kids_ar_p = ((PdfArray) kids_p).getArrayList();
         for (PdfObject kids_ii : kids_ar_p) {
 
           PdfObject kid_p = reader_p.getPdfObject(kids_ii);
           if (kid_p != null && kid_p.isDictionary()) {
-
             // recurse
-            ReportPageLabels(ofs, (PdfDictionary) kid_p, reader_p, utf8_b);
+            ReportPageLabels(ofs, (PdfDictionary) kid_p, reader_p, utf8_b, dangling_p);
           } else { // error
             ofs.println("[PDFTK ERROR: INVALID kid_p]");
           }
@@ -928,7 +948,7 @@ class report {
         PdfObject pagelabels_p = reader_p.getPdfObject(catalog_p.get(PdfName.PAGELABELS));
         if (pagelabels_p != null && pagelabels_p.isDictionary()) {
 
-          ReportPageLabels(ofs, (PdfDictionary) pagelabels_p, reader_p, utf8_b);
+          ReportPageLabels(ofs, (PdfDictionary) pagelabels_p, reader_p, utf8_b, null);
         }
       } else { // error
         System.err.println("pdftk Error in ReportOnPdf(): couldn't find catalog (2);");
