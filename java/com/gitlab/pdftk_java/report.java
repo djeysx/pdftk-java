@@ -706,12 +706,11 @@ class report {
         if (0 < key_len
             && value_p.isString()
             && 0 < ((PdfString) value_p).toUnicodeString().length()) { // ouput
-          ofs.println(data_import.PdfInfo.BEGIN_MARK);
+          ofs.println(PdfInfo.BEGIN_MARK);
 
-          ofs.println(data_import.PdfInfo.KEY_LABEL + " " + OutputPdfName(key_p, utf8_b));
+          ofs.println(PdfInfo.KEY_LABEL + " " + OutputPdfName(key_p, utf8_b));
 
-          ofs.println(
-              data_import.PdfInfo.VALUE_LABEL + " " + OutputPdfString((PdfString) value_p, utf8_b));
+          ofs.println(PdfInfo.VALUE_LABEL + " " + OutputPdfString((PdfString) value_p, utf8_b));
         }
       }
 
