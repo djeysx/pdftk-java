@@ -1,7 +1,7 @@
 /*
  *   This file is part of the pdftk port to java
  *
- *   Copyright (c) Marc Vinyals 2017-2018
+ *   Copyright (c) Marc Vinyals 2017-2023
  *
  *   The program is a java port of PDFtk, the PDF Toolkit
  *   Copyright (c) 2003-2013 Steward and Lee, LLC
@@ -233,7 +233,7 @@ public class pdftk {
     System.out.println(
         "pdftk port to java " + PDFTK_VER + " a Handy Tool for Manipulating PDF Documents");
     System.out.println(
-        "Copyright (c) 2017-2018 Marc Vinyals - https://gitlab.com/pdftk-java/pdftk");
+        "Copyright (c) 2017-2023 Marc Vinyals - https://gitlab.com/pdftk-java/pdftk");
     System.out.println("Copyright (c) 2003-2013 Steward and Lee, LLC.");
     System.out.println("pdftk includes a modified version of the iText library.");
     System.out.println("Copyright (c) 1999-2009 Bruno Lowagie, Paulo Soares, et al.");
