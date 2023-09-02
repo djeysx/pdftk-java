@@ -1450,6 +1450,8 @@ public class AcroFields {
         	return false;
         }
         String[] options = getListOptionExport(name);
+        if (options == null)
+            return false;
         PdfArray array = new PdfArray();
         for (int i = 0; i < value.length; i++) {
         	for (int j = 0; j < options.length; j++) {
