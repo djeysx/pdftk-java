@@ -23,13 +23,10 @@
 package com.gitlab.pdftk_java;
 
 import com.gitlab.pdftk_java.com.lowagie.text.Rectangle;
-import java.text.NumberFormat;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 class LoadableRectangle {
-  static final NumberFormat c_format = NumberFormat.getInstance(Locale.ROOT);
 
   Rectangle rr = null;
 
@@ -91,13 +88,13 @@ class LoadableRectangle {
 
   static String position(Rectangle r) {
     if (r == null) return "";
-    return c_format.format(r.left())
+    return Float.toString(r.left())
         + " "
-        + c_format.format(r.bottom())
+        + Float.toString(r.bottom())
         + " "
-        + c_format.format(r.right())
+        + Float.toString(r.right())
         + " "
-        + c_format.format(r.top());
+        + Float.toString(r.top());
   }
 
   String dimensions() {
@@ -106,6 +103,6 @@ class LoadableRectangle {
 
   static String dimensions(Rectangle r) {
     if (r == null) return "";
-    return c_format.format(r.right() - r.left()) + " " + c_format.format(r.top() - r.bottom());
+    return Float.toString(r.right() - r.left()) + " " + Float.toString(r.top() - r.bottom());
   }
 }
