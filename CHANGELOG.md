@@ -1,3 +1,9 @@
+## [3.4.0-SNAPSHOT] - 2026-06-28
+
+### Changed
+ - Build with java 21
+ - Build with maven
+
 ## [3.3.3] - 2022-09-22
 
 ### Added

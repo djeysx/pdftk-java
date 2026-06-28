@@ -16,3 +16,4 @@ test/files/*.aux
 test/files/*.gz
 test/files/*.log
 test/files/*.out
+/target/

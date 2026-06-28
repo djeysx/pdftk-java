@@ -1,3 +1,17 @@
+This a fork of pdftk-java that seem to bee abandoned.
+
+I will try to modernize the projet and evaluate the interest of merging pull request from original pdftk-java
+
+# Build
+
+- Java 21
+- mvn clean package
+
+---
+---
+
+# Old Readme
+
 This is a port of [pdftk](https://www.pdflabs.com/tools/pdftk-server/)
 into Java. 
 
