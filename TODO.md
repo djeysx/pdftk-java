@@ -1,5 +1,4 @@
 # TODO
-- Analyse use of resources com.gitlab...
 
 ## Build
 - Update resources with messages.pl
@@ -7,4 +6,3 @@
 
 ## Licence
  - Update sources licence prolog with my contribution
- - 

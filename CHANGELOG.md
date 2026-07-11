@@ -1,14 +1,14 @@
 ## [3.4.0-SNAPSHOT] - 2026-07-11
 
 ### Added
- - Dependency with openPdf
+ - Based on openPdf
  
 ### Changed
  - Build with java 21
  - Build with maven
 
 ### Removed
- - Copy of old lowagi pdf
+ - Copy of old lowagi lib. code and resources
 
 ## [3.3.3] - 2022-09-22
 
