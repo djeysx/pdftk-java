@@ -22,9 +22,12 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfPageLabels;
+import org.openpdf.text.pdf.PdfArray;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfPageLabels;
+import org.openpdf.text.pdf.PdfString;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -93,13 +96,28 @@ class PdfPageLabel {
   }
 
   static PdfDictionary BuildPageLabels(ArrayList<PdfPageLabel> pagelabels_data) {
-    PdfPageLabels pagelabels = new PdfPageLabels();
+    // Build a number tree manually (flat /Nums array) for the PageLabels dict.
+    PdfArray nums = new PdfArray();
     for (PdfPageLabel pagelabel : pagelabels_data) {
-      int num_style = NumberingStyle.fromString.get(pagelabel.m_num_style).value;
-      pagelabels.addPageLabel(
-          pagelabel.m_new_index, num_style, pagelabel.m_prefix, pagelabel.m_start);
+      // key: 0-based physical page index
+      nums.add(new PdfNumber(pagelabel.m_new_index - 1));
+      // value: label dict
+      PdfDictionary labelDict = new PdfDictionary();
+      NumberingStyle style = NumberingStyle.fromString.get(pagelabel.m_num_style);
+      if (style != null && style.tag != null) {
+        labelDict.put(PdfName.S, style.tag);
+      }
+      if (pagelabel.m_prefix != null && !pagelabel.m_prefix.isEmpty()) {
+        labelDict.put(PdfName.P, new PdfString(pagelabel.m_prefix));
+      }
+      if (pagelabel.m_start != 1) {
+        labelDict.put(PdfName.ST, new PdfNumber(pagelabel.m_start));
+      }
+      nums.add(labelDict);
     }
-    return pagelabels.getDictionary();
+    PdfDictionary result = new PdfDictionary();
+    result.put(PdfName.NUMS, nums);
+    return result;
   }
 
   boolean loadPrefix(String buff) {

@@ -22,27 +22,28 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.DocumentException;
-import com.gitlab.pdftk_java.com.lowagie.text.FontFactory;
-import com.gitlab.pdftk_java.com.lowagie.text.Rectangle;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.AcroFields;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.FdfReader;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PRIndirectReference;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfAnnotation;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfArray;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfBoolean;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfContentByte;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfCopy;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfImportedPage;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfIndirectReference;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNumber;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfObject;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfRectangle;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfStamperImp;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.XfdfReader;
+import com.gitlab.pdftk_java.pdf.RichTextUtils;
+import com.gitlab.pdftk_java.pdf.XfdfReaderExt;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.FontFactory;
+import org.openpdf.text.Rectangle;
+import org.openpdf.text.pdf.AcroFields;
+import org.openpdf.text.pdf.FdfReader;
+import org.openpdf.text.pdf.PRIndirectReference;
+import org.openpdf.text.pdf.PdfAnnotation;
+import org.openpdf.text.pdf.PdfArray;
+import org.openpdf.text.pdf.PdfBoolean;
+import org.openpdf.text.pdf.PdfContentByte;
+import org.openpdf.text.pdf.PdfCopy;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfImportedPage;
+import org.openpdf.text.pdf.PdfIndirectReference;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfObject;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.PdfRectangle;
+import org.openpdf.text.pdf.PdfStamper;
 import java.awt.geom.AffineTransform;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -128,7 +129,7 @@ class filter {
     // try opening the FDF file before we get too involved;
     // if input is stdin ("-"), don't pass it to both the FDF and XFDF readers
     FdfReader fdf_reader_p = null;
-    XfdfReader xfdf_reader_p = null;
+    XfdfReaderExt xfdf_reader_p = null;
     if (m_form_data_filename.equals("PROMPT")) {
       // handle case where user enters '-' or (empty) at the prompt
       m_form_data_filename =
@@ -144,7 +145,7 @@ class filter {
         } catch (IOException ioe_p) { // file open error
           // maybe it's xfdf?
           try {
-            xfdf_reader_p = new XfdfReader(new ByteArrayInputStream(buffer));
+            xfdf_reader_p = new XfdfReaderExt(buffer);
           } catch (IOException | RuntimeException ioe2_p) { // file open error
             // A RuntimeException may occur if the input looks like an
             // XML file but does not contain an XFDF tag. Probably it
@@ -164,7 +165,7 @@ class filter {
         } catch (IOException ioe_p) { // file open error
           // maybe it's xfdf?
           try {
-            xfdf_reader_p = new XfdfReader(m_form_data_filename);
+            xfdf_reader_p = new XfdfReaderExt(m_form_data_filename);
           } catch (IOException ioe2_p) { // file open error
             System.err.println("Error: Failed to open form data file: ");
             System.err.println("   " + m_form_data_filename);
@@ -212,7 +213,7 @@ class filter {
 
     // drop the xfa?
     if (session.m_output_drop_xfa_b) {
-      PdfDictionary catalog_p = input_reader_p.catalog;
+      PdfDictionary catalog_p = input_reader_p.getCatalog();
       if (catalog_p != null && catalog_p.isDictionary()) {
 
         PdfObject acro_form_p = input_reader_p.getPdfObject(catalog_p.get(PdfName.ACROFORM));
@@ -225,15 +226,14 @@ class filter {
 
     // drop the xmp?
     if (session.m_output_drop_xmp_b) {
-      PdfDictionary catalog_p = input_reader_p.catalog;
+      PdfDictionary catalog_p = input_reader_p.getCatalog();
       if (catalog_p != null) {
         catalog_p.remove(PdfName.METADATA);
       }
     }
 
     //
-    PdfStamperImp writer_p =
-        new PdfStamperImp(input_reader_p, ofs_p, '\0', false /* append mode */);
+    PdfStamper writer_p = new PdfStamper(input_reader_p, ofs_p);
 
     data_import.HashMapMutable more_info = new data_import.HashMapMutable();
 
@@ -298,6 +298,7 @@ class filter {
     } else {
       remove_marks_from_pages(input_reader_p);
     }
+    session.prepare_readers();
     session.prepare_writer(writer_p);
 
     // fill form fields?
@@ -307,19 +308,12 @@ class filter {
         AcroFields fields_p = writer_p.getAcroFields();
         fields_p.setGenerateAppearances(true); // have iText create field appearances
         if (m_replacement_font != null) {
-          boolean valid_font = fields_p.setReplacementFont(m_replacement_font);
-          if (!valid_font) {
-            FontFactory.registerDirectories();
-            valid_font = fields_p.setReplacementFont(m_replacement_font);
-          }
-          if (!valid_font) {
-            System.err.println("Warning: could not find replacement font.");
-            ret_val = ErrorCode.WARNING;
-          }
+          // OpenPDF uses addSubstitutionFont(BaseFont) — font-by-name substitution not directly supported
+          System.err.println("Warning: replacement_font option not yet supported with OpenPDF.");
         }
-        if ((fdf_reader_p != null && fields_p.setFields(fdf_reader_p))
+        if ((fdf_reader_p != null && RichTextUtils.setFieldsWithRichText(fields_p, fdf_reader_p))
             || (xfdf_reader_p != null
-                && fields_p.setFields(xfdf_reader_p))) { // Rich Text input found
+                && RichTextUtils.setFieldsWithRichText(fields_p, xfdf_reader_p))) { // Rich Text input found
 
           // set the PDF so that Acrobat will create appearances;
           // this might appear contradictory to our setGenerateAppearances( true ) call,
@@ -339,7 +333,7 @@ class filter {
 
     // cue viewer to render form field appearances?
     if (m_output_need_appearances_b) {
-      PdfDictionary catalog_p = input_reader_p.catalog;
+      PdfDictionary catalog_p = input_reader_p.getCatalog();
       if (catalog_p != null && catalog_p.isDictionary()) {
         PdfObject acro_form_p = input_reader_p.getPdfObject(catalog_p.get(PdfName.ACROFORM));
         if (acro_form_p != null && acro_form_p.isDictionary()) {
@@ -361,8 +355,6 @@ class filter {
       Rectangle mark_page_size_p = null;
       int mark_page_rotation = 0;
       ArrayList<PdfDictionary> mark_annots = new ArrayList();
-      PdfCopy copy = new PdfCopy(writer_p);
-      copy.setFromReader(mark_p);
 
       // iterate over document's pages, adding mark_page as
       // a layer above (stamp) or below (watermark) the page content;
@@ -395,20 +387,20 @@ class filter {
           doc_page_size_p = doc_page_size_p.rotate();
         }
 
-        float h_scale = doc_page_size_p.width() / mark_page_size_p.width();
-        float v_scale = doc_page_size_p.height() / mark_page_size_p.height();
+        float h_scale = doc_page_size_p.getWidth() / mark_page_size_p.getWidth();
+        float v_scale = doc_page_size_p.getHeight() / mark_page_size_p.getHeight();
         float mark_scale = (h_scale < v_scale) ? h_scale : v_scale;
 
         float h_trans =
             (float)
-                (doc_page_size_p.left()
-                    - mark_page_size_p.left() * mark_scale
-                    + (doc_page_size_p.width() - mark_page_size_p.width() * mark_scale) / 2.0);
+                (doc_page_size_p.getLeft()
+                    - mark_page_size_p.getLeft() * mark_scale
+                    + (doc_page_size_p.getWidth() - mark_page_size_p.getWidth() * mark_scale) / 2.0);
         float v_trans =
             (float)
-                (doc_page_size_p.bottom()
-                    - mark_page_size_p.bottom() * mark_scale
-                    + (doc_page_size_p.height() - mark_page_size_p.height() * mark_scale) / 2.0);
+                (doc_page_size_p.getBottom()
+                    - mark_page_size_p.getBottom() * mark_scale
+                    + (doc_page_size_p.getHeight() - mark_page_size_p.getHeight() * mark_scale) / 2.0);
 
         PdfContentByte content_byte_p =
             (background_b) ? writer_p.getUnderContent(ii) : writer_p.getOverContent(ii);
@@ -424,7 +416,7 @@ class filter {
                 mark_scale,
                 0,
                 h_trans,
-                v_trans + mark_page_size_p.height() * mark_scale
+                v_trans + mark_page_size_p.getHeight() * mark_scale
               };
         } else if (mark_page_rotation == 180) {
           trans =
@@ -433,8 +425,8 @@ class filter {
                 0,
                 0,
                 -1 * mark_scale,
-                h_trans + mark_page_size_p.width() * mark_scale,
-                v_trans + mark_page_size_p.height() * mark_scale
+                h_trans + mark_page_size_p.getWidth() * mark_scale,
+                v_trans + mark_page_size_p.getHeight() * mark_scale
               };
         } else if (mark_page_rotation == 270) {
           trans =
@@ -443,7 +435,7 @@ class filter {
                 mark_scale,
                 -1 * mark_scale,
                 0,
-                h_trans + mark_page_size_p.width() * mark_scale,
+                h_trans + mark_page_size_p.getWidth() * mark_scale,
                 v_trans
               };
         }
@@ -453,12 +445,14 @@ class filter {
         }
 
         for (PdfDictionary annot : mark_annots) {
-          PdfAnnotation new_annot = new PdfAnnotation(writer_p, null);
+          PdfAnnotation new_annot = new PdfAnnotation(writer_p.getWriter(), null);
           new_annot.putAll(annot);
           for (Object key : new_annot.getKeys()) {
             Object value = new_annot.get((PdfName) key);
             if (value instanceof PRIndirectReference) {
-              PdfIndirectReference ind = copy.copyIndirect((PRIndirectReference) value);
+              // Resolve the indirect reference from the mark reader and re-add to the writer
+              PdfObject resolved = mark_p.getPdfObject(((PRIndirectReference) value).getNumber());
+              PdfIndirectReference ind = writer_p.getWriter().addToBody(resolved).getIndirectReference();
               new_annot.put((PdfName) key, ind);
             }
           }
@@ -479,7 +473,7 @@ class filter {
     // attach file to document?
     if (!session.m_input_attach_file_filename.isEmpty()) {
       attachments attachments = new attachments(session);
-      attachments.attach_files(input_reader_p, writer_p);
+      attachments.attach_files(input_reader_p, writer_p.getWriter());
     }
 
     // performed in add_reader(), but this eliminates objects after e.g. drop_xfa,
@@ -487,7 +481,12 @@ class filter {
     input_reader_p.removeUnusedObjects();
 
     // done; write output
-    writer_p.close(more_info.dict);
+    if (more_info.dict != null) {
+      @SuppressWarnings("unchecked")
+      java.util.Map<String, String> infoMap = (java.util.Map<String, String>) more_info.dict;
+      writer_p.setInfoDictionary(infoMap);
+    }
+    writer_p.close();
     return ret_val;
   }
 }

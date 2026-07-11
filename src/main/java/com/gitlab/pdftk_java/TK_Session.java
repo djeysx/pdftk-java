@@ -22,13 +22,16 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.DocumentException;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.FdfWriter;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNumber;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfWriter;
+import com.gitlab.pdftk_java.pdf.PdfStreamUtils;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.pdf.AcroFields;
+import org.openpdf.text.pdf.FdfWriter;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.PdfStamper;
+import org.openpdf.text.pdf.PdfWriter;
 import java.io.FileNotFoundException;
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -122,14 +125,14 @@ class TK_Session {
   boolean m_cat_full_pdfs_b = true; // we are merging entire docs, not select pages
 
   enum encryption_strength {
-    none_enc(PdfWriter.INVALID_ENCRYPTION, PdfWriter.VERSION_1_2), // 1.1 probably okay, here
+    none_enc(PdfWriter.ENCRYPTION_NONE, PdfWriter.VERSION_1_2), // 1.1 probably okay, here
     rc4_40_enc(PdfWriter.STANDARD_ENCRYPTION_40, PdfWriter.VERSION_1_3), // 1.1 probably okay, here
     rc4_128_enc(PdfWriter.STANDARD_ENCRYPTION_128, PdfWriter.VERSION_1_4),
     aes128_enc(PdfWriter.ENCRYPTION_AES_128, PdfWriter.VERSION_1_6);
     final int value;
-    final char pdf_version;
+    final String pdf_version;
 
-    encryption_strength(int value, char pdf_version) {
+    encryption_strength(int value, String pdf_version) {
       this.value = value;
       this.pdf_version = pdf_version;
     }
@@ -1002,45 +1005,45 @@ class TK_Session {
         case perm_printing_k:
           // if both perm_printing_k and perm_degraded_printing_k
           // are given, then perm_printing_k wins;
-          m_output_user_perms |= PdfWriter.AllowPrinting;
+          m_output_user_perms |= PdfWriter.ALLOW_PRINTING;
           break;
         case perm_modify_contents_k:
           // Acrobat 5 and 6 don't set both bits, even though
           // they both respect AllowModifyContents --> AllowAssembly;
           // so, no harm in this;
-          m_output_user_perms |= (PdfWriter.AllowModifyContents | PdfWriter.AllowAssembly);
+          m_output_user_perms |= (PdfWriter.ALLOW_MODIFY_CONTENTS | PdfWriter.ALLOW_ASSEMBLY);
           break;
         case perm_copy_contents_k:
           // Acrobat 5 _does_ allow the user to allow copying contents
           // yet hold back screen reader perms; this is counter-intuitive,
           // and Acrobat 6 does not allow Copy w/o SceenReaders;
-          m_output_user_perms |= (PdfWriter.AllowCopy | PdfWriter.AllowScreenReaders);
+          m_output_user_perms |= (PdfWriter.ALLOW_COPY | PdfWriter.ALLOW_SCREENREADERS);
           break;
         case perm_modify_annotations_k:
-          m_output_user_perms |= (PdfWriter.AllowModifyAnnotations | PdfWriter.AllowFillIn);
+          m_output_user_perms |= (PdfWriter.ALLOW_MODIFY_ANNOTATIONS | PdfWriter.ALLOW_FILL_IN);
           break;
         case perm_fillin_k:
-          m_output_user_perms |= PdfWriter.AllowFillIn;
+          m_output_user_perms |= PdfWriter.ALLOW_FILL_IN;
           break;
         case perm_screen_readers_k:
-          m_output_user_perms |= PdfWriter.AllowScreenReaders;
+          m_output_user_perms |= PdfWriter.ALLOW_SCREENREADERS;
           break;
         case perm_assembly_k:
-          m_output_user_perms |= PdfWriter.AllowAssembly;
+          m_output_user_perms |= PdfWriter.ALLOW_ASSEMBLY;
           break;
         case perm_degraded_printing_k:
-          m_output_user_perms |= PdfWriter.AllowDegradedPrinting;
+          m_output_user_perms |= PdfWriter.ALLOW_DEGRADED_PRINTING;
           break;
         case perm_all_k:
           m_output_user_perms =
-              (PdfWriter.AllowPrinting
+              (PdfWriter.ALLOW_PRINTING
                   | // top quality printing
-                  PdfWriter.AllowModifyContents
-                  | PdfWriter.AllowCopy
-                  | PdfWriter.AllowModifyAnnotations
-                  | PdfWriter.AllowFillIn
-                  | PdfWriter.AllowScreenReaders
-                  | PdfWriter.AllowAssembly);
+                  PdfWriter.ALLOW_MODIFY_CONTENTS
+                  | PdfWriter.ALLOW_COPY
+                  | PdfWriter.ALLOW_MODIFY_ANNOTATIONS
+                  | PdfWriter.ALLOW_FILL_IN
+                  | PdfWriter.ALLOW_SCREENREADERS
+                  | PdfWriter.ALLOW_ASSEMBLY);
           break;
 
         default: // error: unexpected matter
@@ -1292,28 +1295,28 @@ class TK_Session {
         //
         // the printing section: Top Quality or Degraded, but not both;
         // AllowPrinting is a superset of both flag settings
-        if ((m_output_user_perms & PdfWriter.AllowPrinting) == PdfWriter.AllowPrinting)
+        if ((m_output_user_perms & PdfWriter.ALLOW_PRINTING) == PdfWriter.ALLOW_PRINTING)
           System.out.println("   ALLOW Top Quality Printing");
-        else if ((m_output_user_perms & PdfWriter.AllowPrinting) == PdfWriter.AllowDegradedPrinting)
+        else if ((m_output_user_perms & PdfWriter.ALLOW_PRINTING) == PdfWriter.ALLOW_DEGRADED_PRINTING)
           System.out.println("   ALLOW Degraded Printing (Top-Quality Printing NOT Allowed)");
         else System.out.println("   Printing NOT Allowed");
-        if ((m_output_user_perms & PdfWriter.AllowModifyContents) == PdfWriter.AllowModifyContents)
+        if ((m_output_user_perms & PdfWriter.ALLOW_MODIFY_CONTENTS) == PdfWriter.ALLOW_MODIFY_CONTENTS)
           System.out.println("   ALLOW Modifying of Contents");
         else System.out.println("   Modifying of Contents NOT Allowed");
-        if ((m_output_user_perms & PdfWriter.AllowCopy) == PdfWriter.AllowCopy)
+        if ((m_output_user_perms & PdfWriter.ALLOW_COPY) == PdfWriter.ALLOW_COPY)
           System.out.println("   ALLOW Copying of Contents");
         else System.out.println("   Copying of Contents NOT Allowed");
-        if ((m_output_user_perms & PdfWriter.AllowModifyAnnotations)
-            == PdfWriter.AllowModifyAnnotations)
+        if ((m_output_user_perms & PdfWriter.ALLOW_MODIFY_ANNOTATIONS)
+            == PdfWriter.ALLOW_MODIFY_ANNOTATIONS)
           System.out.println("   ALLOW Modifying of Annotations");
         else System.out.println("   Modifying of Annotations NOT Allowed");
-        if ((m_output_user_perms & PdfWriter.AllowFillIn) == PdfWriter.AllowFillIn)
+        if ((m_output_user_perms & PdfWriter.ALLOW_FILL_IN) == PdfWriter.ALLOW_FILL_IN)
           System.out.println("   ALLOW Fill-In");
         else System.out.println("   Fill-In NOT Allowed");
-        if ((m_output_user_perms & PdfWriter.AllowScreenReaders) == PdfWriter.AllowScreenReaders)
+        if ((m_output_user_perms & PdfWriter.ALLOW_SCREENREADERS) == PdfWriter.ALLOW_SCREENREADERS)
           System.out.println("   ALLOW Screen Readers");
         else System.out.println("   Screen Readers NOT Allowed");
-        if ((m_output_user_perms & PdfWriter.AllowAssembly) == PdfWriter.AllowAssembly)
+        if ((m_output_user_perms & PdfWriter.ALLOW_ASSEMBLY) == PdfWriter.ALLOW_ASSEMBLY)
           System.out.println("   ALLOW Assembly");
         else System.out.println("   Assembly NOT Allowed");
       }
@@ -1350,15 +1353,17 @@ class TK_Session {
     }
   }
 
-  char prepare_writer(PdfWriter writer_p) throws DocumentException {
-    // un/compress output streams?
-    if (m_output_uncompress_b) {
-      writer_p.filterStreams = true;
-      writer_p.compressStreams = false;
-    } else if (m_output_compress_b) {
-      writer_p.filterStreams = false;
-      writer_p.compressStreams = true;
+  // Pre-processes all input reader streams for compress/uncompress before writing.
+  void prepare_readers() {
+    if (!m_output_uncompress_b && !m_output_compress_b) return;
+    for (InputPdf pdf : m_input_pdf) {
+      for (InputPdf.PagesReader pr : pdf.m_readers) {
+        PdfStreamUtils.processAllStreams(pr.second, m_output_uncompress_b, m_output_compress_b);
+      }
     }
+  }
+
+  String prepare_writer(PdfWriter writer_p) throws DocumentException {
 
     // encrypt output?
     if (m_output_encryption_strength != encryption_strength.none_enc
@@ -1377,6 +1382,21 @@ class TK_Session {
     }
 
     return m_output_encryption_strength.pdf_version;
+  }
+
+  void prepare_writer(PdfStamper stamper_p) throws DocumentException {
+    if (m_output_encryption_strength != encryption_strength.none_enc
+        || !m_output_owner_pw.isEmpty()
+        || !m_output_user_pw.isEmpty()) {
+      if (m_output_encryption_strength == encryption_strength.none_enc) {
+        m_output_encryption_strength = encryption_strength.aes128_enc;
+      }
+      stamper_p.setEncryption(
+          m_output_user_pw_pdfdoc,
+          m_output_owner_pw_pdfdoc,
+          m_output_user_perms,
+          m_output_encryption_strength.value);
+    }
   }
 
   ErrorCode create_output() {
@@ -1484,11 +1504,21 @@ class TK_Session {
             OutputStream ofs_p = pdftk.get_output_stream(m_output_filename, m_ask_about_warnings_b);
             if (ofs_p != null) {
               FdfWriter writer_p = new FdfWriter();
-              input_reader_p.getAcroFields().exportAsFdf(writer_p);
+              AcroFields acroFields = input_reader_p.getAcroFields();
+              // Export ALL fields including those with null V (unlike exportAsFdf which skips them)
+              for (String name : acroFields.getAllFields().keySet()) {
+                String value = acroFields.getField(name);
+                if (value == null) value = "";
+                int fieldType = acroFields.getFieldType(name);
+                if (fieldType == AcroFields.FIELD_TYPE_TEXT
+                    || fieldType == AcroFields.FIELD_TYPE_LIST
+                    || fieldType == AcroFields.FIELD_TYPE_COMBO) {
+                  writer_p.setFieldAsString(name, value);
+                } else {
+                  writer_p.setFieldAsName(name, value);
+                }
+              }
               writer_p.writeTo(ofs_p);
-              // no writer_p->close() function
-
-              // delete writer_p; // OK? GC? -- NOT okay!
             } else { // error: get_output_stream() reports error
               return ErrorCode.ERROR;
             }

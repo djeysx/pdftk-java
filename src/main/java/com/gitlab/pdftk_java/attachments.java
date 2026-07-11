@@ -22,25 +22,26 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.Rectangle;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PRStream;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfAnnotation;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfArray;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfFileSpecification;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfIndirectReference;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNameTree;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNumber;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfObject;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfString;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfWriter;
+import org.openpdf.text.Rectangle;
+import org.openpdf.text.pdf.PRStream;
+import org.openpdf.text.pdf.PdfAnnotation;
+import org.openpdf.text.pdf.PdfArray;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfFileSpecification;
+import org.openpdf.text.pdf.PdfIndirectReference;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNameTree;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfObject;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.PdfString;
+import org.openpdf.text.pdf.PdfWriter;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -175,8 +176,8 @@ class attachments {
           if (page_p != null && page_p.isDictionary()) {
 
             Rectangle crop_box_p = input_reader_p.getCropBox(m_input_attach_file_pagenum);
-            float corner_top = crop_box_p.top() - margin;
-            float corner_left = crop_box_p.left() + margin;
+            float corner_top = crop_box_p.getTop() - margin;
+            float corner_left = crop_box_p.getLeft() + margin;
 
             PdfObject annots_po = input_reader_p.getPdfObject(page_p.get(PdfName.ANNOTS));
             boolean annots_new_b = false;
@@ -187,14 +188,14 @@ class attachments {
             if (annots_po.isArray()) {
               // grab corner_top and corner_left from the bottom right of the newest annot
               PdfArray annots_p = (PdfArray) annots_po;
-              ArrayList<PdfObject> annots_array_p = annots_p.getArrayList();
+              List<PdfObject> annots_array_p = annots_p.getElements();
               for (PdfObject ii : annots_array_p) {
                 PdfObject annot_p = input_reader_p.getPdfObject(ii);
                 if (annot_p != null && annot_p.isDictionary()) {
                   PdfObject annot_bbox_p =
                       input_reader_p.getPdfObject(((PdfDictionary) annot_p).get(PdfName.RECT));
                   if (annot_bbox_p != null && annot_bbox_p.isArray()) {
-                    ArrayList<PdfObject> bbox_array_p = ((PdfArray) annot_bbox_p).getArrayList();
+                    List<PdfObject> bbox_array_p = ((PdfArray) annot_bbox_p).getElements();
                     if (bbox_array_p.size() == 4) {
                       corner_top = ((PdfNumber) bbox_array_p.get(1)).floatValue();
                       corner_left = ((PdfNumber) bbox_array_p.get(2)).floatValue();
@@ -210,11 +211,11 @@ class attachments {
                 String filename = drop_path(vit);
 
                 // wrap our location over page bounds, if needed
-                if (crop_box_p.right() < corner_left + trans) {
-                  corner_left = crop_box_p.left() + margin;
+                if (crop_box_p.getRight() < corner_left + trans) {
+                  corner_left = crop_box_p.getLeft() + margin;
                 }
-                if (corner_top - trans < crop_box_p.bottom()) {
-                  corner_top = crop_box_p.top() - margin;
+                if (corner_top - trans < crop_box_p.getBottom()) {
+                  corner_top = crop_box_p.getTop() - margin;
                 }
 
                 Rectangle annot_bbox_p =
@@ -250,7 +251,7 @@ class attachments {
           System.err.println(" is not present in the input PDF.");
         }
       } else { // attach to document using the EmbeddedFiles name tree
-        PdfDictionary catalog_p = input_reader_p.catalog; // to top, Root dict
+        PdfDictionary catalog_p = input_reader_p.getCatalog(); // to top, Root dict
         if (catalog_p != null && catalog_p.isDictionary()) {
 
           // the Names dict
@@ -273,12 +274,12 @@ class attachments {
             // the EmbeddedFiles name tree (ref. 1.5, sec. 3.8.5), which is a dict at top
             PdfObject emb_files_tree_p =
                 input_reader_p.getPdfObject(names_p.get(PdfName.EMBEDDEDFILES));
-            HashMap<String, PdfIndirectReference> emb_files_map_p = null;
+            HashMap<String, PdfObject> emb_files_map_p = null;
             boolean emb_files_tree_new_b = false;
             if (emb_files_tree_p != null) { // read current name tree of attachments into a map
               emb_files_map_p = PdfNameTree.readTree((PdfDictionary) emb_files_tree_p);
             } else { // create material
-              emb_files_map_p = new HashMap<String, PdfIndirectReference>();
+              emb_files_map_p = new HashMap<String, PdfObject>();
               emb_files_tree_new_b = true;
             }
 
@@ -367,7 +368,7 @@ class attachments {
     String output_pathname = normalize_pathname(m_output_filename);
 
     { // unpack document attachments
-      PdfDictionary catalog_p = input_reader_p.catalog; // to top, Root dict
+      PdfDictionary catalog_p = input_reader_p.getCatalog(); // to top, Root dict
       if (catalog_p != null && catalog_p.isDictionary()) {
 
         // the Names dict
@@ -377,7 +378,7 @@ class attachments {
           // the EmbeddedFiles name tree (ref. 1.5, sec. 3.8.5), which is a dict at top
           PdfObject emb_files_tree_p =
               input_reader_p.getPdfObject(((PdfDictionary) names_p).get(PdfName.EMBEDDEDFILES));
-          HashMap<Object, PdfObject> emb_files_map_p = null;
+          HashMap<String, PdfObject> emb_files_map_p = null;
           if (emb_files_tree_p != null && emb_files_tree_p.isDictionary()) {
             // read current name tree of attachments into a map
             emb_files_map_p = PdfNameTree.readTree((PdfDictionary) emb_files_tree_p);
@@ -408,7 +409,7 @@ class attachments {
           PdfObject annots_p = input_reader_p.getPdfObject(page_p.get(PdfName.ANNOTS));
           if (annots_p != null && annots_p.isArray()) {
 
-            ArrayList<PdfObject> annots_array_p = ((PdfArray) annots_p).getArrayList();
+            List<PdfObject> annots_array_p = ((PdfArray) annots_p).getElements();
             for (PdfObject jj : annots_array_p) {
               PdfObject annot_po = input_reader_p.getPdfObject(jj);
               if (annot_po != null && annot_po.isDictionary()) {

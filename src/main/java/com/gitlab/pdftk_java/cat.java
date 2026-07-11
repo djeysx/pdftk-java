@@ -22,17 +22,18 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.Document;
-import com.gitlab.pdftk_java.com.lowagie.text.DocumentException;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfCopy;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfImportedPage;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfIndirectReference;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNumber;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfObject;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfWriter;
+import com.gitlab.pdftk_java.pdf.PdfCopyWithFileId;
+import org.openpdf.text.Document;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.pdf.PdfCopy;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfImportedPage;
+import org.openpdf.text.pdf.PdfIndirectReference;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfObject;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.PdfWriter;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -58,8 +59,8 @@ class cat {
     m_output_keep_final_id_b = session.m_output_keep_final_id_b;
   }
 
-  static char GetPdfVersionChar(PdfObject version_p) {
-    char version_cc = PdfWriter.VERSION_1_4; // default
+  static String GetPdfVersionString(PdfObject version_p) {
+    String version_cc = PdfWriter.VERSION_1_4; // default
 
     if (version_p == null) return version_cc;
 
@@ -71,14 +72,12 @@ class cat {
       }
     }
 
-    if (version_p.equals(PdfName.VERSION_1_4)) version_cc = PdfWriter.VERSION_1_4;
-    else if (version_p.equals(PdfName.VERSION_1_5)) version_cc = PdfWriter.VERSION_1_5;
-    else if (version_p.equals(PdfName.VERSION_1_6)) version_cc = PdfWriter.VERSION_1_6;
-    else if (version_p.equals(PdfName.VERSION_1_7)) version_cc = PdfWriter.VERSION_1_7;
-    else if (version_p.equals(PdfName.VERSION_1_3)) version_cc = PdfWriter.VERSION_1_3;
-    else if (version_p.equals(PdfName.VERSION_1_2)) version_cc = PdfWriter.VERSION_1_2;
-    else if (version_p.equals(PdfName.VERSION_1_1)) version_cc = PdfWriter.VERSION_1_1;
-    else if (version_p.equals(PdfName.VERSION_1_0)) version_cc = PdfWriter.VERSION_1_0;
+    if (version_p.equals(PdfWriter.PDF_VERSION_1_4)) version_cc = PdfWriter.VERSION_1_4;
+    else if (version_p.equals(PdfWriter.PDF_VERSION_1_5)) version_cc = PdfWriter.VERSION_1_5;
+    else if (version_p.equals(PdfWriter.PDF_VERSION_1_6)) version_cc = PdfWriter.VERSION_1_6;
+    else if (version_p.equals(PdfWriter.PDF_VERSION_1_7)) version_cc = PdfWriter.VERSION_1_7;
+    else if (version_p.equals(PdfWriter.PDF_VERSION_1_3)) version_cc = PdfWriter.VERSION_1_3;
+    else if (version_p.equals(PdfWriter.PDF_VERSION_1_2)) version_cc = PdfWriter.VERSION_1_2;
 
     return version_cc;
   }
@@ -160,12 +159,13 @@ class cat {
     if (ofs_p == null) { // file open error
       return ErrorCode.ERROR;
     }
-    PdfCopy writer_p = new PdfCopy(output_doc_p, ofs_p);
+    PdfCopyWithFileId writer_p = new PdfCopyWithFileId(output_doc_p, ofs_p);
 
     output_doc_p.addCreator(TK_Session.creator);
 
+    session.prepare_readers();
     // update to suit any features that we add, e.g. encryption;
-    char max_version_cc = session.prepare_writer(writer_p);
+    String max_version_cc = session.prepare_writer(writer_p);
 
     // copy file ID?
     if (m_output_keep_first_id_b || m_output_keep_final_id_b) {
@@ -196,7 +196,7 @@ class cat {
       // PDF version number
 
       // version in header
-      if (max_version_cc < reader_p.getPdfVersion()) max_version_cc = reader_p.getPdfVersion();
+      if (max_version_cc.compareTo(reader_p.getPdfVersion()) < 0) max_version_cc = reader_p.getPdfVersion();
 
       // version override in catalog; used only if greater than header version, per PDF
       // spec;
@@ -204,9 +204,9 @@ class cat {
       if (catalog_p.contains(PdfName.VERSION)) {
 
         PdfObject version_p = reader_p.getPdfObject(catalog_p.get(PdfName.VERSION));
-        char version_cc = GetPdfVersionChar(version_p);
+        String version_cc = GetPdfVersionString(version_p);
 
-        if (max_version_cc < version_cc) max_version_cc = version_cc;
+        if (max_version_cc.compareTo(version_cc) < 0) max_version_cc = version_cc;
       }
 
       ////
@@ -218,21 +218,11 @@ class cat {
           PdfDictionary extensions_p = (PdfDictionary) extensions_po;
 
           // iterate over developers
-          Set<PdfObject> keys_p = extensions_p.getKeys();
-          for (PdfObject kit : keys_p) {
+          Set<PdfName> keys_p = extensions_p.getKeys();
+          for (PdfName kit : keys_p) {
             // We need to be defensive about object types
             // cf https://gitlab.com/pdftk-java/pdftk/-/issues/127
-            PdfObject developer_po = reader_p.getPdfObject(kit);
-            PdfName developer_p = null;
-            if (developer_po.isName()) {
-              developer_p = (PdfName) developer_po;
-            } else {
-              try {
-                developer_p = new PdfName(developer_po.toString());
-              } catch (Exception e) {
-                continue;
-              }
-            }
+            PdfName developer_p = kit;
 
             PdfObject dev_exts_po = reader_p.getPdfObject(extensions_p.get(developer_p));
             if (dev_exts_po != null && dev_exts_po.isDictionary()) {
@@ -269,13 +259,13 @@ class cat {
                 }
 
                 if (!ext_base_versions.containsKey(developer_p)
-                    || GetPdfVersionChar(ext_base_versions.get(developer_p))
-                        < GetPdfVersionChar(base_version_po)) {
+                    || GetPdfVersionString(ext_base_versions.get(developer_p))
+                        .compareTo(GetPdfVersionString(base_version_po)) < 0) {
                   // new developer or greater base version
                   ext_base_versions.put(developer_p, base_version_p);
                   ext_levels.put(developer_p, ext_level_i);
-                } else if (GetPdfVersionChar(ext_base_versions.get(developer_p))
-                        == GetPdfVersionChar(base_version_po)
+                } else if (GetPdfVersionString(ext_base_versions.get(developer_p))
+                        .equals(GetPdfVersionString(base_version_po))
                     && ext_levels.get(developer_p) < ext_level_i) {
                   // greater extension level for current base version
                   ext_levels.put(developer_p, ext_level_i);
@@ -295,7 +285,6 @@ class cat {
     // set any pdf version extensions we might have found
     if (!ext_base_versions.isEmpty()) {
       PdfDictionary extensions_dict_p = new PdfDictionary();
-      PdfIndirectReference extensions_ref_p = writer_p.getPdfIndirectReference();
       for (Map.Entry<PdfName, PdfName> it : ext_base_versions.entrySet()) {
         PdfDictionary ext_dict_p = new PdfDictionary();
         ext_dict_p.put(PdfName.BASEVERSION, it.getValue());
@@ -304,8 +293,7 @@ class cat {
         extensions_dict_p.put(it.getKey(), ext_dict_p);
       }
 
-      writer_p.addToBody(extensions_dict_p, extensions_ref_p);
-      writer_p.setExtensions(extensions_ref_p);
+      writer_p.getExtraCatalog().put(PdfName.EXTENSIONS, extensions_dict_p);
     }
 
     if (session.m_operation == keyword.shuffle_k) {
@@ -473,7 +461,7 @@ class cat {
             writer_p.addToBody(after_child_p, after_child_ref_p);
 
           writer_p.addToBody(output_outlines_p, output_outlines_ref_p);
-          writer_p.setOutlines(output_outlines_ref_p);
+          writer_p.getExtraCatalog().put(PdfName.OUTLINES, output_outlines_ref_p);
         }
       }
     }

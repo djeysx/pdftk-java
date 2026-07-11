@@ -22,14 +22,14 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.Rectangle;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PRIndirectReference;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfArray;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNumber;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfObject;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
+import org.openpdf.text.Rectangle;
+import org.openpdf.text.pdf.PRIndirectReference;
+import org.openpdf.text.pdf.PdfArray;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfObject;
+import org.openpdf.text.pdf.PdfReader;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -219,7 +219,7 @@ class data_import {
 
   static PdfArray toPdfArray(Rectangle r) {
     if (r == null) return new PdfArray();
-    return new PdfArray(new float[] {r.left(), r.bottom(), r.right(), r.top()});
+    return new PdfArray(new float[] {r.getLeft(), r.getBottom(), r.getRight(), r.getTop()});
   }
 
   static class HashMapMutable {
@@ -250,7 +250,8 @@ class data_import {
           // build bookmarks
           PdfDictionary outlines_p = new PdfDictionary(PdfName.OUTLINES);
           if (outlines_p != null) {
-            PRIndirectReference outlines_ref_p = reader_p.getPRIndirectReference(outlines_p);
+            // Allocate a new indirect reference in the reader's xref table
+            PRIndirectReference outlines_ref_p = reader_p.addPdfObject(outlines_p);
 
             int num_bookmarks_total =
                 bookmarks.BuildBookmarks(
@@ -276,7 +277,7 @@ class data_import {
         // page labels
         if (!pdf_data.m_pagelabels.isEmpty()) {
           PdfDictionary pagelabels_p = PdfPageLabel.BuildPageLabels(pdf_data.m_pagelabels);
-          PRIndirectReference pagelabels_ref_p = reader_p.getPRIndirectReference(pagelabels_p);
+          PRIndirectReference pagelabels_ref_p = reader_p.addPdfObject(pagelabels_p);
           root_p.put(PdfName.PAGELABELS, pagelabels_ref_p);
         }
 

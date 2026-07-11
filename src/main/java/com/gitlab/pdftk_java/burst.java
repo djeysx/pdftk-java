@@ -22,14 +22,15 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.Document;
-import com.gitlab.pdftk_java.com.lowagie.text.DocumentException;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfCopy;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfImportedPage;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfObject;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
+import com.gitlab.pdftk_java.pdf.PdfCopyWithFileId;
+import org.openpdf.text.Document;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.pdf.PdfCopy;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfImportedPage;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfObject;
+import org.openpdf.text.pdf.PdfReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -100,8 +101,9 @@ class burst {
       }
 
       Document output_doc_p = new Document();
-      PdfCopy writer_p = new PdfCopy(output_doc_p, ofs_p);
+      PdfCopyWithFileId writer_p = new PdfCopyWithFileId(output_doc_p, ofs_p);
 
+      session.prepare_readers();
       session.prepare_writer(writer_p);
 
       output_doc_p.addCreator(TK_Session.creator);
@@ -110,13 +112,13 @@ class burst {
       // Call setFromReader() after open(),
       // otherwise topPageParent is not properly set.
       // See https://gitlab.com/pdftk-java/pdftk/issues/18
-      writer_p.setFromReader(input_reader_p);
+      writer_p.setFromReaderPublic(input_reader_p);
 
       { // copy the Info dictionary metadata
         if (input_info_p != null) {
           PdfDictionary writer_info_p = writer_p.getInfo();
           if (writer_info_p != null) {
-            PdfDictionary info_copy_p = writer_p.copyDictionary(input_info_p);
+            PdfDictionary info_copy_p = writer_p.copyDictionaryPublic(input_info_p);
             if (info_copy_p != null) {
               writer_info_p.putAll(info_copy_p);
             }

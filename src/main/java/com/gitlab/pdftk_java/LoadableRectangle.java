@@ -22,7 +22,7 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.Rectangle;
+import org.openpdf.text.Rectangle;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -83,10 +83,10 @@ class LoadableRectangle {
   static boolean equalPosition(Rectangle r, Rectangle s) {
     return r != null
         && s != null
-        && r.left() == s.left()
-        && r.bottom() == s.bottom()
-        && r.right() == s.right()
-        && r.top() == s.top();
+        && r.getLeft() == s.getLeft()
+        && r.getBottom() == s.getBottom()
+        && r.getRight() == s.getRight()
+        && r.getTop() == s.getTop();
   }
 
   String position() {
@@ -95,13 +95,13 @@ class LoadableRectangle {
 
   static String position(Rectangle r) {
     if (r == null) return "";
-    return c_format.format(r.left())
+    return c_format.format(r.getLeft())
         + " "
-        + c_format.format(r.bottom())
+        + c_format.format(r.getBottom())
         + " "
-        + c_format.format(r.right())
+        + c_format.format(r.getRight())
         + " "
-        + c_format.format(r.top());
+        + c_format.format(r.getTop());
   }
 
   String dimensions() {
@@ -110,6 +110,6 @@ class LoadableRectangle {
 
   static String dimensions(Rectangle r) {
     if (r == null) return "";
-    return c_format.format(r.right() - r.left()) + " " + c_format.format(r.top() - r.bottom());
+    return c_format.format(r.getRight() - r.getLeft()) + " " + c_format.format(r.getTop() - r.getBottom());
   }
 }

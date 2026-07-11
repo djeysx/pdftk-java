@@ -22,16 +22,16 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.Rectangle;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PRStream;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfArray;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfBoolean;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNumber;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfObject;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfString;
+import org.openpdf.text.Rectangle;
+import org.openpdf.text.pdf.PRStream;
+import org.openpdf.text.pdf.PdfArray;
+import org.openpdf.text.pdf.PdfBoolean;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfObject;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.PdfString;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -148,7 +148,7 @@ class report {
     }
 
     void addOptions(PdfReader reader_p, PdfArray opts_p, boolean utf8_b) {
-      ArrayList<PdfObject> opts_a = opts_p.getArrayList();
+      List<PdfObject> opts_a = opts_p.getElements();
       for (PdfObject opts_ii : opts_a) {
         PdfObject opt_p = reader_p.getPdfObject(opts_ii);
         if (opt_p == null) continue;
@@ -157,7 +157,7 @@ class report {
           m_states.add(OutputPdfString((PdfString) opt_p, utf8_b));
         } else if (opt_p.isArray()) {
           // Option is an array (value, display)
-          ArrayList<PdfObject> opt_value_display_p = ((PdfArray) opt_p).getArrayList();
+          List<PdfObject> opt_value_display_p = ((PdfArray) opt_p).getElements();
           ArrayList<String> opt_value_display_a = new ArrayList<String>();
           for (PdfObject subopt_p : opt_value_display_p) {
             if (subopt_p.isString()) {
@@ -258,7 +258,7 @@ class report {
     FormField prev_state = new FormField(acc_state);
     boolean ret_val_b = false;
 
-    ArrayList<PdfObject> kids_p = kids_array_p.getArrayList();
+    List<PdfObject> kids_p = kids_array_p.getElements();
     if (kids_p != null) {
       for (PdfObject kids_ii : kids_p) {
 
@@ -326,7 +326,7 @@ class report {
               acc_state.m_vv.add(maybe_output);
             } else if (pdfs_p.isArray()) {
               // multiple selections
-              ArrayList<PdfObject> vv_p = ((PdfArray) pdfs_p).getArrayList();
+              List<PdfObject> vv_p = ((PdfArray) pdfs_p).getElements();
               for (PdfObject vv_ii : vv_p) {
                 PdfObject pdfs_p_2 = reader_p.getPdfObject(vv_ii);
                 String maybe_output_2 = OutputPdfStringOrName(pdfs_p_2, utf8_b);
@@ -447,7 +447,7 @@ class report {
   }
 
   static void ReportAcroFormFields(PrintStream ofs, PdfReader reader_p, boolean utf8_b) {
-    PdfDictionary catalog_p = reader_p.catalog;
+    PdfDictionary catalog_p = reader_p.getCatalog();
     if (catalog_p != null && catalog_p.isDictionary()) {
 
       PdfObject acro_form_p = reader_p.getPdfObject(catalog_p.get(PdfName.ACROFORM));
@@ -503,7 +503,7 @@ class report {
       if (next_p != null && next_p.isDictionary()) {
         ReportAction(ofs, reader_p, (PdfDictionary) next_p, utf8_b, prefix);
       } else if (next_p != null && next_p.isArray()) {
-        ArrayList<PdfObject> actions_p = ((PdfArray) next_p).getArrayList();
+        List<PdfObject> actions_p = ((PdfArray) next_p).getElements();
         for (PdfObject ii : actions_p) {
           PdfObject next_action_p = reader_p.getPdfObject(ii);
           if (next_action_p != null && next_action_p.isDictionary())
@@ -540,7 +540,7 @@ class report {
     float[] rect = {0.0f, 0.0f, 0.0f, 0.0f};
     PdfObject rect_p = reader_p.getPdfObject(annot_p.get(PdfName.RECT));
     if (rect_p != null && rect_p.isArray()) {
-      ArrayList<PdfObject> rect_al_p = ((PdfArray) rect_p).getArrayList();
+      List<PdfObject> rect_al_p = ((PdfArray) rect_p).getElements();
       if (rect_al_p.size() == 4) {
 
         for (int ii = 0; ii < 4; ++ii) {
@@ -560,13 +560,13 @@ class report {
     float page_crop_height = 0;
     {
       Rectangle page_crop_p = reader_p.getCropBox(page_num);
-      rect[0] = rect[0] - page_crop_p.left();
-      rect[1] = rect[1] - page_crop_p.bottom();
-      rect[2] = rect[2] - page_crop_p.left();
-      rect[3] = rect[3] - page_crop_p.bottom();
+      rect[0] = rect[0] - page_crop_p.getLeft();
+      rect[1] = rect[1] - page_crop_p.getBottom();
+      rect[2] = rect[2] - page_crop_p.getLeft();
+      rect[3] = rect[3] - page_crop_p.getBottom();
 
-      page_crop_width = (float) (page_crop_p.right() - page_crop_p.left());
-      page_crop_height = (float) (page_crop_p.top() - page_crop_p.bottom());
+      page_crop_width = (float) (page_crop_p.getRight() - page_crop_p.getLeft());
+      page_crop_height = (float) (page_crop_p.getTop() - page_crop_p.getBottom());
     }
 
     // create new rect based on page rotation
@@ -612,7 +612,7 @@ class report {
     PdfObject annots_p = reader_p.getPdfObject(page_p.get(PdfName.ANNOTS));
     if (annots_p == null || !annots_p.isArray()) return ret;
 
-    ArrayList<PdfObject> annots_al_p = ((PdfArray) annots_p).getArrayList();
+    List<PdfObject> annots_al_p = ((PdfArray) annots_p).getElements();
 
     for (PdfObject jj : annots_al_p) {
 
@@ -639,10 +639,10 @@ class report {
     ofs.println("NumberOfPages: " + (int) reader_p.getNumberOfPages());
 
     // document base url
-    PdfObject uri_p = reader_p.getPdfObject(reader_p.catalog.get(PdfName.URI));
+    PdfObject uri_p = reader_p.getPdfObject(reader_p.getCatalog().get(PdfName.URI));
     if (uri_p != null && uri_p.isDictionary()) {
 
-      PdfObject base_p = reader_p.getPdfObject(((PdfDictionary) uri_p).get(PdfName.BASE));
+      PdfObject base_p = reader_p.getPdfObject(((PdfDictionary) uri_p).get(new PdfName("Base")));
       if (base_p != null && base_p.isString()) {
         ofs.println("PdfUriBase: " + OutputPdfString((PdfString) base_p, utf8_b));
       }
@@ -740,7 +740,7 @@ class report {
       // https://gitlab.com/pdftk-java/pdftk/-/issues/144
       // If the array is odd-length, we add the last element to the
       // beginning of the next array.
-      ArrayList<PdfObject> labels_p = ((PdfArray) nums_p).getArrayList();
+      List<PdfObject> labels_p = ((PdfArray) nums_p).getElements();
       if (dangling_p != null && dangling_p.o != null) {
         labels_p.add(0, dangling_p.o);
         dangling_p.o = null;
@@ -803,7 +803,7 @@ class report {
       if (kids_p != null && kids_p.isArray()) {
 
         dangling_p = new DanglingObject();
-        ArrayList<PdfObject> kids_ar_p = ((PdfArray) kids_p).getArrayList();
+        List<PdfObject> kids_ar_p = ((PdfArray) kids_p).getElements();
         for (PdfObject kids_ii : kids_ar_p) {
 
           PdfObject kid_p = reader_p.getPdfObject(kids_ii);
@@ -827,13 +827,13 @@ class report {
 
       PdfPageMedia pagemedia = new PdfPageMedia();
       pagemedia.m_number = ii;
-      pagemedia.m_rotation = reader_p.getPageRotation(page_p);
-      pagemedia.m_rect = reader_p.getPageSize(page_p);
-      pagemedia.m_crop = reader_p.getBoxSize(page_p, PdfName.CROPBOX);
+      pagemedia.m_rotation = reader_p.getPageRotation(ii);
+      pagemedia.m_rect = reader_p.getPageSize(ii);
+      pagemedia.m_crop = reader_p.getBoxSize(ii, "crop");
 
       ofs.print(pagemedia);
 
-      PdfString stamptkData_p = page_p.getAsString(PdfName.STAMPTKDATA);
+      PdfString stamptkData_p = page_p.getAsString(new PdfName("STAMPTKDATA"));
       if (stamptkData_p != null) {
         ofs.println("PageMediaStamptkData: " + OutputPdfString(stamptkData_p, utf8_b));
       }
@@ -861,7 +861,7 @@ class report {
           PdfObject id_p = reader_p.getPdfObject(trailer_p.get(PdfName.ID));
           if (id_p != null && id_p.isArray()) {
 
-            ArrayList<PdfObject> id_al_p = ((PdfArray) id_p).getArrayList();
+            List<PdfObject> id_al_p = ((PdfArray) id_p).getElements();
 
             for (int ii = 0; ii < id_al_p.size(); ++ii) {
               ofs.print("PdfID" + ii + ": ");
@@ -892,7 +892,7 @@ class report {
     int numPages = reader_p.getNumberOfPages();
 
     { // number of pages and outlines
-      PdfObject catalog_p = reader_p.catalog;
+      PdfObject catalog_p = reader_p.getCatalog();
       if (catalog_p != null && catalog_p.isDictionary()) {
 
         // number of pages
@@ -941,7 +941,7 @@ class report {
     ReportPageMedia(ofs, numPages, reader_p, utf8_b);
 
     { // page labels (a/k/a logical page numbers)
-      PdfDictionary catalog_p = reader_p.catalog;
+      PdfDictionary catalog_p = reader_p.getCatalog();
       if (catalog_p != null) {
 
         PdfObject pagelabels_p = reader_p.getPdfObject(catalog_p.get(PdfName.PAGELABELS));

@@ -22,8 +22,9 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.exceptions.InvalidPdfException;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
+import org.openpdf.text.exceptions.BadPasswordException;
+import org.openpdf.text.exceptions.InvalidPdfException;
+import org.openpdf.text.pdf.PdfReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -119,7 +120,7 @@ class InputPdf {
 
       m_authorized_b = true; // instead of:  ( !reader->encrypted || reader->ownerPasswordUsed );
 
-      if (open_success_b && reader.encrypted && !reader.ownerPasswordUsed) {
+      if (open_success_b && reader.isEncrypted() && !reader.isOwnerPasswordUsed()) {
         System.err.println("WARNING: The creator of the " + m_role + " PDF:");
         System.err.println("   " + m_filename);
         System.err.println(
@@ -130,6 +131,9 @@ class InputPdf {
       if (!m_authorized_b) {
         open_success_b = false;
       }
+    } catch (BadPasswordException bpe_p) {
+      m_authorized_b = false;
+      open_success_b = false;
     } catch (IOException ioe_p) { // file open error
       String message = ioe_p.getMessage();
       if (message == null) message = "";
@@ -144,6 +148,9 @@ class InputPdf {
         ioe_p.printStackTrace(); // debug
       }
       open_success_b = false;
+    } catch (StackOverflowError e) { // malformed PDF with circular references
+      open_success_b = false;
+      System.err.println("Error: Failed to read PDF (possibly circular page tree): " + m_filename);
     } catch (Throwable t_p) { // unexpected error
       open_success_b = false;
       System.err.println("Error: Unexpected Exception in open_reader()");

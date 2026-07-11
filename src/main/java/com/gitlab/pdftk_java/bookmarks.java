@@ -22,20 +22,21 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PRIndirectReference;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfArray;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDestination;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfDictionary;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfIndirectReference;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfName;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfNumber;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfObject;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfReader;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfString;
-import com.gitlab.pdftk_java.com.lowagie.text.pdf.PdfWriter;
+import org.openpdf.text.pdf.PRIndirectReference;
+import org.openpdf.text.pdf.PdfArray;
+import org.openpdf.text.pdf.PdfDestination;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfIndirectReference;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfObject;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.PdfString;
+import org.openpdf.text.pdf.PdfWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.ListIterator;
 
 class bookmarks {
@@ -67,7 +68,7 @@ class bookmarks {
           // Kids may be Pages or Page Tree Nodes
 
           // iterate over *dict_p's parent's kids until we run into *dict_p
-          ArrayList<PdfObject> kids_p = ((PdfArray) parent_kids_p).getArrayList();
+          List<PdfObject> kids_p = ((PdfArray) parent_kids_p).getElements();
           if (kids_p != null) {
             for (PdfObject kids_ii : kids_p) {
 
@@ -203,7 +204,7 @@ class bookmarks {
         // Named destinations handled by PdfReader::consolidateNamedDestinations
         if (destination_p != null && destination_p.isArray()) {
 
-          ArrayList<PdfObject> array_list_p = ((PdfArray) destination_p).getArrayList();
+          List<PdfObject> array_list_p = ((PdfArray) destination_p).getElements();
           if (array_list_p != null && !array_list_p.isEmpty()) {
 
             PdfObject page_p = reader_p.getPdfObject(array_list_p.get(0));
@@ -308,7 +309,7 @@ class bookmarks {
       ++num_bookmarks;
       ++num_bookmarks_total;
       PdfDictionary bookmark_p = new PdfDictionary();
-      PRIndirectReference bookmark_ref_p = reader_p.getPRIndirectReference(bookmark_p);
+      PRIndirectReference bookmark_ref_p = reader_p.addPdfObject(bookmark_p);
       bookmark_first_ref_p = bookmark_ref_p;
 
       bookmark_p.put(PdfName.PARENT, (PdfObject) parent_ref_p);
@@ -347,7 +348,7 @@ class bookmarks {
       ++num_bookmarks;
       ++num_bookmarks_total;
       PdfDictionary bookmark_p = new PdfDictionary();
-      PRIndirectReference bookmark_ref_p = reader_p.getPRIndirectReference(bookmark_p);
+      PRIndirectReference bookmark_ref_p = reader_p.addPdfObject(bookmark_p);
       if (bookmark_first_ref_p == null) bookmark_first_ref_p = bookmark_ref_p;
 
       bookmark_p.put(PdfName.PARENT, (PdfObject) parent_ref_p);
