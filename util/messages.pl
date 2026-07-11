@@ -4,8 +4,8 @@ use warnings;
 
 open(MANPAGE, "-|", "groff -mman -Tascii -rHY=14 pdftk.1");
 open(DEVNULL, ">", "/dev/null");
-open(SYNOPSIS, ">", "java/com/gitlab/pdftk_java/resources/synopsis.txt");
-open(DESCRIPTION, ">", "java/com/gitlab/pdftk_java/resources/description.txt");
+open(SYNOPSIS, ">", "src/main/resources/synopsis.txt");
+open(DESCRIPTION, ">", "src/main/resources/description.txt");
 my $fh = *DEVNULL;
 my $newlines = 0;
 while(<MANPAGE>) {
