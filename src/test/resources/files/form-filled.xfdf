@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve">
+  <fields>
+    <field name="TextBox1"><value>It was the best of times, it was the worst of times</value></field>
+    <field name="CheckBox1"><value>Yes</value></field>
+    <field name="Radio1"><value>2</value></field>
+  </fields>
+</xfdf>
