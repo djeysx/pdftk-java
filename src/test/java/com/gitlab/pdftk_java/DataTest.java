@@ -41,6 +41,24 @@ public class DataTest extends BlackBox {
   }
 
   @Test
+  public void update_info_utf8_does_not_decode_entities() {
+    String output = tmpDirectory.getRoot().getPath()+"/output.pdf";
+    systemIn.provideLines("InfoBegin", "InfoKey: Title", "InfoValue: caf&#233;");
+    pdftk(TESTFILES_FOLDER + "blank.pdf", "update_info_utf8", "-", "output", output);
+    pdftk(output, "dump_data_utf8");
+    assertThat(systemOut.getLog(), containsString("InfoValue: caf&#233;"));
+  }
+
+  @Test
+  public void update_info_decodes_xml_entities() {
+    String output = tmpDirectory.getRoot().getPath()+"/output2.pdf";
+    systemIn.provideLines("InfoBegin", "InfoKey: Title", "InfoValue: caf&#233;");
+    pdftk(TESTFILES_FOLDER + "blank.pdf", "update_info", "-", "output", output);
+    pdftk(output, "dump_data_utf8");
+    assertThat(systemOut.getLog(), containsString("InfoValue: café"));
+  }
+
+  @Test
   public void update_info_incomplete_record() {
     systemIn.provideLines("InfoBegin", "InfoKey: Title", " ","InfoBegin", "InfoKey: Author", " ");
     pdftk(TESTFILES_FOLDER + "blank.pdf", "update_info", "-", "output", "-");

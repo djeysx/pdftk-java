@@ -30,6 +30,15 @@ public class CryptoTest extends BlackBox {
   }
 
   @Test
+  public void idempotent_rc4_40bit() throws IOException {
+    byte[] expected = slurpBytes(TESTFILES_FOLDER + "blank.pdf");
+    String encrypted = tmpDirectory.getRoot().getPath()+"/encrypted40.pdf";
+    pdftk(TESTFILES_FOLDER + "blank.pdf", "output", encrypted, "encrypt_40bit", "user_pw", "correcthorsebatterystaple");
+    byte[] actual = getPdf(encrypted, "input_pw", "correcthorsebatterystaple", "output", "-");
+    assertPdfEqualsAsSVG(expected, actual);
+  }
+
+  @Test
   public void no_password_fails() {
     String encrypted = tmpDirectory.getRoot().getPath()+"/encrypted.pdf";
     pdftk(TESTFILES_FOLDER + "blank.pdf", "output", encrypted, "user_pw", "correcthorsebatterystaple");

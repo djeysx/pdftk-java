@@ -28,6 +28,7 @@ import org.openpdf.text.DocumentException;
 import org.openpdf.text.FontFactory;
 import org.openpdf.text.Rectangle;
 import org.openpdf.text.pdf.AcroFields;
+import org.openpdf.text.pdf.BaseFont;
 import org.openpdf.text.pdf.FdfReader;
 import org.openpdf.text.pdf.PRIndirectReference;
 import org.openpdf.text.pdf.PdfAnnotation;
@@ -308,8 +309,17 @@ class filter {
         AcroFields fields_p = writer_p.getAcroFields();
         fields_p.setGenerateAppearances(true); // have iText create field appearances
         if (m_replacement_font != null) {
-          // OpenPDF uses addSubstitutionFont(BaseFont) — font-by-name substitution not directly supported
-          System.err.println("Warning: replacement_font option not yet supported with OpenPDF.");
+          BaseFont bf = FontFactory.getFont(m_replacement_font, BaseFont.IDENTITY_H, true).getBaseFont();
+          if (bf == null) {
+            FontFactory.registerDirectories();
+            bf = FontFactory.getFont(m_replacement_font, BaseFont.IDENTITY_H, true).getBaseFont();
+          }
+          if (bf != null) {
+            fields_p.addSubstitutionFont(bf);
+          } else {
+            System.err.println("Warning: could not find replacement font.");
+            ret_val = ErrorCode.WARNING;
+          }
         }
         if ((fdf_reader_p != null && RichTextUtils.setFieldsWithRichText(fields_p, fdf_reader_p))
             || (xfdf_reader_p != null

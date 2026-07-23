@@ -1,9 +1,13 @@
 package com.gitlab.pdftk_java;
 
 import org.junit.Test;
+import static org.junit.Assert.assertThat;
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.CoreMatchers.not;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 public class CatTest extends BlackBox {
   @Test
@@ -72,6 +76,29 @@ public class CatTest extends BlackBox {
   public void cat_handles() {
     byte[] expected = getPdf(TESTFILES_FOLDER + "refs.pdf", TESTFILES_FOLDER + "refsalt.pdf", "cat", "output", "-");
     byte[] actual = getPdf("A=" + TESTFILES_FOLDER + "refs.pdf", "B=" + TESTFILES_FOLDER + "refsalt.pdf", "cat", "B", "A", "output", "-");
+  }
+
+  @Test
+  public void shuffle_interleaves_pages() {
+    byte[] expected = getPdf(TESTFILES_FOLDER + "refs.pdf", "cat", "1", "5", "2", "6", "3", "7", "4", "8", "output", "-");
+    byte[] actual = getPdf(TESTFILES_FOLDER + "refs.pdf", "shuffle", "1-4", "5-8", "output", "-");
+    assertPdfEqualsAsSVG(expected, actual);
+  }
+
+  @Test
+  public void keep_first_id() throws IOException {
+    byte[] output = getPdf(TESTFILES_FOLDER + "refs.pdf", TESTFILES_FOLDER + "refsalt.pdf", "cat", "output", "-", "keep_first_id");
+    String pdf = new String(output, StandardCharsets.ISO_8859_1);
+    assertThat(pdf, containsString("bd6422c43e91bb02c8ee9934b8477fef"));
+    assertThat(pdf, not(containsString("7e5330fdc250bd695115b035a41800ef")));
+  }
+
+  @Test
+  public void keep_final_id() throws IOException {
+    byte[] output = getPdf(TESTFILES_FOLDER + "refs.pdf", TESTFILES_FOLDER + "refsalt.pdf", "cat", "output", "-", "keep_final_id");
+    String pdf = new String(output, StandardCharsets.ISO_8859_1);
+    assertThat(pdf, containsString("7e5330fdc250bd695115b035a41800ef"));
+    assertThat(pdf, not(containsString("bd6422c43e91bb02c8ee9934b8477fef")));
   }
 
   @Test
