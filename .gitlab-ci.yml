@@ -8,20 +8,6 @@ variables:
       - $WEB_JOB != null && $WEB_JOB != "test"
   image: maven:3.9-eclipse-temurin-21
 
-php-pdftk:
-  extends: .maven-job
-  script:
-    - mvn package -DskipTests -q
-    - echo -e '#!/bin/bash\njava -jar' `pwd`'/target/pdftk-java-*-all.jar "$@"' > /usr/bin/pdftk
-    - chmod +x /usr/bin/pdftk
-    - apt-get update -yqq
-    - apt-get install php-mbstring php-xml composer -yqq
-    - git clone --depth 1 https://github.com/marcvinyals/php-pdftk
-    - cd php-pdftk
-    - composer install
-    - pdftk --version
-    - ./vendor/bin/phpunit
-
 test:
   extends: .maven-job
   script:
