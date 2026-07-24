@@ -257,7 +257,7 @@ public class pdftk {
   }
 
   static void describe_resource(String resource) {
-    InputStream inputStream = pdftk.class.getResourceAsStream(resource);
+    InputStream inputStream = pdftk.class.getResourceAsStream("/" + resource);
     try {
       copyStream(inputStream, System.out);
     } catch (IOException e) {
