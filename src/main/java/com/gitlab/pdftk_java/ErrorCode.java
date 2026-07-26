@@ -23,15 +23,11 @@
 package com.gitlab.pdftk_java;
 
 enum ErrorCode {
-  NO_ERROR(0),
-  ERROR(1),
-  BUG(2),
-  WARNING(3),
-  PARTIAL(4);
+	NO_ERROR(0), ERROR(1), BUG(2), WARNING(3), PARTIAL(4);
 
-  final int code;
+	final int code;
 
-  ErrorCode(int code) {
-    this.code = code;
-  }
+	ErrorCode(int code) {
+		this.code = code;
+	}
 }

@@ -13,110 +13,133 @@ import org.openpdf.text.xml.simpleparser.SimpleXMLParser;
 // OpenPDF's XfdfReader lacks both features, so we reimplement it here.
 public class XfdfReaderExt implements SimpleXMLDocHandler {
 
-    private boolean foundRoot = false;
-    private java.util.Stack<String> fieldNames = new java.util.Stack<>();
-    private java.util.Stack<String> fieldValues = new java.util.Stack<>();
+	private boolean foundRoot = false;
+	private java.util.Stack<String> fieldNames = new java.util.Stack<>();
+	private java.util.Stack<String> fieldValues = new java.util.Stack<>();
 
-    private Map<String, String> fields = new HashMap<>();
-    private Map<String, java.util.List<String>> listFields = new HashMap<>();
-    private Map<String, String> fieldsRichText = new HashMap<>();
-    private String fileSpec = "";
+	private Map<String, String> fields = new HashMap<>();
+	private Map<String, java.util.List<String>> listFields = new HashMap<>();
+	private Map<String, String> fieldsRichText = new HashMap<>();
+	private String fileSpec = "";
 
-    public XfdfReaderExt(String filename) throws IOException {
-        InputStream fin = null;
-        try {
-            // stdin support: "-" means System.in
-            fin = filename.equals("-") ? System.in : new FileInputStream(filename);
-            SimpleXMLParser.parse(this, fin);
-        } finally {
-            if (fin != null && fin != System.in) {
-                try { fin.close(); } catch (Exception e) {}
-            }
-        }
-    }
+	public XfdfReaderExt(String filename) throws IOException {
+		InputStream fin = null;
+		try {
+			// stdin support: "-" means System.in
+			fin = filename.equals("-") ? System.in : new FileInputStream(filename);
+			SimpleXMLParser.parse(this, fin);
+		} finally {
+			if (fin != null && fin != System.in) {
+				try {
+					fin.close();
+				} catch (Exception e) {
+				}
+			}
+		}
+	}
 
-    public XfdfReaderExt(InputStream fin) throws IOException {
-        try {
-            SimpleXMLParser.parse(this, fin);
-        } finally {
-            try { fin.close(); } catch (Exception e) {}
-        }
-    }
+	public XfdfReaderExt(InputStream fin) throws IOException {
+		try {
+			SimpleXMLParser.parse(this, fin);
+		} finally {
+			try {
+				fin.close();
+			} catch (Exception e) {
+			}
+		}
+	}
 
-    public XfdfReaderExt(byte[] xfdfIn) throws IOException {
-        SimpleXMLParser.parse(this, new ByteArrayInputStream(xfdfIn));
-    }
+	public XfdfReaderExt(byte[] xfdfIn) throws IOException {
+		SimpleXMLParser.parse(this, new ByteArrayInputStream(xfdfIn));
+	}
 
-    public Map<String, String> getFields() { return fields; }
+	public Map<String, String> getFields() {
+		return fields;
+	}
 
-    public String getField(String name) { return fields.get(name); }
+	public String getField(String name) {
+		return fields.get(name);
+	}
 
-    public String getFieldValue(String name) { return fields.get(name); }
+	public String getFieldValue(String name) {
+		return fields.get(name);
+	}
 
-    public java.util.List<String> getListValues(String name) { return listFields.get(name); }
+	public java.util.List<String> getListValues(String name) {
+		return listFields.get(name);
+	}
 
-    public String getFieldRichValue(String name) { return fieldsRichText.get(name); }
+	public String getFieldRichValue(String name) {
+		return fieldsRichText.get(name);
+	}
 
-    public String getFileSpec() { return fileSpec; }
+	public String getFileSpec() {
+		return fileSpec;
+	}
 
-    @Override
-    public void startElement(String tag, Map<String, String> h) {
-        if (!foundRoot) {
-            if (!tag.equals("xfdf"))
-                throw new RuntimeException("Root element is not xfdf.");
-            foundRoot = true;
-        }
-        if (tag.equals("f")) {
-            fileSpec = h.get("href");
-        } else if (tag.equals("fields")) {
-            fields = new HashMap<>();
-            listFields = new HashMap<>();
-            fieldsRichText = new HashMap<>();
-        } else if (tag.equals("field")) {
-            fieldNames.push(h.get("name"));
-        } else if (tag.equals("value") || tag.equals("value-richtext")) {
-            fieldValues.push("");
-        }
-    }
+	@Override
+	public void startElement(String tag, Map<String, String> h) {
+		if (!foundRoot) {
+			if (!tag.equals("xfdf"))
+				throw new RuntimeException("Root element is not xfdf.");
+			foundRoot = true;
+		}
+		if (tag.equals("f")) {
+			fileSpec = h.get("href");
+		} else if (tag.equals("fields")) {
+			fields = new HashMap<>();
+			listFields = new HashMap<>();
+			fieldsRichText = new HashMap<>();
+		} else if (tag.equals("field")) {
+			fieldNames.push(h.get("name"));
+		} else if (tag.equals("value") || tag.equals("value-richtext")) {
+			fieldValues.push("");
+		}
+	}
 
-    @Override
-    public void endElement(String tag) {
-        if (tag.equals("value") || tag.equals("value-richtext")) {
-            StringBuilder fName = new StringBuilder();
-            for (int k = 0; k < fieldNames.size(); ++k) {
-                fName.append(".").append(fieldNames.elementAt(k));
-            }
-            String name = fName.length() > 0 ? fName.substring(1) : "";
-            String val = fieldValues.pop();
-            if (tag.equals("value")) {
-                String old = fields.put(name, val);
-                if (old != null) {
-                    java.util.List<String> l = listFields.get(name);
-                    if (l == null) {
-                        l = new java.util.ArrayList<>();
-                        l.add(old);
-                    }
-                    l.add(val);
-                    listFields.put(name, l);
-                }
-            } else {
-                fieldsRichText.put(name, val);
-            }
-        } else if (tag.equals("field")) {
-            if (!fieldNames.isEmpty()) fieldNames.pop();
-        }
-    }
+	@Override
+	public void endElement(String tag) {
+		if (tag.equals("value") || tag.equals("value-richtext")) {
+			StringBuilder fName = new StringBuilder();
+			for (int k = 0; k < fieldNames.size(); ++k) {
+				fName.append(".").append(fieldNames.elementAt(k));
+			}
+			String name = fName.length() > 0 ? fName.substring(1) : "";
+			String val = fieldValues.pop();
+			if (tag.equals("value")) {
+				String old = fields.put(name, val);
+				if (old != null) {
+					java.util.List<String> l = listFields.get(name);
+					if (l == null) {
+						l = new java.util.ArrayList<>();
+						l.add(old);
+					}
+					l.add(val);
+					listFields.put(name, l);
+				}
+			} else {
+				fieldsRichText.put(name, val);
+			}
+		} else if (tag.equals("field")) {
+			if (!fieldNames.isEmpty())
+				fieldNames.pop();
+		}
+	}
 
-    @Override
-    public void startDocument() { fileSpec = ""; }
+	@Override
+	public void startDocument() {
+		fileSpec = "";
+	}
 
-    @Override
-    public void endDocument() {}
+	@Override
+	public void endDocument() {
+	}
 
-    @Override
-    public void text(String str) {
-        if (fieldNames.isEmpty() || fieldValues.isEmpty()) return;
-        String val = fieldValues.pop();
-        fieldValues.push(val + str);
-    }
+	@Override
+	public void text(String str) {
+		if (fieldNames.isEmpty() || fieldValues.isEmpty())
+			return;
+		String val = fieldValues.pop();
+		fieldValues.push(val + str);
+	}
 }

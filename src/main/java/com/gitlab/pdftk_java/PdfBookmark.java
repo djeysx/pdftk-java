@@ -23,57 +23,46 @@
 package com.gitlab.pdftk_java;
 
 class PdfBookmark {
-  static final String PREFIX = "Bookmark";
-  static final String BEGIN_MARK = "BookmarkBegin";
-  static final String TITLE_LABEL = "BookmarkTitle:";
-  static final String LEVEL_LABEL = "BookmarkLevel:";
-  static final String PAGE_NUMBER_LABEL = "BookmarkPageNumber:";
+	static final String PREFIX = "Bookmark";
+	static final String BEGIN_MARK = "BookmarkBegin";
+	static final String TITLE_LABEL = "BookmarkTitle:";
+	static final String LEVEL_LABEL = "BookmarkLevel:";
+	static final String PAGE_NUMBER_LABEL = "BookmarkPageNumber:";
 
-  String m_title = null;
-  int m_level = -1;
-  int m_page_num = -1; // zero means no destination
+	String m_title = null;
+	int m_level = -1;
+	int m_page_num = -1; // zero means no destination
 
-  boolean valid() {
-    return (0 < m_level && 0 <= m_page_num && m_title != null);
-  }
+	boolean valid() {
+		return (0 < m_level && 0 <= m_page_num && m_title != null);
+	}
 
-  public String toString() {
-    return BEGIN_MARK
-        + System.lineSeparator()
-        + TITLE_LABEL
-        + " "
-        + m_title
-        + System.lineSeparator()
-        + LEVEL_LABEL
-        + " "
-        + m_level
-        + System.lineSeparator()
-        + PAGE_NUMBER_LABEL
-        + " "
-        + m_page_num
-        + System.lineSeparator();
-  }
+	public String toString() {
+		return BEGIN_MARK + System.lineSeparator() + TITLE_LABEL + " " + m_title + System.lineSeparator() + LEVEL_LABEL
+				+ " " + m_level + System.lineSeparator() + PAGE_NUMBER_LABEL + " " + m_page_num
+				+ System.lineSeparator();
+	}
 
-  boolean loadTitle(String buff) {
-    LoadableString loader = new LoadableString(m_title);
-    boolean success = loader.LoadString(buff, TITLE_LABEL);
-    m_title = loader.ss;
-    return success;
-  }
+	boolean loadTitle(String buff) {
+		LoadableString loader = new LoadableString(m_title);
+		boolean success = loader.LoadString(buff, TITLE_LABEL);
+		m_title = loader.ss;
+		return success;
+	}
 
-  boolean loadLevel(String buff) {
-    LoadableInt loader = new LoadableInt(m_level);
-    boolean success = loader.LoadInt(buff, LEVEL_LABEL);
-    m_level = loader.ii;
-    return success;
-  }
+	boolean loadLevel(String buff) {
+		LoadableInt loader = new LoadableInt(m_level);
+		boolean success = loader.LoadInt(buff, LEVEL_LABEL);
+		m_level = loader.ii;
+		return success;
+	}
 
-  boolean loadPageNum(String buff) {
-    LoadableInt loader = new LoadableInt(m_page_num);
-    boolean success = loader.LoadInt(buff, PAGE_NUMBER_LABEL);
-    m_page_num = loader.ii;
-    return success;
-  }
+	boolean loadPageNum(String buff) {
+		LoadableInt loader = new LoadableInt(m_page_num);
+		boolean success = loader.LoadInt(buff, PAGE_NUMBER_LABEL);
+		m_page_num = loader.ii;
+		return success;
+	}
 }
 //
 // ostream& operator<<( ostream& ss, const PdfBookmark& bb );

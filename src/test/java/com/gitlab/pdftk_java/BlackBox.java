@@ -25,93 +25,92 @@ import com.gitlab.pdftk_java.pdftk;
 // Utilities to write black-box tests, that is we provide a mock
 // command line and look at the output.
 public class BlackBox {
-	static final String TESTFILES_FOLDER="src/test/resources/files/";
-	
-  @Rule
-  public final SystemOutRule systemOut =
-    new SystemOutRule().enableLog().muteForSuccessfulTests();
+	static final String TESTFILES_FOLDER = "src/test/resources/files/";
 
-  @Rule
-  public final SystemErrRule systemErr =
-    new SystemErrRule().enableLog();
+	@Rule
+	public final SystemOutRule systemOut = new SystemOutRule().enableLog().muteForSuccessfulTests();
 
-  @Rule
-  public final TextFromStandardInputStream systemIn
-    = TextFromStandardInputStream.emptyStandardInputStream();
+	@Rule
+	public final SystemErrRule systemErr = new SystemErrRule().enableLog();
 
-  @Rule
-  public final TemporaryFolder tmpDirectory = new TemporaryFolder();
+	@Rule
+	public final TextFromStandardInputStream systemIn = TextFromStandardInputStream.emptyStandardInputStream();
 
-  public String slurp(String filename) throws IOException {
-    return new String(slurpBytes(filename));
-  }
-  public byte[] slurpBytes(String filename) throws IOException {
-    return Files.readAllBytes(Paths.get(filename));
-  }
+	@Rule
+	public final TemporaryFolder tmpDirectory = new TemporaryFolder();
 
-  // Mock a command line call
-  public void pdftk_error(int expected_error, String... args) {
-    int error = pdftk.main_noexit(args);
-    assertEquals(expected_error, error);
-  }
-  public void pdftk(String... args) {
-    pdftk_error(0, args);
-  }
+	public String slurp(String filename) throws IOException {
+		return new String(slurpBytes(filename));
+	}
 
-  // Capture the output of a command line call.
-  //
-  // TODO: Ideally this should already be handled by SystemOutRule,
-  // but it seems that no more output is produced after one call to
-  // pdftk() and SystemOutRule.clear() is not enough.
-  public byte[] getPdf(String... args) {
-    PrintStream orig = System.out;
-    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-    System.setOut(new PrintStream(outputStream));
-    pdftk(args);
-    System.setOut(orig);
-    return outputStream.toByteArray();
-  }
+	public byte[] slurpBytes(String filename) throws IOException {
+		return Files.readAllBytes(Paths.get(filename));
+	}
 
-  // For compatibility with Java < 9
-  private byte[] readAllBytes(InputStream inputStream) throws IOException {
-    final int bufferSize = 0x2000;
-    byte[] buffer = new byte[bufferSize];
-    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-    while (true) {
-      int readBytes = inputStream.read(buffer, 0, bufferSize);
-      if (readBytes < 0) break;
-      outputStream.write(buffer, 0, readBytes);
-    }
-    return outputStream.toByteArray();
-  }
+	// Mock a command line call
+	public void pdftk_error(int expected_error, String... args) {
+		int error = pdftk.main_noexit(args);
+		assertEquals(expected_error, error);
+	}
 
-  // Convert a PDF into an SVG using pdftocairo from Poppler
-  private byte[] pdfToSVG(byte[] pdf) throws IOException {
-    Process process = Runtime.getRuntime().exec(new String[]{"pdftocairo", "-svg", "-","-"});
-    OutputStream pdfStream = process.getOutputStream();
-    InputStream psStream = process.getInputStream();
-    pdfStream.write(pdf);
-    pdfStream.close();
-    return readAllBytes(psStream);
-  }
+	public void pdftk(String... args) {
+		pdftk_error(0, args);
+	}
 
-  // Compare two PDFs by checking that their SVG representations are
-  // equal. This ignores any differences in forms, links, bookmarks,
-  // etc.
-  //
-  // Note that we cannot compare two PDFs byte-by-byte because they
-  // have time-sensitive data, and even after removing that there can
-  // be harmless differences such as objects being reordered or
-  // renamed.
-  public void assertPdfEqualsAsSVG(byte[] pdf1, byte[] pdf2) {
-    try {
-      byte[] svg1 = pdfToSVG(pdf1);
-      byte[] svg2 = pdfToSVG(pdf2);
-      assertArrayEquals(svg1,svg2);
-    }
-    catch (IOException e) {
-      fail("pdftocairo error");
-    }
-  }
+	// Capture the output of a command line call.
+	//
+	// TODO: Ideally this should already be handled by SystemOutRule,
+	// but it seems that no more output is produced after one call to
+	// pdftk() and SystemOutRule.clear() is not enough.
+	public byte[] getPdf(String... args) {
+		PrintStream orig = System.out;
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		System.setOut(new PrintStream(outputStream));
+		pdftk(args);
+		System.setOut(orig);
+		return outputStream.toByteArray();
+	}
+
+	// For compatibility with Java < 9
+	private byte[] readAllBytes(InputStream inputStream) throws IOException {
+		final int bufferSize = 0x2000;
+		byte[] buffer = new byte[bufferSize];
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		while (true) {
+			int readBytes = inputStream.read(buffer, 0, bufferSize);
+			if (readBytes < 0)
+				break;
+			outputStream.write(buffer, 0, readBytes);
+		}
+		return outputStream.toByteArray();
+	}
+
+	// Convert a PDF into an SVG using pdftocairo from Poppler
+	private byte[] pdfToSVG(byte[] pdf) throws IOException {
+		Process process = Runtime.getRuntime().exec(new String[] { "pdftocairo", "-svg", "-", "-" });
+		OutputStream pdfStream = process.getOutputStream();
+		InputStream psStream = process.getInputStream();
+		pdfStream.write(pdf);
+		pdfStream.close();
+		return readAllBytes(psStream);
+	}
+
+	// Compare two PDFs by checking that their SVG representations are
+	// equal. This ignores any differences in forms, links, bookmarks,
+	// etc.
+	//
+	// Note that we cannot compare two PDFs byte-by-byte because they
+	// have time-sensitive data, and even after removing that there can
+	// be harmless differences such as objects being reordered or
+	// renamed.
+	public void assertPdfEqualsAsSVG(byte[] pdf1, byte[] pdf2) {
+		try {
+			byte[] svg1 = pdfToSVG(pdf1);
+			byte[] svg2 = pdfToSVG(pdf2);
+			assertArrayEquals(svg1, svg2);
+		} catch (IOException e) {
+			fail("pdftocairo error");
+		}
+	}
 
 };

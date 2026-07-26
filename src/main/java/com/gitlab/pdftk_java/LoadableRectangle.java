@@ -29,87 +29,67 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 class LoadableRectangle {
-  static final NumberFormat c_format = NumberFormat.getInstance(Locale.ROOT);
+	static final NumberFormat c_format = NumberFormat.getInstance(Locale.ROOT);
 
-  static {
-    c_format.setGroupingUsed(false);
-  }
+	static {
+		c_format.setGroupingUsed(false);
+	}
 
-  Rectangle rr = null;
+	Rectangle rr = null;
 
-  static Rectangle BufferFloats(String buff, int buff_ii) {
-    final String FLOATRE = "(-?\\d*\\.?\\d+)";
-    Pattern p =
-        Pattern.compile(
-            "\\s?" + FLOATRE + "\\s" + FLOATRE + "\\s" + FLOATRE + "\\s" + FLOATRE + ".*");
-    Matcher m = p.matcher(buff.substring(buff_ii));
-    if (m.matches()) {
-      return new Rectangle(
-          Float.parseFloat(m.group(1)),
-          Float.parseFloat(m.group(2)),
-          Float.parseFloat(m.group(3)),
-          Float.parseFloat(m.group(4)));
-    } else {
-      return null;
-    }
-  }
+	static Rectangle BufferFloats(String buff, int buff_ii) {
+		final String FLOATRE = "(-?\\d*\\.?\\d+)";
+		Pattern p = Pattern.compile("\\s?" + FLOATRE + "\\s" + FLOATRE + "\\s" + FLOATRE + "\\s" + FLOATRE + ".*");
+		Matcher m = p.matcher(buff.substring(buff_ii));
+		if (m.matches()) {
+			return new Rectangle(Float.parseFloat(m.group(1)), Float.parseFloat(m.group(2)),
+					Float.parseFloat(m.group(3)), Float.parseFloat(m.group(4)));
+		} else {
+			return null;
+		}
+	}
 
-  boolean LoadRectangle(String buff, String label) {
-    int label_len = label.length();
-    if (buff.startsWith(label)) {
-      if (rr == null) {
-        rr = BufferFloats(buff, label_len);
-      } else { // warning
-        System.err.println(
-            "pdftk Warning: "
-                + label
-                + " ("
-                + position()
-                + ") not empty when reading new "
-                + label
-                + " ("
-                + position(BufferFloats(buff, label_len))
-                + ") -- skipping newer item");
-      }
-      return rr != null;
-    }
-    return false;
-  }
+	boolean LoadRectangle(String buff, String label) {
+		int label_len = label.length();
+		if (buff.startsWith(label)) {
+			if (rr == null) {
+				rr = BufferFloats(buff, label_len);
+			} else { // warning
+				System.err.println("pdftk Warning: " + label + " (" + position() + ") not empty when reading new "
+						+ label + " (" + position(BufferFloats(buff, label_len)) + ") -- skipping newer item");
+			}
+			return rr != null;
+		}
+		return false;
+	}
 
-  LoadableRectangle(Rectangle rr) {
-    this.rr = rr;
-  }
+	LoadableRectangle(Rectangle rr) {
+		this.rr = rr;
+	}
 
-  static boolean equalPosition(Rectangle r, Rectangle s) {
-    return r != null
-        && s != null
-        && r.getLeft() == s.getLeft()
-        && r.getBottom() == s.getBottom()
-        && r.getRight() == s.getRight()
-        && r.getTop() == s.getTop();
-  }
+	static boolean equalPosition(Rectangle r, Rectangle s) {
+		return r != null && s != null && r.getLeft() == s.getLeft() && r.getBottom() == s.getBottom()
+				&& r.getRight() == s.getRight() && r.getTop() == s.getTop();
+	}
 
-  String position() {
-    return position(rr);
-  }
+	String position() {
+		return position(rr);
+	}
 
-  static String position(Rectangle r) {
-    if (r == null) return "";
-    return c_format.format(r.getLeft())
-        + " "
-        + c_format.format(r.getBottom())
-        + " "
-        + c_format.format(r.getRight())
-        + " "
-        + c_format.format(r.getTop());
-  }
+	static String position(Rectangle r) {
+		if (r == null)
+			return "";
+		return c_format.format(r.getLeft()) + " " + c_format.format(r.getBottom()) + " " + c_format.format(r.getRight())
+				+ " " + c_format.format(r.getTop());
+	}
 
-  String dimensions() {
-    return dimensions(rr);
-  }
+	String dimensions() {
+		return dimensions(rr);
+	}
 
-  static String dimensions(Rectangle r) {
-    if (r == null) return "";
-    return c_format.format(r.getRight() - r.getLeft()) + " " + c_format.format(r.getTop() - r.getBottom());
-  }
+	static String dimensions(Rectangle r) {
+		if (r == null)
+			return "";
+		return c_format.format(r.getRight() - r.getLeft()) + " " + c_format.format(r.getTop() - r.getBottom());
+	}
 }

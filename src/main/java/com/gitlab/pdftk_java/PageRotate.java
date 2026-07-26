@@ -24,14 +24,12 @@ package com.gitlab.pdftk_java;
 
 // typedef unsigned long PageNumber;
 enum PageRotate {
-  NORTH(0),
-  EAST(90),
-  SOUTH(180),
-  WEST(270);
-  final int value;
+	NORTH(0), EAST(90), SOUTH(180), WEST(270);
 
-  PageRotate(int value) {
-    this.value = value;
-  }
+	final int value;
+
+	PageRotate(int value) {
+		this.value = value;
+	}
 }; // DF rotation
 // typedef bool PageRotateAbsolute; // DF absolute / relative rotation

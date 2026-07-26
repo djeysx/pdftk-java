@@ -24,42 +24,34 @@ package com.gitlab.pdftk_java;
 
 // created for data import, maybe useful for export, too
 class PdfInfo {
-  static final String PREFIX = "Info";
-  static final String BEGIN_MARK = "InfoBegin";
-  static final String KEY_LABEL = "InfoKey:";
-  static final String VALUE_LABEL = "InfoValue:";
+	static final String PREFIX = "Info";
+	static final String BEGIN_MARK = "InfoBegin";
+	static final String KEY_LABEL = "InfoKey:";
+	static final String VALUE_LABEL = "InfoValue:";
 
-  String m_key = null;
-  String m_value = null;
+	String m_key = null;
+	String m_value = null;
 
-  boolean valid() {
-    return (m_key != null && m_value != null);
-  }
+	boolean valid() {
+		return (m_key != null && m_value != null);
+	}
 
-  public String toString() {
-    return BEGIN_MARK
-        + System.lineSeparator()
-        + KEY_LABEL
-        + " "
-        + m_key
-        + System.lineSeparator()
-        + VALUE_LABEL
-        + " "
-        + m_value
-        + System.lineSeparator();
-  }
+	public String toString() {
+		return BEGIN_MARK + System.lineSeparator() + KEY_LABEL + " " + m_key + System.lineSeparator() + VALUE_LABEL
+				+ " " + m_value + System.lineSeparator();
+	}
 
-  boolean loadKey(String buff) {
-    LoadableString loader = new LoadableString(m_key);
-    boolean success = loader.LoadString(buff, KEY_LABEL);
-    m_key = loader.ss;
-    return success;
-  }
+	boolean loadKey(String buff) {
+		LoadableString loader = new LoadableString(m_key);
+		boolean success = loader.LoadString(buff, KEY_LABEL);
+		m_key = loader.ss;
+		return success;
+	}
 
-  boolean loadValue(String buff) {
-    LoadableString loader = new LoadableString(m_value);
-    boolean success = loader.LoadString(buff, VALUE_LABEL);
-    m_value = loader.ss;
-    return success;
-  }
+	boolean loadValue(String buff) {
+		LoadableString loader = new LoadableString(m_value);
+		boolean success = loader.LoadString(buff, VALUE_LABEL);
+		m_value = loader.ss;
+		return success;
+	}
 }
