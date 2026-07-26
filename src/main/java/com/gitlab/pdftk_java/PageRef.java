@@ -1,7 +1,8 @@
 /*
  *   This file is part of the pdftk port to java
  *
- *   Copyright (c) Marc Vinyals 2017-2020
+ *   Copyright (c) Jerome Genetay 2026 - https://gitlab.com/djeysx/pdftk-java
+ *   Copyright (c) Marc Vinyals 2017-2023 - https://gitlab.com/pdftk-java/pdftk
  *
  *   The program is a java port of PDFtk, the PDF Toolkit
  *   Copyright (c) 2003-2013 Steward and Lee, LLC
