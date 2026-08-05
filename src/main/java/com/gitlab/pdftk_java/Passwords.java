@@ -44,7 +44,7 @@ import java.util.ArrayList;
 
 */
 
-class passwords {
+class Passwords {
 
 	// unicode 0x100 - 0x1FF
 	static final int[] unicode_latin_extended_windows_map = {

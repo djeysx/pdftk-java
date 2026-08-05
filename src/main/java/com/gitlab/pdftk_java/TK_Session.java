@@ -50,9 +50,9 @@ class TK_Session {
 	boolean m_authorized_b = true;
 	boolean m_input_pdf_readers_opened_b = false; // have m_input_pdf readers been opened?
 	boolean m_verbose_reporting_b = false;
-	boolean m_ask_about_warnings_b = pdftk.ASK_ABOUT_WARNINGS; // set default at compile-time
+	boolean m_ask_about_warnings_b = Pdftk.ASK_ABOUT_WARNINGS; // set default at compile-time
 
-	static final String creator = "pdftk-java " + pdftk.PDFTK_VER;
+	static final String creator = "pdftk-java " + Pdftk.PDFTK_VER;
 
 	// pack input PDF in the order they're given on the command line
 	ArrayList<InputPdf> m_input_pdf = new ArrayList<InputPdf>();
@@ -77,7 +77,7 @@ class TK_Session {
 		boolean open_success_b = true;
 
 		if (!m_input_pdf_readers_opened_b) {
-			if (m_operation == keyword.filter_k && m_input_pdf.size() == 1) {
+			if (m_operation == Keyword.filter_k && m_input_pdf.size() == 1) {
 				// don't touch input pdf -- preserve artifacts
 				open_success_b = (add_reader(m_input_pdf.get(0), true) != null);
 			} else {
@@ -99,7 +99,7 @@ class TK_Session {
 	boolean m_update_info_utf8_b = false;
 	String m_update_xmp_filename = "";
 
-	keyword m_operation = keyword.none_k;
+	Keyword m_operation = Keyword.none_k;
 
 	ArrayList<ArrayList<PageRef>> m_page_seq = new ArrayList<ArrayList<PageRef>>(); // one vector for each given page
 																					// range
@@ -148,7 +148,7 @@ class TK_Session {
 	class Parser {
 		ArgState arg_state = ArgState.input_files_e;
 		String argv;
-		keyword arg_keyword = keyword.none_k;
+		Keyword arg_keyword = Keyword.none_k;
 
 		// set one and only one to true when p/w used; use to
 		// enforce rule that either all p/w use handles or no p/w use handles
@@ -163,10 +163,10 @@ class TK_Session {
 			// first, look for our "dont_ask" or "do_ask" keywords, since this
 			// setting must be known before we begin opening documents, etc.
 			for (String argv : args) {
-				keyword kw = keyword.is_keyword(argv);
-				if (kw == keyword.dont_ask_k) {
+				Keyword kw = Keyword.is_keyword(argv);
+				if (kw == Keyword.dont_ask_k) {
 					m_ask_about_warnings_b = false;
-				} else if (kw == keyword.do_ask_k) {
+				} else if (kw == Keyword.do_ask_k) {
 					m_ask_about_warnings_b = true;
 				}
 			}
@@ -177,13 +177,13 @@ class TK_Session {
 
 				if (fail_b || arg_state == ArgState.done_e)
 					break;
-				arg_keyword = keyword.is_keyword(argv);
+				arg_keyword = Keyword.is_keyword(argv);
 
 				// these keywords can be false hits because of their loose matching requirements;
 				// since they are suffixes to page ranges, their appearance here is most likely a false
 				// match;
-				if (arg_keyword == keyword.even_k || arg_keyword == keyword.odd_k) {
-					arg_keyword = keyword.none_k;
+				if (arg_keyword == Keyword.even_k || arg_keyword == Keyword.odd_k) {
+					arg_keyword = Keyword.none_k;
 				}
 				switch (arg_state) {
 				case input_files_e:
@@ -263,90 +263,90 @@ class TK_Session {
 			// look for keywords that would advance our state,
 			// and then handle the specifics of the above cases
 
-			if (arg_keyword == keyword.input_pw_k) { // input PDF passwords keyword
+			if (arg_keyword == Keyword.input_pw_k) { // input PDF passwords keyword
 
 				arg_state = ArgState.input_pw_e;
-			} else if (arg_keyword == keyword.cat_k) {
-				m_operation = keyword.cat_k;
+			} else if (arg_keyword == Keyword.cat_k) {
+				m_operation = Keyword.cat_k;
 				arg_state = ArgState.page_seq_e; // collect page sequeces
-			} else if (arg_keyword == keyword.shuffle_k) {
-				m_operation = keyword.shuffle_k;
+			} else if (arg_keyword == Keyword.shuffle_k) {
+				m_operation = Keyword.shuffle_k;
 				arg_state = ArgState.page_seq_e; // collect page sequeces
-			} else if (arg_keyword == keyword.burst_k) {
-				m_operation = keyword.burst_k;
+			} else if (arg_keyword == Keyword.burst_k) {
+				m_operation = Keyword.burst_k;
 				arg_state = ArgState.output_args_e; // makes "output <fn>" bit optional
-			} else if (arg_keyword == keyword.filter_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.filter_k) {
+				m_operation = Keyword.filter_k;
 				arg_state = ArgState.output_e; // look for an output filename
-			} else if (arg_keyword == keyword.dump_data_k) {
-				m_operation = keyword.dump_data_k;
+			} else if (arg_keyword == Keyword.dump_data_k) {
+				m_operation = Keyword.dump_data_k;
 				arg_state = ArgState.output_e;
-			} else if (arg_keyword == keyword.dump_data_utf8_k) {
-				m_operation = keyword.dump_data_k;
+			} else if (arg_keyword == Keyword.dump_data_utf8_k) {
+				m_operation = Keyword.dump_data_k;
 				m_output_utf8_b = true;
 				arg_state = ArgState.output_e;
-			} else if (arg_keyword == keyword.dump_data_fields_k) {
-				m_operation = keyword.dump_data_fields_k;
+			} else if (arg_keyword == Keyword.dump_data_fields_k) {
+				m_operation = Keyword.dump_data_fields_k;
 				arg_state = ArgState.output_e;
-			} else if (arg_keyword == keyword.dump_data_fields_utf8_k) {
-				m_operation = keyword.dump_data_fields_k;
+			} else if (arg_keyword == Keyword.dump_data_fields_utf8_k) {
+				m_operation = Keyword.dump_data_fields_k;
 				m_output_utf8_b = true;
 				arg_state = ArgState.output_e;
-			} else if (arg_keyword == keyword.dump_data_k) {
-				m_operation = keyword.dump_data_k;
+			} else if (arg_keyword == Keyword.dump_data_k) {
+				m_operation = Keyword.dump_data_k;
 				arg_state = ArgState.output_e;
-			} else if (arg_keyword == keyword.dump_data_annots_k) {
-				m_operation = keyword.dump_data_annots_k;
+			} else if (arg_keyword == Keyword.dump_data_annots_k) {
+				m_operation = Keyword.dump_data_annots_k;
 				arg_state = ArgState.output_e;
-			} else if (arg_keyword == keyword.generate_fdf_k) {
-				m_operation = keyword.generate_fdf_k;
+			} else if (arg_keyword == Keyword.generate_fdf_k) {
+				m_operation = Keyword.generate_fdf_k;
 				m_output_utf8_b = true;
 				arg_state = ArgState.output_e;
-			} else if (arg_keyword == keyword.fill_form_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.fill_form_k) {
+				m_operation = Keyword.filter_k;
 				arg_state = ArgState.form_data_filename_e; // look for an FDF filename
-			} else if (arg_keyword == keyword.attach_file_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.attach_file_k) {
+				m_operation = Keyword.filter_k;
 				arg_state = ArgState.attach_file_filename_e;
-			} else if (arg_keyword == keyword.attach_file_to_page_k) {
+			} else if (arg_keyword == Keyword.attach_file_to_page_k) {
 				arg_state = ArgState.attach_file_pagenum_e;
-			} else if (arg_keyword == keyword.attach_file_relation_k) {
+			} else if (arg_keyword == Keyword.attach_file_relation_k) {
 				arg_state = ArgState.attach_file_relation_e;
-			} else if (arg_keyword == keyword.unpack_files_k) {
-				m_operation = keyword.unpack_files_k;
+			} else if (arg_keyword == Keyword.unpack_files_k) {
+				m_operation = Keyword.unpack_files_k;
 				arg_state = ArgState.output_e;
-			} else if (arg_keyword == keyword.update_info_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.update_info_k) {
+				m_operation = Keyword.filter_k;
 				m_update_info_utf8_b = false;
 				arg_state = ArgState.update_info_filename_e;
-			} else if (arg_keyword == keyword.update_info_utf8_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.update_info_utf8_k) {
+				m_operation = Keyword.filter_k;
 				m_update_info_utf8_b = true;
 				arg_state = ArgState.update_info_filename_e;
 			}
 			/*
 			 * else if( arg_keyword== update_xmp_k ) { m_operation= filter_k; arg_state= update_xmp_filename_e; }
 			 */
-			else if (arg_keyword == keyword.background_k) {
-				m_operation = keyword.filter_k;
+			else if (arg_keyword == Keyword.background_k) {
+				m_operation = Keyword.filter_k;
 				arg_state = ArgState.background_filename_e;
-			} else if (arg_keyword == keyword.multibackground_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.multibackground_k) {
+				m_operation = Keyword.filter_k;
 				m_multibackground_b = true;
 				arg_state = ArgState.background_filename_e;
-			} else if (arg_keyword == keyword.stamp_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.stamp_k) {
+				m_operation = Keyword.filter_k;
 				arg_state = ArgState.stamp_filename_e;
-			} else if (arg_keyword == keyword.multistamp_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.multistamp_k) {
+				m_operation = Keyword.filter_k;
 				m_multistamp_b = true;
 				arg_state = ArgState.stamp_filename_e;
-			} else if (arg_keyword == keyword.rotate_k) {
-				m_operation = keyword.filter_k;
+			} else if (arg_keyword == Keyword.rotate_k) {
+				m_operation = Keyword.filter_k;
 				arg_state = ArgState.page_seq_e; // collect page sequeces
-			} else if (arg_keyword == keyword.output_k) { // we reached the output section
+			} else if (arg_keyword == Keyword.output_k) { // we reached the output section
 				arg_state = ArgState.output_filename_e;
-			} else if (arg_keyword == keyword.none_k) {
+			} else if (arg_keyword == Keyword.none_k) {
 				// here is where the two cases (input_files_e, input_pw_e) diverge
 
 				String handle, data;
@@ -444,7 +444,7 @@ class TK_Session {
 					password_using_handles_not_b = true;
 
 					if (password_input_pdf_index < m_input_pdf.size()) {
-						pdftk.warn_if_argument_is_password(argv);
+						Pdftk.warn_if_argument_is_password(argv);
 						m_input_pdf.get(password_input_pdf_index).m_password = argv;
 						++password_input_pdf_index;
 					} else { // error
@@ -475,7 +475,7 @@ class TK_Session {
 					if (it != null) { // found
 
 						if (m_input_pdf.get(it).m_password.isEmpty()) {
-							pdftk.warn_if_argument_is_password(data);
+							Pdftk.warn_if_argument_is_password(data);
 							m_input_pdf.get(it).m_password = data; // set
 						} else { // error: password already given
 
@@ -514,9 +514,9 @@ class TK_Session {
 				}
 			} // end: first pass init. pdf files
 
-			if (arg_keyword == keyword.output_k) {
+			if (arg_keyword == Keyword.output_k) {
 				arg_state = ArgState.output_filename_e; // advance state
-			} else if (arg_keyword == keyword.none_k) { // treat argv[ii] like a page sequence
+			} else if (arg_keyword == Keyword.none_k) { // treat argv[ii] like a page sequence
 
 				boolean even_pages_b = false;
 				boolean odd_pages_b = false;
@@ -561,33 +561,33 @@ class TK_Session {
 				// possibly more than one keyword, e.g., 3-endevenwest
 				while (unparsed.length() > 0) {
 					// read keyword
-					arg_keyword = keyword.consume_keyword(unparsed);
-					if (arg_keyword == keyword.even_k) {
+					arg_keyword = Keyword.consume_keyword(unparsed);
+					if (arg_keyword == Keyword.even_k) {
 						even_pages_b = true;
-					} else if (arg_keyword == keyword.odd_k) {
+					} else if (arg_keyword == Keyword.odd_k) {
 						odd_pages_b = true;
-					} else if (arg_keyword == keyword.rot_north_k) {
+					} else if (arg_keyword == Keyword.rot_north_k) {
 						page_rotate = PageRotate.NORTH; // rotate 0
 						page_rotate_absolute = true;
-					} else if (arg_keyword == keyword.rot_east_k) {
+					} else if (arg_keyword == Keyword.rot_east_k) {
 						page_rotate = PageRotate.EAST; // rotate 90
 						page_rotate_absolute = true;
-					} else if (arg_keyword == keyword.rot_south_k) {
+					} else if (arg_keyword == Keyword.rot_south_k) {
 						page_rotate = PageRotate.SOUTH; // rotate 180
 						page_rotate_absolute = true;
-					} else if (arg_keyword == keyword.rot_west_k) {
+					} else if (arg_keyword == Keyword.rot_west_k) {
 						page_rotate = PageRotate.WEST; // rotate 270
 						page_rotate_absolute = true;
-					} else if (arg_keyword == keyword.rot_left_k) {
+					} else if (arg_keyword == Keyword.rot_left_k) {
 						page_rotate = PageRotate.WEST; // rotate -90
 						page_rotate_absolute = false;
-					} else if (arg_keyword == keyword.rot_right_k) {
+					} else if (arg_keyword == Keyword.rot_right_k) {
 						page_rotate = PageRotate.EAST; // rotate +90
 						page_rotate_absolute = false;
-					} else if (arg_keyword == keyword.rot_upside_down_k) {
+					} else if (arg_keyword == Keyword.rot_upside_down_k) {
 						page_rotate = PageRotate.SOUTH; // rotate +180
 						page_rotate_absolute = false;
-					} else if (arg_keyword == keyword.range_minus_k) {
+					} else if (arg_keyword == Keyword.range_minus_k) {
 						PageRange exclude_range = new PageRange(num_pages, argv);
 						if (exclude_range.parse(unparsed)) {
 							for (int i = exclude_range.beg; i <= exclude_range.end; ++i) {
@@ -696,7 +696,7 @@ class TK_Session {
 		}
 
 		void parse_state_form_data_filename() {
-			if (arg_keyword == keyword.none_k) { // treat argv[ii] like an FDF file filename
+			if (arg_keyword == Keyword.none_k) { // treat argv[ii] like an FDF file filename
 
 				if (m_form_data_filename.isEmpty()) {
 					m_form_data_filename = argv;
@@ -722,13 +722,13 @@ class TK_Session {
 		void parse_state_attach_file_filename() {
 			// keep packing filenames until we reach an expected keyword
 
-			if (arg_keyword == keyword.attach_file_to_page_k) {
+			if (arg_keyword == Keyword.attach_file_to_page_k) {
 				arg_state = ArgState.attach_file_pagenum_e; // advance state
-			} else if (arg_keyword == keyword.attach_file_relation_k) {
+			} else if (arg_keyword == Keyword.attach_file_relation_k) {
 				arg_state = ArgState.attach_file_relation_e; // advance state
-			} else if (arg_keyword == keyword.output_k) {
+			} else if (arg_keyword == Keyword.output_k) {
 				arg_state = ArgState.output_filename_e; // advance state
-			} else if (arg_keyword == keyword.none_k) {
+			} else if (arg_keyword == Keyword.none_k) {
 				// pack argv[ii] into our list of attachment filenames
 				m_input_attach_file_filename.add(argv);
 			} else { // error
@@ -773,7 +773,7 @@ class TK_Session {
 		}
 
 		void parse_state_update_info_filename() {
-			if (arg_keyword == keyword.none_k) {
+			if (arg_keyword == Keyword.none_k) {
 				if (m_update_info_filename.isEmpty()) {
 					m_update_info_filename = argv;
 				} else { // error
@@ -814,7 +814,7 @@ class TK_Session {
 				return;
 			}
 
-			if (arg_keyword == keyword.output_k) {
+			if (arg_keyword == Keyword.output_k) {
 				arg_state = ArgState.output_filename_e; // advance state
 			} else { // error
 				System.err.println("Error: expecting \"output\" keyword.  Instead, I got:");
@@ -828,12 +828,12 @@ class TK_Session {
 			// we have closed all possible input operations and arguments;
 			// see if we should perform any default action based on the input state
 			//
-			if (m_operation == keyword.none_k) {
+			if (m_operation == Keyword.none_k) {
 				if (1 < m_input_pdf.size()) {
 					// no operation given for multiple input PDF, so combine them
-					m_operation = keyword.cat_k;
+					m_operation = Keyword.cat_k;
 				} else {
-					m_operation = keyword.filter_k;
+					m_operation = Keyword.filter_k;
 				}
 			}
 
@@ -843,7 +843,7 @@ class TK_Session {
 				return;
 			}
 
-			if ((m_operation == keyword.cat_k || m_operation == keyword.shuffle_k)) {
+			if ((m_operation == Keyword.cat_k || m_operation == Keyword.shuffle_k)) {
 				if (m_page_seq.isEmpty()) {
 					// combining pages, but no sequences given; merge all input PDFs in order
 					for (int ii = 0; ii < m_input_pdf.size(); ++ii) {
@@ -913,7 +913,7 @@ class TK_Session {
 			if (m_output_owner_pw.isEmpty()) {
 
 				if (argv.equals("PROMPT") || !argv.equals(m_output_user_pw)) {
-					pdftk.warn_if_argument_is_password(argv);
+					Pdftk.warn_if_argument_is_password(argv);
 					m_output_owner_pw = argv;
 				} else { // error: identical user and owner password
 					// are interpreted by Acrobat (per the spec.) that
@@ -942,7 +942,7 @@ class TK_Session {
 		void parse_state_output_user_pw() {
 			if (m_output_user_pw.isEmpty()) {
 				if (argv.equals("PROMPT") || !m_output_owner_pw.equals(argv)) {
-					pdftk.warn_if_argument_is_password(argv);
+					Pdftk.warn_if_argument_is_password(argv);
 					m_output_user_pw = argv;
 				} else { // error: identical user and owner password
 					// are interpreted by Acrobat (per the spec.) that
@@ -1029,7 +1029,7 @@ class TK_Session {
 		}
 
 		void parse_state_background_filename() {
-			if (arg_keyword == keyword.none_k) {
+			if (arg_keyword == Keyword.none_k) {
 				if (m_background_filename.isEmpty()) {
 					m_background_filename = argv;
 				} else { // error
@@ -1056,7 +1056,7 @@ class TK_Session {
 		}
 
 		void parse_state_stamp_filename() {
-			if (arg_keyword == keyword.none_k) {
+			if (arg_keyword == Keyword.none_k) {
 				if (m_stamp_filename.isEmpty()) {
 					m_stamp_filename = argv;
 				} else { // error
@@ -1089,23 +1089,23 @@ class TK_Session {
 	}
 
 	boolean is_valid() {
-		return (m_valid_b && (m_operation == keyword.dump_data_k || m_operation == keyword.dump_data_fields_k
-				|| m_operation == keyword.dump_data_annots_k || m_operation == keyword.generate_fdf_k || m_authorized_b)
+		return (m_valid_b && (m_operation == Keyword.dump_data_k || m_operation == Keyword.dump_data_fields_k
+				|| m_operation == Keyword.dump_data_annots_k || m_operation == Keyword.generate_fdf_k || m_authorized_b)
 				&& !m_input_pdf.isEmpty() && m_input_pdf_readers_opened_b
-				&& (m_operation == keyword.cat_k || m_operation == keyword.shuffle_k || m_operation == keyword.burst_k
-						|| m_operation == keyword.filter_k || m_operation == keyword.dump_data_k
-						|| m_operation == keyword.dump_data_utf8_k || m_operation == keyword.dump_data_fields_k
-						|| m_operation == keyword.dump_data_fields_utf8_k || m_operation == keyword.dump_data_annots_k
-						|| m_operation == keyword.generate_fdf_k || m_operation == keyword.unpack_files_k)
+				&& (m_operation == Keyword.cat_k || m_operation == Keyword.shuffle_k || m_operation == Keyword.burst_k
+						|| m_operation == Keyword.filter_k || m_operation == Keyword.dump_data_k
+						|| m_operation == Keyword.dump_data_utf8_k || m_operation == Keyword.dump_data_fields_k
+						|| m_operation == Keyword.dump_data_fields_utf8_k || m_operation == Keyword.dump_data_annots_k
+						|| m_operation == Keyword.generate_fdf_k || m_operation == Keyword.unpack_files_k)
 				&&
 
 				// these op.s require a single input PDF file
-				(!(m_operation == keyword.burst_k || m_operation == keyword.filter_k) || (m_input_pdf.size() == 1)) &&
+				(!(m_operation == Keyword.burst_k || m_operation == Keyword.filter_k) || (m_input_pdf.size() == 1)) &&
 
 				// these op.s do not require an output filename
-				(m_operation == keyword.burst_k || m_operation == keyword.dump_data_k
-						|| m_operation == keyword.dump_data_fields_k || m_operation == keyword.dump_data_annots_k
-						|| m_operation == keyword.generate_fdf_k || m_operation == keyword.unpack_files_k
+				(m_operation == Keyword.burst_k || m_operation == Keyword.dump_data_k
+						|| m_operation == Keyword.dump_data_fields_k || m_operation == Keyword.dump_data_annots_k
+						|| m_operation == Keyword.generate_fdf_k || m_operation == Keyword.unpack_files_k
 						|| !m_output_filename.isEmpty()));
 	}
 
@@ -1277,7 +1277,7 @@ class TK_Session {
 
 		// compression filter
 		System.out.println();
-		if (m_operation != keyword.filter_k || output_encrypted_b || !(m_output_compress_b || m_output_uncompress_b)) {
+		if (m_operation != Keyword.filter_k || output_encrypted_b || !(m_output_compress_b || m_output_uncompress_b)) {
 			System.out.println("No compression or uncompression being performed on output.");
 		} else {
 			if (m_output_compress_b) {
@@ -1357,14 +1357,14 @@ class TK_Session {
 		}
 
 		if (m_output_owner_pw.equals("PROMPT")) {
-			m_output_owner_pw = pdftk.prompt_for_password("owner", "the output PDF");
+			m_output_owner_pw = Pdftk.prompt_for_password("owner", "the output PDF");
 		}
 		if (m_output_user_pw.equals("PROMPT")) {
-			m_output_user_pw = pdftk.prompt_for_password("user", "the output PDF");
+			m_output_user_pw = Pdftk.prompt_for_password("user", "the output PDF");
 		}
 
 		if (!m_output_owner_pw.isEmpty()) {
-			m_output_owner_pw_pdfdoc = passwords.utf8_password_to_pdfdoc(m_output_owner_pw, true);
+			m_output_owner_pw_pdfdoc = Passwords.utf8_password_to_pdfdoc(m_output_owner_pw, true);
 			if (m_output_owner_pw_pdfdoc == null) { // error
 				System.err.println("Error: Owner password used to encrypt output PDF includes");
 				System.err.println("   invalid characters.");
@@ -1373,7 +1373,7 @@ class TK_Session {
 		}
 
 		if (!m_output_user_pw.isEmpty()) {
-			m_output_user_pw_pdfdoc = passwords.utf8_password_to_pdfdoc(m_output_user_pw, true);
+			m_output_user_pw_pdfdoc = Passwords.utf8_password_to_pdfdoc(m_output_user_pw, true);
 			if (m_output_user_pw_pdfdoc == null) { // error
 				System.err.println("Error: User password used to encrypt output PDF includes");
 				System.err.println("   invalid characters.");
@@ -1399,13 +1399,13 @@ class TK_Session {
 			switch (m_operation) {
 			case cat_k:
 			case shuffle_k:
-				cat cat = new cat(this);
+				Cat cat = new Cat(this);
 				return cat.create_output_cat();
 			case burst_k:
-				burst burst = new burst(this);
+				Burst burst = new Burst(this);
 				return burst.create_output_burst();
 			case filter_k:
-				filter filter = new filter(this);
+				Filter filter = new Filter(this);
 				return filter.create_output_filter();
 			case dump_data_fields_k:
 			case dump_data_annots_k:
@@ -1413,14 +1413,14 @@ class TK_Session {
 				PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
 
 				try {
-					PrintStream ofs = pdftk.get_print_stream(m_output_filename, m_output_utf8_b);
+					PrintStream ofs = Pdftk.get_print_stream(m_output_filename, m_output_utf8_b);
 					try {
-						if (m_operation == keyword.dump_data_k) {
-							report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
-						} else if (m_operation == keyword.dump_data_fields_k) {
-							report.ReportAcroFormFields(ofs, input_reader_p, m_output_utf8_b);
-						} else if (m_operation == keyword.dump_data_annots_k) {
-							report.ReportAnnots(ofs, input_reader_p, m_output_utf8_b);
+						if (m_operation == Keyword.dump_data_k) {
+							Report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
+						} else if (m_operation == Keyword.dump_data_fields_k) {
+							Report.ReportAcroFormFields(ofs, input_reader_p, m_output_utf8_b);
+						} else if (m_operation == Keyword.dump_data_annots_k) {
+							Report.ReportAnnots(ofs, input_reader_p, m_output_utf8_b);
 						}
 					} finally {
 						if (!m_output_filename.isEmpty() && !m_output_filename.equals("-")) {
@@ -1437,7 +1437,7 @@ class TK_Session {
 			case generate_fdf_k: { // create a dummy FDF file that would work with the input PDF form
 				PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
 
-				OutputStream ofs_p = pdftk.get_output_stream(m_output_filename, m_ask_about_warnings_b);
+				OutputStream ofs_p = Pdftk.get_output_stream(m_output_filename, m_ask_about_warnings_b);
 				if (ofs_p != null) {
 					try {
 						FdfWriter writer_p = new FdfWriter();
@@ -1469,7 +1469,7 @@ class TK_Session {
 
 			case unpack_files_k: { // copy PDF file attachments into current directory
 				PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
-				attachments attachments = new attachments(this);
+				Attachments attachments = new Attachments(this);
 				attachments.unpack_files(input_reader_p);
 			}
 				break;
@@ -1480,7 +1480,7 @@ class TK_Session {
 				return ErrorCode.BUG;
 			}
 		} catch (NoClassDefFoundError error) {
-			pdftk.describe_missing_library(error);
+			Pdftk.describe_missing_library(error);
 			return ErrorCode.ERROR;
 		} catch (Throwable t_p) {
 			System.err.println("Unhandled Java Exception in create_output():");
@@ -1516,7 +1516,7 @@ class TK_Session {
 	}
 
 	// convenience function; return true iff handled
-	private boolean handle_some_output_options(keyword kw, ArgStateMutable arg_state_p) {
+	private boolean handle_some_output_options(Keyword kw, ArgStateMutable arg_state_p) {
 		switch (kw) {
 		case output_k:
 			// added this case for the burst operation and "output" support;
@@ -1585,7 +1585,7 @@ class TK_Session {
 			break;
 
 		case background_k:
-			if (m_operation != keyword.filter_k) { // warning
+			if (m_operation != Keyword.filter_k) { // warning
 				System.err.println("Warning: the \"background\" output option works only in filter mode.");
 				System.err.println("  This means it won't work in combination with \"cat\", \"burst\",");
 				System.err.println("  \"attach_file\", etc.  To run pdftk in filter mode, simply omit");

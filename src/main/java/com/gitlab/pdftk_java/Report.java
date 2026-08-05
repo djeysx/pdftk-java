@@ -46,7 +46,7 @@ import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.text.translate.CharSequenceTranslator;
 import org.apache.commons.lang3.text.translate.NumericEntityEscaper;
 
-class report {
+class Report {
 
 	// Escape both Xml and Unicode entities
 	// see
@@ -682,7 +682,7 @@ class report {
 
 	static void ReportOutlines(PrintStream ofs, PdfDictionary outline_p, PdfReader reader_p, boolean utf8_b) {
 		ArrayList<PdfBookmark> bookmark_data = new ArrayList<PdfBookmark>();
-		bookmarks.ReadOutlines(bookmark_data, outline_p, 0, reader_p, utf8_b);
+		Bookmarks.ReadOutlines(bookmark_data, outline_p, 0, reader_p, utf8_b);
 
 		for (PdfBookmark it : bookmark_data) {
 			ofs.print(it);

@@ -36,7 +36,7 @@ import java.util.HashMap;
 import java.util.Scanner;
 import org.apache.commons.lang3.StringEscapeUtils;
 
-class data_import {
+class DataImport {
 
 	static PdfData LoadDataFile(InputStream input_stream) {
 		PdfData pdf_data_p = new PdfData();
@@ -241,14 +241,14 @@ class data_import {
 						// Allocate a new indirect reference in the reader's xref table
 						PRIndirectReference outlines_ref_p = reader_p.addPdfObject(outlines_p);
 
-						int num_bookmarks_total = bookmarks.BuildBookmarks(reader_p,
+						int num_bookmarks_total = Bookmarks.BuildBookmarks(reader_p,
 								pdf_data.m_bookmarks.listIterator(), outlines_p, outlines_ref_p, 0, utf8_b);
 
 						if (root_p.contains(PdfName.OUTLINES)) {
 							// erase old bookmarks
 							PdfObject old_outlines_p = reader_p.getPdfObject(root_p.get(PdfName.OUTLINES));
 							if (old_outlines_p != null && old_outlines_p.isDictionary()) {
-								bookmarks.RemoveBookmarks(reader_p, (PdfDictionary) old_outlines_p);
+								Bookmarks.RemoveBookmarks(reader_p, (PdfDictionary) old_outlines_p);
 							}
 						}
 						// insert into document

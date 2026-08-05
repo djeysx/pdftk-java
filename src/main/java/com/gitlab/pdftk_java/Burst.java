@@ -38,14 +38,14 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.IllegalFormatException;
 
-class burst {
+class Burst {
 
 	TK_Session session;
 	String m_output_filename;
 	InputPdf m_input_pdf;
 	boolean m_output_utf8_b;
 
-	burst(TK_Session session) {
+	Burst(TK_Session session) {
 		this.session = session;
 		m_output_filename = session.m_output_filename;
 		// grab the first reader, since there's only one
@@ -61,7 +61,7 @@ class burst {
 		int input_num_pages = m_input_pdf.m_num_pages;
 
 		if (m_output_filename.equals("PROMPT")) {
-			m_output_filename = pdftk
+			m_output_filename = Pdftk
 					.prompt_for_filename("Please enter a filename pattern for the PDF pages (e.g. pg_%04d.pdf):");
 		}
 		try {
@@ -94,7 +94,7 @@ class burst {
 
 			// the filename
 			String output_filename_p = String.format(m_output_filename, ii + 1);
-			OutputStream ofs_p = pdftk.get_output_stream_file(output_filename_p, false, false);
+			OutputStream ofs_p = Pdftk.get_output_stream_file(output_filename_p, false, false);
 			if (ofs_p == null) {
 				ret_val = ErrorCode.PARTIAL;
 				continue;
@@ -148,9 +148,9 @@ class burst {
 			doc_data_fn = m_output_filename.substring(0, loc) + File.separatorChar + doc_data_fn;
 		}
 		try {
-			PrintStream ofs = pdftk.get_print_stream(doc_data_fn, m_output_utf8_b);
+			PrintStream ofs = Pdftk.get_print_stream(doc_data_fn, m_output_utf8_b);
 			try {
-				report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
+				Report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
 			} finally {
 				ofs.close();
 			}

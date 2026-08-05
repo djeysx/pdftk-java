@@ -39,12 +39,12 @@ import java.nio.file.StandardOpenOption;
 import java.util.Properties;
 import java.util.Scanner;
 
-public class pdftk {
+public class Pdftk {
 
 	static final String PDFTK_VER = loadVersion();
 
 	private static String loadVersion() {
-		try (InputStream is = pdftk.class
+		try (InputStream is = Pdftk.class
 				.getResourceAsStream("/META-INF/maven/com.gitlab.djeysx/pdftk-java/pom.properties")) {
 			if (is != null) {
 				Properties props = new Properties();
@@ -256,7 +256,7 @@ public class pdftk {
 	}
 
 	static void describe_resource(String resource) {
-		try (InputStream inputStream = pdftk.class.getResourceAsStream("/" + resource)) {
+		try (InputStream inputStream = Pdftk.class.getResourceAsStream("/" + resource)) {
 			copyStream(inputStream, System.out);
 		} catch (IOException e) {
 			e.printStackTrace();

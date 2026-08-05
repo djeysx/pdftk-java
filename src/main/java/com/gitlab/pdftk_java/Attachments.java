@@ -47,7 +47,7 @@ import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-class attachments {
+class Attachments {
 
 	TK_Session session;
 	String m_output_filename;
@@ -56,7 +56,7 @@ class attachments {
 	String m_input_attach_file_relation;
 	boolean m_ask_about_warnings_b;
 
-	attachments(TK_Session session) {
+	Attachments(TK_Session session) {
 		this.session = session;
 		m_output_filename = session.m_output_filename;
 		m_input_attach_file_filename = session.m_input_attach_file_filename;
@@ -75,7 +75,7 @@ class attachments {
 
 	static String normalize_pathname(String output_pathname) {
 		if (output_pathname.equals("PROMPT")) {
-			output_pathname = pdftk
+			output_pathname = Pdftk
 					.prompt_for_filename("Please enter the directory where you want attachments unpacked:");
 		}
 		if (output_pathname.lastIndexOf(File.separatorChar) == output_pathname.length() - 1) {
@@ -117,7 +117,7 @@ class attachments {
 
 						try {
 							byte[] bytes_p = input_reader_p.getStreamBytes((PRStream) f_p);
-							OutputStream os = pdftk.get_output_stream_file(fn, ask_about_warnings_b, false);
+							OutputStream os = Pdftk.get_output_stream_file(fn, ask_about_warnings_b, false);
 							if (os != null) {
 								try (os) {
 									os.write(bytes_p);
@@ -203,7 +203,7 @@ class attachments {
 							}
 							for (String vit : m_input_attach_file_filename) {
 								if (vit.equals("PROMPT")) {
-									vit = pdftk.prompt_for_filename("Please enter a filename for attachment:");
+									vit = Pdftk.prompt_for_filename("Please enter a filename for attachment:");
 								}
 
 								String filename = drop_path(vit);
@@ -281,7 +281,7 @@ class attachments {
 
 						for (String vit : m_input_attach_file_filename) {
 							if (vit.equals("PROMPT")) {
-								vit = pdftk.prompt_for_filename("Please enter a filename for attachment:");
+								vit = Pdftk.prompt_for_filename("Please enter a filename for attachment:");
 							}
 
 							String filename = drop_path(vit);

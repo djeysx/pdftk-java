@@ -42,7 +42,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-class cat {
+class Cat {
 
 	TK_Session session;
 	String m_output_filename;
@@ -51,7 +51,7 @@ class cat {
 	boolean m_output_keep_first_id_b;
 	boolean m_output_keep_final_id_b;
 
-	cat(TK_Session session) {
+	Cat(TK_Session session) {
 		this.session = session;
 		m_output_filename = session.m_output_filename;
 		m_input_pdf = session.m_input_pdf;
@@ -117,9 +117,9 @@ class cat {
 
 				//
 				if (session.m_output_uncompress_b) {
-					filter.add_mark_to_page(input_reader_p, page_ref.m_page_num, output_page_count + 1);
+					Filter.add_mark_to_page(input_reader_p, page_ref.m_page_num, output_page_count + 1);
 				} else if (session.m_output_compress_b) {
-					filter.remove_mark_from_page(input_reader_p, page_ref.m_page_num);
+					Filter.remove_mark_from_page(input_reader_p, page_ref.m_page_num);
 				}
 
 				// DF rotate
@@ -158,7 +158,7 @@ class cat {
 	ErrorCode create_output_cat() throws DocumentException, IOException {
 		Document output_doc_p = new Document();
 
-		OutputStream ofs_p = pdftk.get_output_stream(m_output_filename, session.m_ask_about_warnings_b);
+		OutputStream ofs_p = Pdftk.get_output_stream(m_output_filename, session.m_ask_about_warnings_b);
 
 		if (ofs_p == null) { // file open error
 			return ErrorCode.ERROR;
@@ -308,7 +308,7 @@ class cat {
 			writer_p.getExtraCatalog().put(PdfName.EXTENSIONS, extensions_dict_p);
 		}
 
-		if (session.m_operation == keyword.shuffle_k) {
+		if (session.m_operation == Keyword.shuffle_k) {
 			int max_seq_length = 0;
 			for (ArrayList<PageRef> jt : m_page_seq) {
 				max_seq_length = (max_seq_length < jt.size()) ? jt.size() : max_seq_length;
@@ -397,16 +397,16 @@ class cat {
 							if (top_outline_p != null && top_outline_p.isDictionary()) {
 
 								ArrayList<PdfBookmark> bookmark_data = new ArrayList<PdfBookmark>();
-								int rr = bookmarks.ReadOutlines(bookmark_data, (PdfDictionary) top_outline_p, 0,
+								int rr = Bookmarks.ReadOutlines(bookmark_data, (PdfDictionary) top_outline_p, 0,
 										reader_p, true);
 								if (rr == 0 && !bookmark_data.isEmpty()) {
 
 									// passed in by reference, so must use variable:
-									bookmarks.BuildBookmarksState state = new bookmarks.BuildBookmarksState();
+									Bookmarks.BuildBookmarksState state = new Bookmarks.BuildBookmarksState();
 									state.final_child_p = after_child_p;
 									state.final_child_ref_p = after_child_ref_p;
 									state.num_bookmarks_total = num_bookmarks_total;
-									bookmarks.BuildBookmarks(writer_p, bookmark_data.listIterator(),
+									Bookmarks.BuildBookmarks(writer_p, bookmark_data.listIterator(),
 											// item_p, item_ref_p, // used for adding doc bookmarks
 											output_outlines_p, output_outlines_ref_p, after_child_p, after_child_ref_p,
 											0, page_count - 1, // page offset is 0-based

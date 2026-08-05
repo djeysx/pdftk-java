@@ -23,7 +23,7 @@
 
 package com.gitlab.pdftk_java;
 
-enum keyword {
+enum Keyword {
 	none_k,
 
 	// the operations
@@ -84,30 +84,30 @@ enum keyword {
 	// page rotation
 	rot_north_k, rot_east_k, rot_south_k, rot_west_k, rot_left_k, rot_right_k, rot_upside_down_k;
 
-	static keyword is_keyword(String ss) {
+	static Keyword is_keyword(String ss) {
 		ss = ss.toLowerCase();
 
 		try {
-			keyword k = keyword.valueOf(ss + "_k");
+			Keyword k = Keyword.valueOf(ss + "_k");
 			return k;
 		} catch (IllegalArgumentException e) {
 		}
 
 		// operations
 		if (ss.equals("dumpdata") || ss.equals("data_dump") || ss.equals("datadump")) {
-			return keyword.dump_data_k;
+			return Keyword.dump_data_k;
 		} else if (ss.equals("fdfgen") || ss.equals("fdfdump") || ss.equals("dump_data_fields_fdf")) {
-			return keyword.generate_fdf_k;
+			return Keyword.generate_fdf_k;
 		} else if (ss.equals("fillform")) {
-			return keyword.fill_form_k;
+			return Keyword.fill_form_k;
 		} else if (ss.equals("attach_files") || ss.equals("attachfile")) {
-			return keyword.attach_file_k;
+			return Keyword.attach_file_k;
 		} else if (ss.equals("unpack_file") || ss.equals("unpackfiles")) {
-			return keyword.unpack_files_k;
+			return Keyword.unpack_files_k;
 		} else if (ss.equals("updateinfo")) {
-			return keyword.update_info_k;
+			return Keyword.update_info_k;
 		} else if (ss.equals("updateinfoutf8")) {
-			return keyword.update_info_utf8_k;
+			return Keyword.update_info_utf8_k;
 		}
 		/*
 		 * requires more testing and work else if( strcmp( ss_copy, "update_xmp" ) || strcmp( ss_copy, "updatexmp" ) ) {
@@ -116,104 +116,104 @@ enum keyword {
 
 		// cat range keywords
 		else if (ss.startsWith("even")) { // note: strncmp
-			return keyword.even_k;
+			return Keyword.even_k;
 		} else if (ss.startsWith("odd")) { // note: strncmp
-			return keyword.odd_k;
+			return Keyword.odd_k;
 		}
 
 		// file attachment option
 		else if (ss.equals("to_page") || ss.equals("topage")) {
-			return keyword.attach_file_to_page_k;
+			return Keyword.attach_file_to_page_k;
 		} else if (ss.equals("relation")) {
-			return keyword.attach_file_relation_k;
+			return Keyword.attach_file_relation_k;
 		}
 
 		// encryption & decryption; depends on context
 		else if (ss.equals("ownerpw")) {
-			return keyword.owner_pw_k;
+			return Keyword.owner_pw_k;
 		} else if (ss.equals("userpw")) {
-			return keyword.user_pw_k;
+			return Keyword.user_pw_k;
 		} else if (ss.equals("inputpw")) {
-			return keyword.input_pw_k;
+			return Keyword.input_pw_k;
 		} else if (ss.equals("allow")) {
-			return keyword.user_perms_k;
+			return Keyword.user_perms_k;
 		}
 
 		// expect these only in output section
 		else if (ss.equals("encrypt_40bits") || ss.equals("encrypt40bit") || ss.equals("encrypt40bits")
 				|| ss.equals("encrypt40_bit") || ss.equals("encrypt40_bits") || ss.equals("encrypt_40_bit")
 				|| ss.equals("encrypt_40_bits")) {
-			return keyword.encrypt_40bit_k;
+			return Keyword.encrypt_40bit_k;
 		} else if (ss.equals("encrypt_128bits") || ss.equals("encrypt128bit") || ss.equals("encrypt128bits")
 				|| ss.equals("encrypt128_bit") || ss.equals("encrypt128_bits") || ss.equals("encrypt_128_bit")
 				|| ss.equals("encrypt_128_bits")) {
-			return keyword.encrypt_128bit_k;
+			return Keyword.encrypt_128bit_k;
 		}
 
 		// user permissions; must follow user_perms_k;
 		else if (ss.equals("printing")) {
-			return keyword.perm_printing_k;
+			return Keyword.perm_printing_k;
 		} else if (ss.equals("modifycontents")) {
-			return keyword.perm_modify_contents_k;
+			return Keyword.perm_modify_contents_k;
 		} else if (ss.equals("copycontents")) {
-			return keyword.perm_copy_contents_k;
+			return Keyword.perm_copy_contents_k;
 		} else if (ss.equals("modifyannotations")) {
-			return keyword.perm_modify_annotations_k;
+			return Keyword.perm_modify_annotations_k;
 		} else if (ss.equals("fillin")) {
-			return keyword.perm_fillin_k;
+			return Keyword.perm_fillin_k;
 		} else if (ss.equals("screenreaders")) {
-			return keyword.perm_screen_readers_k;
+			return Keyword.perm_screen_readers_k;
 		} else if (ss.equals("assembly")) {
-			return keyword.perm_assembly_k;
+			return Keyword.perm_assembly_k;
 		} else if (ss.equals("degradedprinting")) {
-			return keyword.perm_degraded_printing_k;
+			return Keyword.perm_degraded_printing_k;
 		} else if (ss.equals("allfeatures")) {
-			return keyword.perm_all_k;
+			return Keyword.perm_all_k;
 		}
 
 		// pdftk keywords
 		else if (ss.equals("uncompress")) {
-			return keyword.filt_uncompress_k;
+			return Keyword.filt_uncompress_k;
 		} else if (ss.equals("compress")) {
-			return keyword.filt_compress_k;
+			return Keyword.filt_compress_k;
 		} else if (ss.equals("dontask")) {
-			return keyword.dont_ask_k;
+			return Keyword.dont_ask_k;
 		}
 
 		// more cat range keywords
 		else if (ss.equals("north")) {
-			return keyword.rot_north_k;
+			return Keyword.rot_north_k;
 		} else if (ss.equals("south")) {
-			return keyword.rot_south_k;
+			return Keyword.rot_south_k;
 		} else if (ss.equals("east")) {
-			return keyword.rot_east_k;
+			return Keyword.rot_east_k;
 		} else if (ss.equals("west")) {
-			return keyword.rot_west_k;
+			return Keyword.rot_west_k;
 		} else if (ss.equals("left")) {
-			return keyword.rot_left_k;
+			return Keyword.rot_left_k;
 		} else if (ss.equals("right")) {
-			return keyword.rot_right_k;
+			return Keyword.rot_right_k;
 		} else if (ss.equals("down")) {
-			return keyword.rot_upside_down_k;
+			return Keyword.rot_upside_down_k;
 		} else if (ss.equals("~")) {
-			return keyword.range_minus_k;
+			return Keyword.range_minus_k;
 		}
 
-		return keyword.none_k;
+		return Keyword.none_k;
 	}
 
-	static keyword consume_keyword(StringBuilder ssb) {
+	static Keyword consume_keyword(StringBuilder ssb) {
 		String ss = ssb.toString().toLowerCase();
 		// cat range keywords
 		if (ss.startsWith("even")) { // note: strncmp
 			ssb.delete(0, 4);
-			return keyword.even_k;
+			return Keyword.even_k;
 		} else if (ss.startsWith("odd")) { // note: strncmp
 			ssb.delete(0, 3);
-			return keyword.odd_k;
+			return Keyword.odd_k;
 		} else if (ss.startsWith("~")) {
 			ssb.delete(0, 1);
-			return keyword.range_minus_k;
+			return Keyword.range_minus_k;
 		} else {
 			ssb.setLength(0);
 			return is_keyword(ss);

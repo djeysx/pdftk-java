@@ -65,28 +65,28 @@ class InputPdf {
 		try {
 			PdfReader reader = null;
 			if (m_filename.equals("PROMPT")) {
-				m_filename = pdftk.prompt_for_filename("Please enter a filename for " + m_role_determined + " PDF:");
+				m_filename = Pdftk.prompt_for_filename("Please enter a filename for " + m_role_determined + " PDF:");
 			}
 			if (m_password.isEmpty()) {
 				if (m_filename.equals("-")) {
 					if (m_buffer == null)
-						m_buffer = pdftk.readAllBytes(System.in);
+						m_buffer = Pdftk.readAllBytes(System.in);
 					reader = new PdfReader(m_buffer);
 				} else {
 					reader = new PdfReader(m_filename);
 				}
 			} else {
 				if (m_password.equals("PROMPT")) {
-					m_password = pdftk.prompt_for_password("open", "the " + m_role + " PDF:\n   " + m_filename);
+					m_password = Pdftk.prompt_for_password("open", "the " + m_role + " PDF:\n   " + m_filename);
 				}
 
-				byte[] password = passwords.utf8_password_to_pdfdoc(m_password, false); // allow user to enter greatest
+				byte[] password = Passwords.utf8_password_to_pdfdoc(m_password, false); // allow user to enter greatest
 																						// selection of chars
 
 				if (password != null) {
 					if (m_filename.equals("-")) {
 						if (m_buffer == null)
-							m_buffer = pdftk.readAllBytes(System.in);
+							m_buffer = Pdftk.readAllBytes(System.in);
 						reader = new PdfReader(m_buffer, password);
 					} else {
 						reader = new PdfReader(m_filename, password);
@@ -174,7 +174,7 @@ class InputPdf {
 				System.err.println("   password at the next prompt.");
 			}
 
-			m_password = pdftk.prompt_for_password("open", "the " + m_role + " PDF:\n   " + m_filename);
+			m_password = Pdftk.prompt_for_password("open", "the " + m_role + " PDF:\n   " + m_filename);
 			if (!m_password.isEmpty()) { // reset flags try again
 				m_authorized_b = true;
 				return (add_reader(keep_artifacts_b, ask_about_warnings_b)); // <--- recurse, return

@@ -20,7 +20,7 @@ import java.io.ByteArrayOutputStream;
 import java.lang.Process;
 import java.lang.Runtime;
 
-import com.gitlab.pdftk_java.pdftk;
+import com.gitlab.pdftk_java.Pdftk;
 
 // Utilities to write black-box tests, that is we provide a mock
 // command line and look at the output.
@@ -49,7 +49,7 @@ public class BlackBox {
 
 	// Mock a command line call
 	public void pdftk_error(int expected_error, String... args) {
-		int error = pdftk.main_noexit(args);
+		int error = Pdftk.main_noexit(args);
 		assertEquals(expected_error, error);
 	}
 

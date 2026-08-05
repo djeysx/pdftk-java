@@ -69,7 +69,7 @@
 					<archive>
 						<manifest>
 							<addClasspath>false</addClasspath>
-							<mainClass>com.gitlab.pdftk_java.pdftk</mainClass>
+							<mainClass>com.gitlab.pdftk_java.Pdftk</mainClass>
 						</manifest>
 					</archive>
 				</configuration>
@@ -87,7 +87,7 @@
 					<finalName>${project.artifactId}-${project.version}-all</finalName>
 					<archive>
 						<manifest>
-							<mainClass>com.gitlab.pdftk_java.pdftk</mainClass>
+							<mainClass>com.gitlab.pdftk_java.Pdftk</mainClass>
 						</manifest>
 					</archive>
 				</configuration>

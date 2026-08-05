@@ -54,7 +54,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 
-class filter {
+class Filter {
 
 	TK_Session session;
 	String m_output_filename;
@@ -67,7 +67,7 @@ class filter {
 	boolean m_output_need_appearances_b;
 	String m_replacement_font;
 
-	filter(TK_Session session) {
+	Filter(TK_Session session) {
 		this.session = session;
 		m_output_filename = session.m_output_filename;
 		m_input_pdf = session.m_input_pdf;
@@ -134,12 +134,12 @@ class filter {
 		XfdfReaderExt xfdf_reader_p = null;
 		if (m_form_data_filename.equals("PROMPT")) {
 			// handle case where user enters '-' or (empty) at the prompt
-			m_form_data_filename = pdftk.prompt_for_filename("Please enter a filename for the form data:");
+			m_form_data_filename = Pdftk.prompt_for_filename("Please enter a filename for the form data:");
 		}
 		if (!m_form_data_filename.isEmpty()) { // we have form data to process
 			if (m_form_data_filename.equals("-")) { // form data on stdin
 
-				byte[] buffer = pdftk.readAllBytes(System.in);
+				byte[] buffer = Pdftk.readAllBytes(System.in);
 				// first try fdf
 				try {
 					fdf_reader_p = new FdfReader(new ByteArrayInputStream(buffer));
@@ -208,7 +208,7 @@ class filter {
 		}
 
 		//
-		OutputStream ofs_p = pdftk.get_output_stream(m_output_filename, session.m_ask_about_warnings_b);
+		OutputStream ofs_p = Pdftk.get_output_stream(m_output_filename, session.m_ask_about_warnings_b);
 		if (ofs_p == null)
 			return ErrorCode.ERROR; // file open error
 
@@ -240,21 +240,21 @@ class filter {
 		PdfStamper writer_p = new PdfStamper(input_reader_p, ofs_p);
 
 		try {
-		data_import.HashMapMutable more_info = new data_import.HashMapMutable();
+		DataImport.HashMapMutable more_info = new DataImport.HashMapMutable();
 
 		// update the info?
 		if (m_update_info_filename.equals("PROMPT")) {
-			m_update_info_filename = pdftk.prompt_for_filename("Please enter an Info file filename:");
+			m_update_info_filename = Pdftk.prompt_for_filename("Please enter an Info file filename:");
 		}
 		if (!m_update_info_filename.isEmpty()) {
 			if (m_update_info_filename.equals("-")) {
-				if (!data_import.UpdateInfo(input_reader_p, more_info, System.in, session.m_update_info_utf8_b)) {
+				if (!DataImport.UpdateInfo(input_reader_p, more_info, System.in, session.m_update_info_utf8_b)) {
 					System.err.println("Warning: no Info added to output PDF.");
 					ret_val = ErrorCode.WARNING;
 				}
 			} else {
 				try (FileInputStream ifs = new FileInputStream(m_update_info_filename)) {
-					if (!data_import.UpdateInfo(input_reader_p, more_info, ifs, session.m_update_info_utf8_b)) {
+					if (!DataImport.UpdateInfo(input_reader_p, more_info, ifs, session.m_update_info_utf8_b)) {
 						System.err.println("Warning: no Info added to output PDF.");
 						ret_val = ErrorCode.WARNING;
 					}
@@ -378,7 +378,7 @@ class filter {
 					mark_page_p = writer_p.getImportedPage(mark_p, ii);
 
 					PdfDictionary mark_full_page_p = mark_p.getPageN(ii);
-					mark_annots = report.getAnnots(mark_p, mark_full_page_p);
+					mark_annots = Report.getAnnots(mark_p, mark_full_page_p);
 				}
 
 				// the target page geometry
@@ -447,7 +447,7 @@ class filter {
 
 		// attach file to document?
 		if (!session.m_input_attach_file_filename.isEmpty()) {
-			attachments attachments = new attachments(session);
+			Attachments attachments = new Attachments(session);
 			attachments.attach_files(input_reader_p, writer_p.getWriter());
 		}
 

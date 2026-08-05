@@ -40,7 +40,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.ListIterator;
 
-class bookmarks {
+class Bookmarks {
 
 	static int GetPageNumber(PdfDictionary dict_p, PdfReader reader_p, HashMap<PdfDictionary, Integer> cache) {
 		// take a PdfPage dictionary and return its page location in the document;
@@ -151,7 +151,7 @@ class bookmarks {
 			// the title
 			PdfObject title_p = reader_p.getPdfObject(outline_p.get(PdfName.TITLE));
 			if (title_p != null && title_p.isString()) {
-				bookmark.m_title = report.OutputPdfString((PdfString) title_p, utf8_b);
+				bookmark.m_title = Report.OutputPdfString((PdfString) title_p, utf8_b);
 			} else { // error
 				ret_val = 1;
 			}
@@ -350,7 +350,7 @@ class bookmarks {
 																				 * , itext::PdfObject::TEXT_UNICODE
 																				 */));
 			} else { // XML entities input
-				String jvs = data_import.XmlStringToJcharArray(it_content.m_title);
+				String jvs = DataImport.XmlStringToJcharArray(it_content.m_title);
 
 				bookmark_p.put(PdfName.TITLE, new PdfString(jvs /*
 																 * , itext::PdfObject::TEXT_UNICODE
@@ -457,7 +457,7 @@ class bookmarks {
 																				 * , itext::PdfObject::TEXT_UNICODE
 																				 */));
 			} else { // XML entities input
-				String jvs = data_import.XmlStringToJcharArray(it_content.m_title);
+				String jvs = DataImport.XmlStringToJcharArray(it_content.m_title);
 
 				bookmark_p.put(PdfName.TITLE, new PdfString(jvs /*
 																 * , itext::PdfObject::TEXT_UNICODE
