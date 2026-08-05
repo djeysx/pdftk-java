@@ -69,9 +69,12 @@ public class PdfCopyWithFileId extends PdfCopy {
 
 	public PdfCopyWithFileId(Document doc, OutputStream out) throws DocumentException {
 		super(doc, capture(out));
-		this.realOutput = out;
-		this.capturedOutput = threadLocal.get();
-		threadLocal.remove();
+		try {
+			this.realOutput = out;
+			this.capturedOutput = threadLocal.get();
+		} finally {
+			threadLocal.remove();
+		}
 		if (fieldTemplates == null)
 			fieldTemplates = new java.util.HashMap<>();
 	}
@@ -326,6 +329,14 @@ public class PdfCopyWithFileId extends PdfCopy {
 			realOutput.flush();
 		} catch (IOException e) {
 			throw new RuntimeException("Failed to write output PDF", e);
+		} finally {
+			if (realOutput != System.out) {
+				try {
+					realOutput.close();
+				} catch (IOException e) {
+					System.err.println("Warning: could not close output stream: " + e.getMessage());
+				}
+			}
 		}
 	}
 
@@ -333,9 +344,12 @@ public class PdfCopyWithFileId extends PdfCopy {
 		PdfReader reader = new PdfReader(pdfBytes);
 		ByteArrayOutputStream patched = new ByteArrayOutputStream(pdfBytes.length + 256);
 		PdfStamper stamper = new PdfStamper(reader, patched);
-		reader.getTrailer().put(PdfName.ID, buildIdArray(desiredId));
-		stamper.close();
-		reader.close();
+		try {
+			reader.getTrailer().put(PdfName.ID, buildIdArray(desiredId));
+			stamper.close();
+		} finally {
+			reader.close();
+		}
 		return patched.toByteArray();
 	}
 

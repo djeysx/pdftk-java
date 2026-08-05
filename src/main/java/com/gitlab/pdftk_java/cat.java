@@ -165,6 +165,16 @@ class cat {
 		}
 		PdfCopyWithFileId writer_p = new PdfCopyWithFileId(output_doc_p, ofs_p);
 
+		try {
+			return create_output_cat_body(writer_p, output_doc_p);
+		} finally {
+			output_doc_p.close();
+			writer_p.close();
+		}
+	}
+
+	private ErrorCode create_output_cat_body(PdfCopyWithFileId writer_p, Document output_doc_p)
+			throws DocumentException, IOException {
 		output_doc_p.addCreator(TK_Session.creator);
 
 		session.prepare_readers();
@@ -445,8 +455,6 @@ class cat {
 			}
 		}
 
-		output_doc_p.close();
-		writer_p.close();
 		return ErrorCode.NO_ERROR;
 	}
 }

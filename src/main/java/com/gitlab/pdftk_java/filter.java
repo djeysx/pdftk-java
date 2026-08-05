@@ -239,6 +239,7 @@ class filter {
 		//
 		PdfStamper writer_p = new PdfStamper(input_reader_p, ofs_p);
 
+		try {
 		data_import.HashMapMutable more_info = new data_import.HashMapMutable();
 
 		// update the info?
@@ -252,8 +253,7 @@ class filter {
 					ret_val = ErrorCode.WARNING;
 				}
 			} else {
-				try {
-					FileInputStream ifs = new FileInputStream(m_update_info_filename);
+				try (FileInputStream ifs = new FileInputStream(m_update_info_filename)) {
 					if (!data_import.UpdateInfo(input_reader_p, more_info, ifs, session.m_update_info_utf8_b)) {
 						System.err.println("Warning: no Info added to output PDF.");
 						ret_val = ErrorCode.WARNING;
@@ -461,7 +461,9 @@ class filter {
 			java.util.Map<String, String> infoMap = (java.util.Map<String, String>) more_info.dict;
 			writer_p.setInfoDictionary(infoMap);
 		}
-		writer_p.close();
+		} finally {
+			writer_p.close();
+		}
 		return ret_val;
 	}
 }

@@ -119,8 +119,9 @@ class attachments {
 							byte[] bytes_p = input_reader_p.getStreamBytes((PRStream) f_p);
 							OutputStream os = pdftk.get_output_stream_file(fn, ask_about_warnings_b, false);
 							if (os != null) {
-								os.write(bytes_p);
-								os.close();
+								try (os) {
+									os.write(bytes_p);
+								}
 							}
 						} catch (IOException e) {
 							System.err.println("Error: failed to write attachment file: ");

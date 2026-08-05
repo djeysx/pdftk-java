@@ -77,6 +77,19 @@ public class DataTest extends BlackBox {
 	}
 
 	@Test
+	public void update_info_from_file_twice() throws IOException {
+		String infoFile = tmpDirectory.getRoot().getPath() + "/info.txt";
+		java.nio.file.Files.write(java.nio.file.Paths.get(infoFile),
+				"InfoBegin\nInfoKey: Title\nInfoValue: Test\n".getBytes());
+		String output1 = tmpDirectory.getRoot().getPath() + "/output1.pdf";
+		String output2 = tmpDirectory.getRoot().getPath() + "/output2.pdf";
+		pdftk(TESTFILES_FOLDER + "refs.pdf", "update_info", infoFile, "output", output1);
+		pdftk(TESTFILES_FOLDER + "refs.pdf", "update_info", infoFile, "output", output2);
+		pdftk(output2, "dump_data_utf8");
+		assertThat(systemOut.getLog(), containsString("InfoValue: Test"));
+	}
+
+	@Test
 	public void update_page_labels_replace() {
 		String output1 = tmpDirectory.getRoot().getPath() + "/output1.pdf";
 		String output2 = tmpDirectory.getRoot().getPath() + "/output2.pdf";

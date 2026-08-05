@@ -1414,12 +1414,18 @@ class TK_Session {
 
 				try {
 					PrintStream ofs = pdftk.get_print_stream(m_output_filename, m_output_utf8_b);
-					if (m_operation == keyword.dump_data_k) {
-						report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
-					} else if (m_operation == keyword.dump_data_fields_k) {
-						report.ReportAcroFormFields(ofs, input_reader_p, m_output_utf8_b);
-					} else if (m_operation == keyword.dump_data_annots_k) {
-						report.ReportAnnots(ofs, input_reader_p, m_output_utf8_b);
+					try {
+						if (m_operation == keyword.dump_data_k) {
+							report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
+						} else if (m_operation == keyword.dump_data_fields_k) {
+							report.ReportAcroFormFields(ofs, input_reader_p, m_output_utf8_b);
+						} else if (m_operation == keyword.dump_data_annots_k) {
+							report.ReportAnnots(ofs, input_reader_p, m_output_utf8_b);
+						}
+					} finally {
+						if (!m_output_filename.isEmpty() && !m_output_filename.equals("-")) {
+							ofs.close();
+						}
 					}
 				} catch (FileNotFoundException e) { // error
 					System.err.println("Error: unable to open file for output: " + m_output_filename);
@@ -1433,22 +1439,28 @@ class TK_Session {
 
 				OutputStream ofs_p = pdftk.get_output_stream(m_output_filename, m_ask_about_warnings_b);
 				if (ofs_p != null) {
-					FdfWriter writer_p = new FdfWriter();
-					AcroFields acroFields = input_reader_p.getAcroFields();
-					// Export ALL fields including those with null V (unlike exportAsFdf which skips them)
-					for (String name : acroFields.getAllFields().keySet()) {
-						String value = acroFields.getField(name);
-						if (value == null)
-							value = "";
-						int fieldType = acroFields.getFieldType(name);
-						if (fieldType == AcroFields.FIELD_TYPE_TEXT || fieldType == AcroFields.FIELD_TYPE_LIST
-								|| fieldType == AcroFields.FIELD_TYPE_COMBO) {
-							writer_p.setFieldAsString(name, value);
-						} else {
-							writer_p.setFieldAsName(name, value);
+					try {
+						FdfWriter writer_p = new FdfWriter();
+						AcroFields acroFields = input_reader_p.getAcroFields();
+						// Export ALL fields including those with null V (unlike exportAsFdf which skips them)
+						for (String name : acroFields.getAllFields().keySet()) {
+							String value = acroFields.getField(name);
+							if (value == null)
+								value = "";
+							int fieldType = acroFields.getFieldType(name);
+							if (fieldType == AcroFields.FIELD_TYPE_TEXT || fieldType == AcroFields.FIELD_TYPE_LIST
+									|| fieldType == AcroFields.FIELD_TYPE_COMBO) {
+								writer_p.setFieldAsString(name, value);
+							} else {
+								writer_p.setFieldAsName(name, value);
+							}
+						}
+						writer_p.writeTo(ofs_p);
+					} finally {
+						if (ofs_p != System.out) {
+							ofs_p.close();
 						}
 					}
-					writer_p.writeTo(ofs_p);
 				} else { // error: get_output_stream() reports error
 					return ErrorCode.ERROR;
 				}

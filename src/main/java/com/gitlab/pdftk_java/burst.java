@@ -103,38 +103,40 @@ class burst {
 			Document output_doc_p = new Document();
 			PdfCopyWithFileId writer_p = new PdfCopyWithFileId(output_doc_p, ofs_p);
 
-			session.prepare_readers();
-			session.prepare_writer(writer_p);
+			try {
+				session.prepare_readers();
+				session.prepare_writer(writer_p);
 
-			output_doc_p.addCreator(TK_Session.creator);
+				output_doc_p.addCreator(TK_Session.creator);
 
-			output_doc_p.open(); // must open writer before copying (possibly) indirect object
-			// Call setFromReader() after open(),
-			// otherwise topPageParent is not properly set.
-			// See https://gitlab.com/pdftk-java/pdftk/issues/18
-			writer_p.setFromReaderPublic(input_reader_p);
+				output_doc_p.open(); // must open writer before copying (possibly) indirect object
+				// Call setFromReader() after open(),
+				// otherwise topPageParent is not properly set.
+				// See https://gitlab.com/pdftk-java/pdftk/issues/18
+				writer_p.setFromReaderPublic(input_reader_p);
 
-			{ // copy the Info dictionary metadata
-				if (input_info_p != null) {
-					PdfDictionary writer_info_p = writer_p.getInfo();
-					if (writer_info_p != null) {
-						PdfDictionary info_copy_p = writer_p.copyDictionaryPublic(input_info_p);
-						if (info_copy_p != null) {
-							writer_info_p.putAll(info_copy_p);
+				{ // copy the Info dictionary metadata
+					if (input_info_p != null) {
+						PdfDictionary writer_info_p = writer_p.getInfo();
+						if (writer_info_p != null) {
+							PdfDictionary info_copy_p = writer_p.copyDictionaryPublic(input_info_p);
+							if (info_copy_p != null) {
+								writer_info_p.putAll(info_copy_p);
+							}
 						}
 					}
+					byte[] input_reader_xmp_p = input_reader_p.getMetadata();
+					if (input_reader_xmp_p != null) {
+						writer_p.setXmpMetadata(input_reader_xmp_p);
+					}
 				}
-				byte[] input_reader_xmp_p = input_reader_p.getMetadata();
-				if (input_reader_xmp_p != null) {
-					writer_p.setXmpMetadata(input_reader_xmp_p);
-				}
+
+				PdfImportedPage page_p = writer_p.getImportedPage(input_reader_p, ii + 1);
+				writer_p.addPage(page_p);
+			} finally {
+				output_doc_p.close();
+				writer_p.close();
 			}
-
-			PdfImportedPage page_p = writer_p.getImportedPage(input_reader_p, ii + 1);
-			writer_p.addPage(page_p);
-
-			output_doc_p.close();
-			writer_p.close();
 		}
 
 		////
@@ -147,7 +149,11 @@ class burst {
 		}
 		try {
 			PrintStream ofs = pdftk.get_print_stream(doc_data_fn, m_output_utf8_b);
-			report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
+			try {
+				report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
+			} finally {
+				ofs.close();
+			}
 		} catch (IOException e) { // error
 			System.err.println("Error: unable to open file for output: doc_data.txt");
 			ret_val = ErrorCode.PARTIAL;

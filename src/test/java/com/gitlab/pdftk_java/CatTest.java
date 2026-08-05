@@ -105,6 +105,15 @@ public class CatTest extends BlackBox {
 	}
 
 	@Test
+	public void cat_to_file_twice_in_a_row() throws IOException {
+		String output1 = tmpDirectory.getRoot().getPath() + "/output1.pdf";
+		String output2 = tmpDirectory.getRoot().getPath() + "/output2.pdf";
+		pdftk(TESTFILES_FOLDER + "refs.pdf", "cat", "output", output1);
+		pdftk(TESTFILES_FOLDER + "refs.pdf", "cat", "output", output2);
+		assertPdfEqualsAsSVG(slurpBytes(output1), slurpBytes(output2));
+	}
+
+	@Test
 	public void duplicate_stdin() throws IOException {
 		InputStream stdinMock = new FileInputStream(TESTFILES_FOLDER + "blank.pdf");
 		InputStream originalIn = System.in;
