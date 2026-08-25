@@ -213,19 +213,13 @@ public class Pdftk {
 					ret_val = ErrorCode.ERROR;
 				}
 			}
-			// per https://bugs.launchpad.net/ubuntu/+source/pdftk/+bug/544636
+			// A ClassCastException here usually means one input PDF has an object of the
+			// wrong type somewhere (e.g. a direct object where an indirect reference is
+			// expected) -- i.e. it doesn't conform to the PDF standard.
 			catch (java.lang.ClassCastException c_p) {
-				String message = c_p.getMessage();
-				if (message == null)
-					message = "";
-				if (message.indexOf("com.lowagie.text.pdf.PdfDictionary") >= 0
-						&& message.indexOf("com.lowagie.text.pdf.PRIndirectReference") >= 0) {
-					System.err.println("Error: One input PDF seems to not conform to the PDF standard.");
-					System.err.println("Perhaps the document information dictionary is a direct object");
-					System.err.println("   instead of an indirect reference.");
-					System.err.println("Please report this bug to the program which produced the PDF.");
-					System.err.println();
-				}
+				System.err.println("Error: One input PDF seems to not conform to the PDF standard.");
+				System.err.println("Please report this bug to the program which produced the PDF.");
+				System.err.println();
 				System.err.println("Java Exception:");
 				c_p.printStackTrace();
 				ret_val = ErrorCode.ERROR;

@@ -34,6 +34,7 @@ import org.openpdf.text.pdf.PdfReader;
 import org.openpdf.text.pdf.PdfStamper;
 import org.openpdf.text.pdf.PdfWriter;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -1340,7 +1341,7 @@ class TK_Session {
 		}
 	}
 
-	ErrorCode create_output() {
+	ErrorCode create_output() throws DocumentException, IOException {
 		if (!is_valid())
 			return ErrorCode.ERROR;
 
@@ -1395,96 +1396,89 @@ class TK_Session {
 			}
 		}
 
-		try {
-			switch (m_operation) {
-			case cat_k:
-			case shuffle_k:
-				Cat cat = new Cat(this);
-				return cat.create_output_cat();
-			case burst_k:
-				Burst burst = new Burst(this);
-				return burst.create_output_burst();
-			case filter_k:
-				Filter filter = new Filter(this);
-				return filter.create_output_filter();
-			case dump_data_fields_k:
-			case dump_data_annots_k:
-			case dump_data_k: { // report on input document
-				PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
+		// NoClassDefFoundError / other unexpected Throwables are handled by the single
+		// top-level catch-all in Pdftk.main_noexit(), the only caller of create_output().
+		switch (m_operation) {
+		case cat_k:
+		case shuffle_k:
+			Cat cat = new Cat(this);
+			return cat.create_output_cat();
+		case burst_k:
+			Burst burst = new Burst(this);
+			return burst.create_output_burst();
+		case filter_k:
+			Filter filter = new Filter(this);
+			return filter.create_output_filter();
+		case dump_data_fields_k:
+		case dump_data_annots_k:
+		case dump_data_k: { // report on input document
+			PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
 
+			try {
+				PrintStream ofs = Pdftk.get_print_stream(m_output_filename, m_output_utf8_b);
 				try {
-					PrintStream ofs = Pdftk.get_print_stream(m_output_filename, m_output_utf8_b);
-					try {
-						if (m_operation == Keyword.dump_data_k) {
-							Report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
-						} else if (m_operation == Keyword.dump_data_fields_k) {
-							Report.ReportAcroFormFields(ofs, input_reader_p, m_output_utf8_b);
-						} else if (m_operation == Keyword.dump_data_annots_k) {
-							Report.ReportAnnots(ofs, input_reader_p, m_output_utf8_b);
-						}
-					} finally {
-						if (!m_output_filename.isEmpty() && !m_output_filename.equals("-")) {
-							ofs.close();
+					if (m_operation == Keyword.dump_data_k) {
+						Report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
+					} else if (m_operation == Keyword.dump_data_fields_k) {
+						Report.ReportAcroFormFields(ofs, input_reader_p, m_output_utf8_b);
+					} else if (m_operation == Keyword.dump_data_annots_k) {
+						Report.ReportAnnots(ofs, input_reader_p, m_output_utf8_b);
+					}
+				} finally {
+					if (!m_output_filename.isEmpty() && !m_output_filename.equals("-")) {
+						ofs.close();
+					}
+				}
+			} catch (FileNotFoundException e) { // error
+				System.err.println("Error: unable to open file for output: " + m_output_filename);
+				return ErrorCode.ERROR;
+			}
+		}
+			break;
+
+		case generate_fdf_k: { // create a dummy FDF file that would work with the input PDF form
+			PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
+
+			OutputStream ofs_p = Pdftk.get_output_stream(m_output_filename, m_ask_about_warnings_b);
+			if (ofs_p != null) {
+				try {
+					FdfWriter writer_p = new FdfWriter();
+					AcroFields acroFields = input_reader_p.getAcroFields();
+					// Export ALL fields including those with null V (unlike exportAsFdf which skips them)
+					for (String name : acroFields.getAllFields().keySet()) {
+						String value = acroFields.getField(name);
+						if (value == null)
+							value = "";
+						int fieldType = acroFields.getFieldType(name);
+						if (fieldType == AcroFields.FIELD_TYPE_TEXT || fieldType == AcroFields.FIELD_TYPE_LIST
+								|| fieldType == AcroFields.FIELD_TYPE_COMBO) {
+							writer_p.setFieldAsString(name, value);
+						} else {
+							writer_p.setFieldAsName(name, value);
 						}
 					}
-				} catch (FileNotFoundException e) { // error
-					System.err.println("Error: unable to open file for output: " + m_output_filename);
-					return ErrorCode.ERROR;
-				}
-			}
-				break;
-
-			case generate_fdf_k: { // create a dummy FDF file that would work with the input PDF form
-				PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
-
-				OutputStream ofs_p = Pdftk.get_output_stream(m_output_filename, m_ask_about_warnings_b);
-				if (ofs_p != null) {
-					try {
-						FdfWriter writer_p = new FdfWriter();
-						AcroFields acroFields = input_reader_p.getAcroFields();
-						// Export ALL fields including those with null V (unlike exportAsFdf which skips them)
-						for (String name : acroFields.getAllFields().keySet()) {
-							String value = acroFields.getField(name);
-							if (value == null)
-								value = "";
-							int fieldType = acroFields.getFieldType(name);
-							if (fieldType == AcroFields.FIELD_TYPE_TEXT || fieldType == AcroFields.FIELD_TYPE_LIST
-									|| fieldType == AcroFields.FIELD_TYPE_COMBO) {
-								writer_p.setFieldAsString(name, value);
-							} else {
-								writer_p.setFieldAsName(name, value);
-							}
-						}
-						writer_p.writeTo(ofs_p);
-					} finally {
-						if (ofs_p != System.out) {
-							ofs_p.close();
-						}
+					writer_p.writeTo(ofs_p);
+				} finally {
+					if (ofs_p != System.out) {
+						ofs_p.close();
 					}
-				} else { // error: get_output_stream() reports error
-					return ErrorCode.ERROR;
 				}
+			} else { // error: get_output_stream() reports error
+				return ErrorCode.ERROR;
 			}
-				break;
+		}
+			break;
 
-			case unpack_files_k: { // copy PDF file attachments into current directory
-				PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
-				Attachments attachments = new Attachments(this);
-				attachments.unpack_files(input_reader_p);
-			}
-				break;
+		case unpack_files_k: { // copy PDF file attachments into current directory
+			PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
+			Attachments attachments = new Attachments(this);
+			attachments.unpack_files(input_reader_p);
+		}
+			break;
 
-			default:
-				// error
-				System.err.println("Unexpected pdftk Error in create_output()");
-				return ErrorCode.BUG;
-			}
-		} catch (NoClassDefFoundError error) {
-			Pdftk.describe_missing_library(error);
-			return ErrorCode.ERROR;
-		} catch (Throwable t_p) {
-			System.err.println("Unhandled Java Exception in create_output():");
-			t_p.printStackTrace();
+		default:
+			// error
+			System.err.println("Unexpected pdftk Error in create_output()");
 			return ErrorCode.BUG;
 		}
 

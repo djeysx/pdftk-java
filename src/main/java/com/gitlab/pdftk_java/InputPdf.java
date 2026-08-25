@@ -134,16 +134,16 @@ class InputPdf {
 		} catch (BadPasswordException bpe_p) {
 			m_authorized_b = false;
 			open_success_b = false;
+		} catch (InvalidPdfException ipe_p) {
+			System.err.println("Error: Invalid PDF: " + ipe_p.getMessage());
+			open_success_b = false;
 		} catch (IOException ioe_p) { // file open error
+			// OpenPDF has no dedicated exception type for a missing file: it reports it as
+			// a plain IOException whose message contains this substring
+			// (org.openpdf.text.pdf.RandomAccessFileOrArray).
 			String message = ioe_p.getMessage();
-			if (message == null)
-				message = "";
-			if (message.equals("Bad password")) {
-				m_authorized_b = false;
-			} else if (message.indexOf("not found as file or resource") != -1) {
+			if (message != null && message.indexOf("not found as file or resource") != -1) {
 				System.err.println("Error: Unable to find file.");
-			} else if (ioe_p instanceof InvalidPdfException) {
-				System.err.println("Error: Invalid PDF: " + message);
 			} else { // unexpected error
 				System.err.println("Error: Unexpected Exception in open_reader()");
 				ioe_p.printStackTrace(); // debug
@@ -152,10 +152,6 @@ class InputPdf {
 		} catch (StackOverflowError e) { // malformed PDF with circular references
 			open_success_b = false;
 			System.err.println("Error: Failed to read PDF (possibly circular page tree): " + m_filename);
-		} catch (Throwable t_p) { // unexpected error
-			open_success_b = false;
-			System.err.println("Error: Unexpected Exception in open_reader()");
-			throw (t_p);
 		}
 
 		if (!m_authorized_b && ask_about_warnings_b) {

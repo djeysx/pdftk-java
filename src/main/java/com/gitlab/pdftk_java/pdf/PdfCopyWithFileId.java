@@ -320,8 +320,9 @@ public class PdfCopyWithFileId extends PdfCopy {
 		if (fileIdToUse != null && fileIdToUse.isArray()) {
 			try {
 				pdfBytes = patchFileId(pdfBytes, (PdfArray) fileIdToUse);
-			} catch (Exception e) {
-				System.err.println("Warning: could not preserve file ID: " + e.getMessage());
+			} catch (IOException | DocumentException e) {
+				System.err.println("Warning: could not preserve file ID:");
+				e.printStackTrace();
 			}
 		}
 		try {

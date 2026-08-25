@@ -23,6 +23,10 @@
 
 package com.gitlab.pdftk_java;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
 enum Keyword {
 	none_k,
 
@@ -84,13 +88,20 @@ enum Keyword {
 	// page rotation
 	rot_north_k, rot_east_k, rot_south_k, rot_west_k, rot_left_k, rot_right_k, rot_upside_down_k;
 
+	private static final Map<String, Keyword> BY_ENUM_NAME = buildByEnumName();
+
+	private static Map<String, Keyword> buildByEnumName() {
+		Map<String, Keyword> map = new HashMap<>();
+		Arrays.stream(Keyword.values()).forEach(k -> map.put(k.name(), k));
+		return map;
+	}
+
 	static Keyword is_keyword(String ss) {
 		ss = ss.toLowerCase();
 
-		try {
-			Keyword k = Keyword.valueOf(ss + "_k");
+		Keyword k = BY_ENUM_NAME.get(ss + "_k");
+		if (k != null) {
 			return k;
-		} catch (IllegalArgumentException e) {
 		}
 
 		// operations

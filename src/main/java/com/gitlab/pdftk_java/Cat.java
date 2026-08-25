@@ -69,7 +69,7 @@ class Cat {
 		if (!version_p.isName()) {
 			try {
 				version_p = new PdfName(version_p.toString());
-			} catch (Exception e) {
+			} catch (IllegalArgumentException e) { // name too long (> 127 chars)
 				return version_cc;
 			}
 		}
@@ -249,11 +249,11 @@ class Cat {
 								PdfObject base_version_po = reader_p.getPdfObject(dev_exts_p.get(PdfName.BASEVERSION));
 								PdfName base_version_p = null;
 								if (base_version_po.isName()) {
-									base_version_p = (PdfName) base_version_p;
+									base_version_p = (PdfName) base_version_po;
 								} else {
 									try {
 										base_version_p = new PdfName(base_version_po.toString());
-									} catch (Exception e) {
+									} catch (IllegalArgumentException e) { // name too long (> 127 chars)
 										continue;
 									}
 								}
@@ -264,8 +264,8 @@ class Cat {
 									ext_level_i = ((PdfNumber) ext_level_po).intValue();
 								} else {
 									try {
-										ext_level_i = Integer.valueOf(ext_level_i.toString());
-									} catch (Exception e) {
+										ext_level_i = Integer.valueOf(ext_level_po.toString());
+									} catch (NumberFormatException e) {
 										continue;
 									}
 								}

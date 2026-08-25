@@ -55,7 +55,8 @@ public class XfdfReaderExt implements SimpleXMLDocHandler {
 			if (fin != null && fin != System.in) {
 				try {
 					fin.close();
-				} catch (Exception e) {
+				} catch (IOException e) {
+					// ignore: reading already finished, a close failure has no consequence here
 				}
 			}
 		}
@@ -67,7 +68,8 @@ public class XfdfReaderExt implements SimpleXMLDocHandler {
 		} finally {
 			try {
 				fin.close();
-			} catch (Exception e) {
+			} catch (IOException e) {
+				// ignore: reading already finished, a close failure has no consequence here
 			}
 		}
 	}
