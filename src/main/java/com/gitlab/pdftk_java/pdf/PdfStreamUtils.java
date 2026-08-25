@@ -25,11 +25,12 @@ package com.gitlab.pdftk_java.pdf;
 
 import java.io.IOException;
 import java.util.ArrayList;
+
+import org.openpdf.text.pdf.PRStream;
 import org.openpdf.text.pdf.PdfArray;
 import org.openpdf.text.pdf.PdfName;
 import org.openpdf.text.pdf.PdfObject;
 import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.PRStream;
 
 public class PdfStreamUtils {
 

@@ -23,12 +23,13 @@
 
 package com.gitlab.pdftk_java;
 
-import org.openpdf.text.exceptions.BadPasswordException;
-import org.openpdf.text.exceptions.InvalidPdfException;
-import org.openpdf.text.pdf.PdfReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
+
+import org.openpdf.text.exceptions.BadPasswordException;
+import org.openpdf.text.exceptions.InvalidPdfException;
+import org.openpdf.text.pdf.PdfReader;
 
 class InputPdf {
 	String m_filename = "";

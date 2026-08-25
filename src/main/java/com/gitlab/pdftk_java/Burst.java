@@ -23,20 +23,21 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.pdf.PdfCopyWithFileId;
-import org.openpdf.text.Document;
-import org.openpdf.text.DocumentException;
-import org.openpdf.text.pdf.PdfCopy;
-import org.openpdf.text.pdf.PdfDictionary;
-import org.openpdf.text.pdf.PdfImportedPage;
-import org.openpdf.text.pdf.PdfName;
-import org.openpdf.text.pdf.PdfObject;
-import org.openpdf.text.pdf.PdfReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.IllegalFormatException;
+
+import org.openpdf.text.Document;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfImportedPage;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfObject;
+import org.openpdf.text.pdf.PdfReader;
+
+import com.gitlab.pdftk_java.pdf.PdfCopyWithFileId;
 
 class Burst {
 

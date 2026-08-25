@@ -23,11 +23,12 @@
 
 package com.gitlab.pdftk_java;
 
-import org.openpdf.text.Rectangle;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import org.openpdf.text.Rectangle;
 
 class LoadableRectangle {
 	static final NumberFormat c_format = NumberFormat.getInstance(Locale.ROOT);

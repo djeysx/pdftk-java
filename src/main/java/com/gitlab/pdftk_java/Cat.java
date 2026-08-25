@@ -23,7 +23,13 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.pdf.PdfCopyWithFileId;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
 import org.openpdf.text.Document;
 import org.openpdf.text.DocumentException;
 import org.openpdf.text.pdf.PdfCopy;
@@ -35,12 +41,8 @@ import org.openpdf.text.pdf.PdfNumber;
 import org.openpdf.text.pdf.PdfObject;
 import org.openpdf.text.pdf.PdfReader;
 import org.openpdf.text.pdf.PdfWriter;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+
+import com.gitlab.pdftk_java.pdf.PdfCopyWithFileId;
 
 class Cat {
 

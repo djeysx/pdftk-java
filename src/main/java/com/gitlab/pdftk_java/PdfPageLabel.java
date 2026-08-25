@@ -23,14 +23,15 @@
 
 package com.gitlab.pdftk_java;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+
 import org.openpdf.text.pdf.PdfArray;
 import org.openpdf.text.pdf.PdfDictionary;
 import org.openpdf.text.pdf.PdfName;
 import org.openpdf.text.pdf.PdfNumber;
 import org.openpdf.text.pdf.PdfPageLabels;
 import org.openpdf.text.pdf.PdfString;
-import java.util.ArrayList;
-import java.util.HashMap;
 
 class PdfPageLabel {
 	static final String PREFIX = "PageLabel";

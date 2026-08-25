@@ -23,6 +23,11 @@
 
 package com.gitlab.pdftk_java;
 
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Scanner;
+
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.openpdf.text.Rectangle;
 import org.openpdf.text.pdf.PRIndirectReference;
 import org.openpdf.text.pdf.PdfArray;
@@ -31,10 +36,6 @@ import org.openpdf.text.pdf.PdfName;
 import org.openpdf.text.pdf.PdfNumber;
 import org.openpdf.text.pdf.PdfObject;
 import org.openpdf.text.pdf.PdfReader;
-import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Scanner;
-import org.apache.commons.lang3.StringEscapeUtils;
 
 class DataImport {
 

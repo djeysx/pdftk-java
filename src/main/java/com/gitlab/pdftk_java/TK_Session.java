@@ -23,16 +23,6 @@
 
 package com.gitlab.pdftk_java;
 
-import com.gitlab.pdftk_java.pdf.PdfStreamUtils;
-import org.openpdf.text.DocumentException;
-import org.openpdf.text.pdf.AcroFields;
-import org.openpdf.text.pdf.FdfWriter;
-import org.openpdf.text.pdf.PdfDictionary;
-import org.openpdf.text.pdf.PdfName;
-import org.openpdf.text.pdf.PdfNumber;
-import org.openpdf.text.pdf.PdfReader;
-import org.openpdf.text.pdf.PdfStamper;
-import org.openpdf.text.pdf.PdfWriter;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -43,7 +33,19 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
 import org.apache.commons.lang3.text.WordUtils;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.pdf.AcroFields;
+import org.openpdf.text.pdf.FdfWriter;
+import org.openpdf.text.pdf.PdfDictionary;
+import org.openpdf.text.pdf.PdfName;
+import org.openpdf.text.pdf.PdfNumber;
+import org.openpdf.text.pdf.PdfReader;
+import org.openpdf.text.pdf.PdfStamper;
+import org.openpdf.text.pdf.PdfWriter;
+
+import com.gitlab.pdftk_java.pdf.PdfStreamUtils;
 
 class TK_Session {
 
