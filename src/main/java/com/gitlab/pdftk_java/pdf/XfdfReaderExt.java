@@ -125,11 +125,7 @@ public class XfdfReaderExt implements SimpleXMLDocHandler {
 	@Override
 	public void endElement(String tag) {
 		if (tag.equals("value") || tag.equals("value-richtext")) {
-			StringBuilder fName = new StringBuilder();
-			for (int k = 0; k < fieldNames.size(); ++k) {
-				fName.append(".").append(fieldNames.elementAt(k));
-			}
-			String name = fName.length() > 0 ? fName.substring(1) : "";
+			String name = String.join(".", fieldNames);
 			String val = fieldValues.pop();
 			if (tag.equals("value")) {
 				String old = fields.put(name, val);

@@ -139,7 +139,7 @@ class Filter {
 		if (!m_form_data_filename.isEmpty()) { // we have form data to process
 			if (m_form_data_filename.equals("-")) { // form data on stdin
 
-				byte[] buffer = Pdftk.readAllBytes(System.in);
+				byte[] buffer = System.in.readAllBytes();
 				// first try fdf
 				try {
 					fdf_reader_p = new FdfReader(new ByteArrayInputStream(buffer));
@@ -390,7 +390,7 @@ class Filter {
 
 				float h_scale = doc_page_size_p.getWidth() / mark_page_size_p.getWidth();
 				float v_scale = doc_page_size_p.getHeight() / mark_page_size_p.getHeight();
-				float mark_scale = (h_scale < v_scale) ? h_scale : v_scale;
+				float mark_scale = Math.min(h_scale, v_scale);
 
 				float h_trans = (float) (doc_page_size_p.getLeft() - mark_page_size_p.getLeft() * mark_scale
 						+ (doc_page_size_p.getWidth() - mark_page_size_p.getWidth() * mark_scale) / 2.0);

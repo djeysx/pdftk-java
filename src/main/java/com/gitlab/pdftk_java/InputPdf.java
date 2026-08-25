@@ -70,7 +70,7 @@ class InputPdf {
 			if (m_password.isEmpty()) {
 				if (m_filename.equals("-")) {
 					if (m_buffer == null)
-						m_buffer = Pdftk.readAllBytes(System.in);
+						m_buffer = System.in.readAllBytes();
 					reader = new PdfReader(m_buffer);
 				} else {
 					reader = new PdfReader(m_filename);
@@ -86,7 +86,7 @@ class InputPdf {
 				if (password != null) {
 					if (m_filename.equals("-")) {
 						if (m_buffer == null)
-							m_buffer = Pdftk.readAllBytes(System.in);
+							m_buffer = System.in.readAllBytes();
 						reader = new PdfReader(m_buffer, password);
 					} else {
 						reader = new PdfReader(m_filename, password);

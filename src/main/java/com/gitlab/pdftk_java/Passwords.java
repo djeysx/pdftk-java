@@ -23,8 +23,7 @@
 
 package com.gitlab.pdftk_java;
 
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
+import java.io.ByteArrayOutputStream;
 
 /*
   password character mapping by Acrobat (pre-1.7 PDF)
@@ -326,33 +325,12 @@ class Passwords {
 	 */
 	static byte[] utf8_password_to_pdfdoc(String ss_, boolean encrypt_b) {
 
-		byte[] ss = ss_.getBytes(StandardCharsets.UTF_8);
-		int ss_size = ss.length;
-		ArrayList<Byte> bb = new ArrayList<Byte>(ss_size);
+		ByteArrayOutputStream bb = new ByteArrayOutputStream(ss_.length());
 
-		for (int ii = 0; ii < ss_size;) {
+		for (int data : ss_.codePoints().toArray()) {
 
-			// decode UTF-8
-			int data = 0;
-			//
-			// our greatest valid point is 0x2122, so testing out to three bytes is enough
-			if ((ss[ii] & 0x80) == 0) { // single byte
-				data = ss[ii];
-				ii++;
-			} else if ((ss[ii] & 0xE0) == 0xC0 && ii + 1 < ss_size && (ss[ii + 1] & 0xC0) == 0x80) { // two-byte
-				data = (ss[ii] & 0x1f);
-				data = data << 6;
-				data = data + (ss[ii + 1] & 0x3f);
-				ii += 2;
-			} else if ((ss[ii] & 0xF0) == 0xE0 && ii + 1 < ss_size && (ss[ii + 1] & 0xC0) == 0x80 && ii + 2 < ss_size
-					&& (ss[ii + 2] & 0xC0) == 0x80) { // three-byte
-				data = (ss[ii] & 0x0f);
-				data = data << 6;
-				data = data + (ss[ii + 1] & 0x3f);
-				data = data << 6;
-				data = data + (ss[ii + 2] & 0x3f);
-				ii += 3;
-			} else { // something else: out of range
+			// our greatest valid point is 0x2122, so anything beyond the BMP is out of range
+			if (data > 0xFFFF) {
 				return null;
 			}
 
@@ -464,12 +442,9 @@ class Passwords {
 				}
 			}
 
-			bb.add((byte) data);
+			bb.write(data);
 		}
 
-		byte[] out = new byte[bb.size()];
-		for (int i = 0; i < out.length; ++i)
-			out[i] = bb.get(i);
-		return out;
+		return bb.toByteArray();
 	}
 }

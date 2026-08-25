@@ -38,6 +38,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -861,9 +862,7 @@ class Report {
 
 								byte[] bb = ((PdfString) id_ss_p).getBytes();
 								if (bb != null && bb.length > 0) {
-									for (byte bb_ss : bb) {
-										ofs.printf("%02x", bb_ss);
-									}
+									ofs.print(HexFormat.of().formatHex(bb));
 								}
 							} else { // error
 								System.err.println("pdftk Error in ReportOnPdf(): invalid pdf id array string;");

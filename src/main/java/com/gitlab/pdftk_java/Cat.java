@@ -311,7 +311,7 @@ class Cat {
 		if (session.m_operation == Keyword.shuffle_k) {
 			int max_seq_length = 0;
 			for (ArrayList<PageRef> jt : m_page_seq) {
-				max_seq_length = (max_seq_length < jt.size()) ? jt.size() : max_seq_length;
+				max_seq_length = Math.max(max_seq_length, jt.size());
 			}
 
 			int output_page_count = 0;

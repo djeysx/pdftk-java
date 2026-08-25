@@ -23,7 +23,6 @@
 
 package com.gitlab.pdftk_java;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -62,24 +61,6 @@ public class Pdftk {
 
 	static {
 		System.setProperty("java.awt.headless", "true");
-	}
-
-	// For compatibility with Java < 9
-	static void copyStream(InputStream inputStream, OutputStream outputStream) throws IOException {
-		final int bufferSize = 0x2000;
-		byte[] buffer = new byte[bufferSize];
-		while (true) {
-			int readBytes = inputStream.read(buffer, 0, bufferSize);
-			if (readBytes < 0)
-				break;
-			outputStream.write(buffer, 0, readBytes);
-		}
-	}
-
-	static byte[] readAllBytes(InputStream inputStream) throws IOException {
-		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		copyStream(inputStream, outputStream);
-		return outputStream.toByteArray();
 	}
 
 	static String prompt_for_password(String pass_name, String pass_app) {
@@ -251,7 +232,7 @@ public class Pdftk {
 
 	static void describe_resource(String resource) {
 		try (InputStream inputStream = Pdftk.class.getResourceAsStream("/" + resource)) {
-			copyStream(inputStream, System.out);
+			inputStream.transferTo(System.out);
 		} catch (IOException e) {
 			e.printStackTrace();
 			describe_bug_report();
