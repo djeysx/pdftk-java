@@ -34,7 +34,7 @@ import java.util.HashSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang3.text.WordUtils;
+import org.apache.commons.text.WordUtils;
 import org.openpdf.text.DocumentException;
 import org.openpdf.text.pdf.AcroFields;
 import org.openpdf.text.pdf.FdfWriter;

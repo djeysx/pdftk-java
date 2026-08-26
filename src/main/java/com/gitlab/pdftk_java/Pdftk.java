@@ -76,10 +76,10 @@ public class Pdftk {
 		return password;
 	}
 
+	static boolean firstWarnArgIsPawword = true;
 	static void warn_if_argument_is_password(String password) {
-		boolean first = true;
-		if (first && !password.isEmpty() && !password.equals("PROMPT")) {
-			first = false;
+		if (firstWarnArgIsPawword && !password.isEmpty() && !password.equals("PROMPT")) {
+			firstWarnArgIsPawword = false;
 			System.err.println("Warning: Using a password on the command line interface can be insecure.");
 			System.err.println("Use the keyword PROMPT to supply a password via standard input instead.");
 		}
