@@ -18,19 +18,19 @@ public class CommandParserTest extends BlackBox {
 	@Test
 	public void TestEmpty() {
 		TK_Session session = parse();
-		assertFalse(session.is_valid());
+		assertFalse(session.isValid());
 	}
 
 	// Regression test: launching pdftk with no arguments must print the
 	// synopsis and exit cleanly, not throw (e.g. a NullPointerException
-	// from a broken classpath resource lookup in describe_resource()).
+	// from a broken classpath resource lookup in describeResource()).
 	@Test
 	public void TestEmptyArgsPrintsSynopsis() {
 		pdftk();
 		assertThat(systemOut.getLog(), containsString("SYNOPSIS"));
 	}
 
-	// Regression test for the same describe_resource() resource-loading
+	// Regression test for the same describeResource() resource-loading
 	// path, exercised via --help.
 	@Test
 	public void TestHelpPrintsFullDescription() {
@@ -48,43 +48,43 @@ public class CommandParserTest extends BlackBox {
 	@Test
 	public void TestNoInputNoOp() {
 		TK_Session session = parse("output", "-");
-		assertFalse(session.is_valid());
+		assertFalse(session.isValid());
 	}
 
 	@Test
 	public void TestNoInput() {
 		TK_Session session = parse("cat", "output", "-");
-		assertFalse(session.is_valid());
+		assertFalse(session.isValid());
 	}
 
 	@Test
 	public void TestNoOutput() {
 		TK_Session session = parse(TESTFILES_FOLDER + "blank.pdf");
-		assertFalse(session.is_valid());
+		assertFalse(session.isValid());
 	}
 
 	@Test
 	public void TestTwoOutputs() {
 		TK_Session session = parse(TESTFILES_FOLDER + "blank.pdf", "cat", "output", "-", "output", "-");
-		assertFalse(session.is_valid());
+		assertFalse(session.isValid());
 	}
 
 	@Test
 	public void TestOperationAfterOutput() {
 		TK_Session session = parse(TESTFILES_FOLDER + "blank.pdf", "output", "-", "cat");
-		assertFalse(session.is_valid());
+		assertFalse(session.isValid());
 	}
 
 	@Test
 	public void TestNoOperationFilter() {
 		TK_Session session = parse(TESTFILES_FOLDER + "blank.pdf", "output", "-");
-		assertTrue(session.is_valid());
+		assertTrue(session.isValid());
 	}
 
 	@Test
 	public void TestNoOperationCat() {
 		TK_Session session = parse(TESTFILES_FOLDER + "blank.pdf", TESTFILES_FOLDER + "blank.pdf", "output", "-");
-		assertTrue(session.is_valid());
+		assertTrue(session.isValid());
 	}
 
 }

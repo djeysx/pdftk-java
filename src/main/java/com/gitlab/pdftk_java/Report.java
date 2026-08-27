@@ -55,134 +55,134 @@ class Report {
 	// https://commons.apache.org/proper/commons-text/apidocs/org/apache/commons/text/StringEscapeUtils.html#ESCAPE_XML10
 	private static CharSequenceTranslator XmlUnicodeEscaper = null;
 
-	static String OutputXmlString(String jss_p) {
+	static String OutputXmlString(String jss) {
 		if (XmlUnicodeEscaper == null) {
 			XmlUnicodeEscaper = StringEscapeUtils.ESCAPE_XML10
 					.with(NumericEntityEscaper.between(0x7f, Integer.MAX_VALUE));
 		}
-		return XmlUnicodeEscaper.translate(jss_p);
+		return XmlUnicodeEscaper.translate(jss);
 	}
 
-	static String OutputUtf8String(String jss_p) {
-		return jss_p;
+	static String OutputUtf8String(String jss) {
+		return jss;
 	}
 
-	static String OutputPdfString(PdfString pdfss_p, boolean utf8_b) {
-		if (pdfss_p != null && pdfss_p.isString()) {
-			String jss_p = pdfss_p.toUnicodeString();
-			if (utf8_b) {
-				return OutputUtf8String(jss_p);
+	static String OutputPdfString(PdfString pdfss, boolean utf8) {
+		if (pdfss != null && pdfss.isString()) {
+			String jss = pdfss.toUnicodeString();
+			if (utf8) {
+				return OutputUtf8String(jss);
 			} else {
-				return OutputXmlString(jss_p);
+				return OutputXmlString(jss);
 			}
 		}
 		return "";
 	}
 
-	static String OutputPdfName(PdfName pdfnn_p, boolean utf8_b) {
-		if (pdfnn_p != null && pdfnn_p.isName()) {
-			String jnn_p = pdfnn_p.toString();
-			jnn_p = PdfName.decodeName(jnn_p);
-			if (utf8_b) {
-				return OutputUtf8String(jnn_p);
+	static String OutputPdfName(PdfName pdfnn, boolean utf8) {
+		if (pdfnn != null && pdfnn.isName()) {
+			String jnn = pdfnn.toString();
+			jnn = PdfName.decodeName(jnn);
+			if (utf8) {
+				return OutputUtf8String(jnn);
 			} else {
-				return OutputXmlString(jnn_p);
+				return OutputXmlString(jnn);
 			}
 		}
 		return "";
 	}
 
-	static String OutputPdfStringOrName(PdfObject pdfoo_p, boolean utf8_b) {
-		if (pdfoo_p != null && pdfoo_p.isString()) {
-			return OutputPdfString((PdfString) pdfoo_p, utf8_b);
-		} else if (pdfoo_p != null && pdfoo_p.isName()) {
-			return OutputPdfName((PdfName) pdfoo_p, utf8_b);
+	static String OutputPdfStringOrName(PdfObject pdfoo, boolean utf8) {
+		if (pdfoo != null && pdfoo.isString()) {
+			return OutputPdfString((PdfString) pdfoo, utf8);
+		} else if (pdfoo != null && pdfoo.isName()) {
+			return OutputPdfName((PdfName) pdfoo, utf8);
 		}
 		return null;
 	}
 
 	static class FormField {
-		String m_ft = ""; // type
-		String m_tt = ""; // name
-		String m_tu = ""; // alt. name
-		int m_ff = 0; // flags
-		Set<String> m_vv = new LinkedHashSet<String>(); // value -- may be an array
-		String m_dv = ""; // default value
+		String fieldType = ""; // type
+		String fieldName = ""; // name
+		String fieldNameAlt = ""; // alt. name
+		int fieldFlags = 0; // flags
+		Set<String> fieldValues = new LinkedHashSet<String>(); // value -- may be an array
+		String defaultValue = ""; // default value
 
 		// variable-text features
-		int m_qq = 0; // quadding (justification)
-		String m_ds = ""; // default style (rich text)
-		byte[] m_rv = new byte[0]; // rich text value
+		int quadding = 0; // quadding (justification)
+		String defaultStyle = ""; // default style (rich text)
+		byte[] richTextValue = new byte[0]; // rich text value
 
-		int m_maxlen = 0;
+		int maxLen = 0;
 
-		boolean m_have_option_list = false;
+		boolean haveOptionList = false;
 		// for checkboxes and such
-		Set<String> m_states = new LinkedHashSet<String>(); // possible states
+		Set<String> states = new LinkedHashSet<String>(); // possible states
 		// states as (value,display) pairs
-		Set<List<String>> m_states_value_display = new LinkedHashSet<List<String>>();
-		String m_state = "";
+		Set<List<String>> statesValueDisplay = new LinkedHashSet<List<String>>();
+		String state = "";
 
 		FormField() {
 		}
 
 		void copyFrom(FormField copy) {
-			m_ft = copy.m_ft;
-			m_tt = copy.m_tt;
-			m_tu = copy.m_tu;
-			m_ff = copy.m_ff;
-			m_vv = new LinkedHashSet<String>(copy.m_vv);
-			m_dv = copy.m_dv;
-			m_qq = copy.m_qq;
-			m_ds = copy.m_ds;
-			m_rv = Arrays.copyOf(copy.m_rv, copy.m_rv.length);
-			m_maxlen = copy.m_maxlen;
-			m_have_option_list = copy.m_have_option_list;
-			m_states = new LinkedHashSet<String>(copy.m_states);
-			m_states_value_display = new LinkedHashSet<List<String>>();
-			for (List<String> l : copy.m_states_value_display) {
-				m_states_value_display.add(new ArrayList<String>(l));
+			fieldType = copy.fieldType;
+			fieldName = copy.fieldName;
+			fieldNameAlt = copy.fieldNameAlt;
+			fieldFlags = copy.fieldFlags;
+			fieldValues = new LinkedHashSet<String>(copy.fieldValues);
+			defaultValue = copy.defaultValue;
+			quadding = copy.quadding;
+			defaultStyle = copy.defaultStyle;
+			richTextValue = Arrays.copyOf(copy.richTextValue, copy.richTextValue.length);
+			maxLen = copy.maxLen;
+			haveOptionList = copy.haveOptionList;
+			states = new LinkedHashSet<String>(copy.states);
+			statesValueDisplay = new LinkedHashSet<List<String>>();
+			for (List<String> l : copy.statesValueDisplay) {
+				statesValueDisplay.add(new ArrayList<String>(l));
 			}
-			m_state = copy.m_state;
+			state = copy.state;
 		}
 
 		FormField(FormField copy) {
 			copyFrom(copy);
 		}
 
-		void addOptions(PdfReader reader_p, PdfArray opts_p, boolean utf8_b) {
-			List<PdfObject> opts_a = opts_p.getElements();
-			for (PdfObject opts_ii : opts_a) {
-				PdfObject opt_p = reader_p.getPdfObject(opts_ii);
-				if (opt_p == null)
+		void addOptions(PdfReader reader, PdfArray opts, boolean utf8) {
+			List<PdfObject> optsElements = opts.getElements();
+			for (PdfObject optRef : optsElements) {
+				PdfObject opt = reader.getPdfObject(optRef);
+				if (opt == null)
 					continue;
-				if (opt_p.isString()) {
+				if (opt.isString()) {
 					// Option is a text string
-					m_states.add(OutputPdfString((PdfString) opt_p, utf8_b));
-				} else if (opt_p.isArray()) {
+					states.add(OutputPdfString((PdfString) opt, utf8));
+				} else if (opt.isArray()) {
 					// Option is an array (value, display)
-					List<PdfObject> opt_value_display_p = ((PdfArray) opt_p).getElements();
-					ArrayList<String> opt_value_display_a = new ArrayList<String>();
-					for (PdfObject subopt_p : opt_value_display_p) {
-						if (subopt_p.isString()) {
-							opt_value_display_a.add(OutputPdfString((PdfString) subopt_p, utf8_b));
+					List<PdfObject> optValueDisplayRaw = ((PdfArray) opt).getElements();
+					ArrayList<String> optValueDisplay = new ArrayList<String>();
+					for (PdfObject subopt : optValueDisplayRaw) {
+						if (subopt.isString()) {
+							optValueDisplay.add(OutputPdfString((PdfString) subopt, utf8));
 						}
 					}
-					if (opt_value_display_a.size() != 2)
+					if (optValueDisplay.size() != 2)
 						continue;
-					m_states_value_display.add(opt_value_display_a);
+					statesValueDisplay.add(optValueDisplay);
 				}
 			}
 		}
 
-		void addApStates(PdfReader reader_p, PdfDictionary ap_p, PdfName state_name, boolean utf8_b) {
-			if (ap_p.contains(state_name)) {
-				PdfObject n_p = reader_p.getPdfObject(ap_p.get(state_name));
-				if (n_p != null && n_p.isDictionary()) {
-					Set<PdfName> n_set_p = ((PdfDictionary) n_p).getKeys();
-					for (PdfName key_p : n_set_p) {
-						if (!m_have_option_list || PdfName.Off.equals(key_p)) {
-							m_states.add(OutputPdfName(key_p, utf8_b));
+		void addApStates(PdfReader reader, PdfDictionary ap, PdfName stateName, boolean utf8) {
+			if (ap.contains(stateName)) {
+				PdfObject normalAppearance = reader.getPdfObject(ap.get(stateName));
+				if (normalAppearance != null && normalAppearance.isDictionary()) {
+					Set<PdfName> normalAppearanceKeys = ((PdfDictionary) normalAppearance).getKeys();
+					for (PdfName key : normalAppearanceKeys) {
+						if (!haveOptionList || PdfName.Off.equals(key)) {
+							states.add(OutputPdfName(key, utf8));
 						}
 					}
 				}
@@ -190,14 +190,14 @@ class Report {
 		}
 
 		String interpretValue(String v) {
-			if (m_ft.equals("Button") && m_have_option_list) {
+			if (fieldType.equals("Button") && haveOptionList) {
 				// V is possibly not the value but an index to the Opt array
 				try {
-					int option_index = Integer.parseInt(v);
-					if (option_index >= 0 && option_index < m_states.size()) {
-						Iterator<String> it = m_states.iterator();
+					int optionIndex = Integer.parseInt(v);
+					if (optionIndex >= 0 && optionIndex < states.size()) {
+						Iterator<String> it = states.iterator();
 						String ret = "";
-						for (int i = 0; i <= option_index; ++i)
+						for (int i = 0; i <= optionIndex; ++i)
 							ret = it.next();
 						return ret;
 					}
@@ -210,19 +210,19 @@ class Report {
 
 	static void OutputFormField(PrintStream ofs, FormField ff) {
 		ofs.println("---"); // delim
-		ofs.println("FieldType: " + ff.m_ft);
-		ofs.println("FieldName: " + ff.m_tt);
-		if (!ff.m_tu.isEmpty())
-			ofs.println("FieldNameAlt: " + ff.m_tu);
-		ofs.println("FieldFlags: " + ff.m_ff);
-		for (String it : ff.m_vv) {
+		ofs.println("FieldType: " + ff.fieldType);
+		ofs.println("FieldName: " + ff.fieldName);
+		if (!ff.fieldNameAlt.isEmpty())
+			ofs.println("FieldNameAlt: " + ff.fieldNameAlt);
+		ofs.println("FieldFlags: " + ff.fieldFlags);
+		for (String it : ff.fieldValues) {
 			ofs.println("FieldValue: " + ff.interpretValue(it));
 		}
-		if (!ff.m_dv.isEmpty())
-			ofs.println("FieldValueDefault: " + ff.interpretValue(ff.m_dv));
+		if (!ff.defaultValue.isEmpty())
+			ofs.println("FieldValueDefault: " + ff.interpretValue(ff.defaultValue));
 
 		ofs.print("FieldJustification: ");
-		switch (ff.m_qq) {
+		switch (ff.quadding) {
 		case 0:
 			ofs.println("Left");
 			break;
@@ -233,58 +233,58 @@ class Report {
 			ofs.println("Right");
 			break;
 		default:
-			ofs.println(ff.m_qq);
+			ofs.println(ff.quadding);
 			break;
 		}
 
-		if (!ff.m_ds.isEmpty())
-			ofs.println("FieldStyleDefault: " + ff.m_ds);
-		if (ff.m_rv.length > 0) {
+		if (!ff.defaultStyle.isEmpty())
+			ofs.println("FieldStyleDefault: " + ff.defaultStyle);
+		if (ff.richTextValue.length > 0) {
 			ofs.print("FieldValueRichText: ");
 			try {
-				ofs.write(ff.m_rv);
+				ofs.write(ff.richTextValue);
 			} catch (IOException e) {
 			}
 			ofs.println();
 		}
-		if (0 < ff.m_maxlen)
-			ofs.println("FieldMaxLength: " + ff.m_maxlen);
+		if (0 < ff.maxLen)
+			ofs.println("FieldMaxLength: " + ff.maxLen);
 
-		for (String it : ff.m_states) {
+		for (String it : ff.states) {
 			ofs.println("FieldStateOption: " + it);
 		}
-		for (List<String> it : ff.m_states_value_display) {
+		for (List<String> it : ff.statesValueDisplay) {
 			ofs.println("FieldStateOption: " + it.get(0));
 			ofs.println("FieldStateOptionDisplay: " + it.get(1));
 		}
 	}
 
-	static boolean ReportAcroFormFields(PrintStream ofs, PdfArray kids_array_p, FormField acc_state, PdfReader reader_p,
-			boolean utf8_b) {
-		FormField prev_state = new FormField(acc_state);
-		boolean ret_val_b = false;
+	static boolean ReportAcroFormFields(PrintStream ofs, PdfArray kidsArray, FormField accState, PdfReader reader,
+			boolean utf8) {
+		FormField prevState = new FormField(accState);
+		boolean retVal = false;
 
-		List<PdfObject> kids_p = kids_array_p.getElements();
-		if (kids_p != null) {
-			for (PdfObject kids_ii : kids_p) {
+		List<PdfObject> kids = kidsArray.getElements();
+		if (kids != null) {
+			for (PdfObject kidRef : kids) {
 
-				PdfObject kid_po = reader_p.getPdfObject(kids_ii);
-				if (kid_po != null && kid_po.isDictionary()) {
-					PdfDictionary kid_p = (PdfDictionary) kid_po;
+				PdfObject kidObject = reader.getPdfObject(kidRef);
+				if (kidObject != null && kidObject.isDictionary()) {
+					PdfDictionary kid = (PdfDictionary) kidObject;
 
 					// field type
-					if (kid_p.contains(PdfName.FT)) {
-						PdfObject ft_p = reader_p.getPdfObject(kid_p.get(PdfName.FT));
-						if (ft_p != null && ft_p.isName()) {
+					if (kid.contains(PdfName.FT)) {
+						PdfObject ft = reader.getPdfObject(kid.get(PdfName.FT));
+						if (ft != null && ft.isName()) {
 
-							if (ft_p.equals(PdfName.BTN)) { // button
-								acc_state.m_ft = "Button";
-							} else if (ft_p.equals(PdfName.TX)) { // text
-								acc_state.m_ft = "Text";
-							} else if (ft_p.equals(PdfName.CH)) { // choice
-								acc_state.m_ft = "Choice";
-							} else if (ft_p.equals(PdfName.SIG)) { // signature
-								acc_state.m_ft = "Signature";
+							if (ft.equals(PdfName.BTN)) { // button
+								accState.fieldType = "Button";
+							} else if (ft.equals(PdfName.TX)) { // text
+								accState.fieldType = "Text";
+							} else if (ft.equals(PdfName.CH)) { // choice
+								accState.fieldType = "Choice";
+							} else if (ft.equals(PdfName.SIG)) { // signature
+								accState.fieldType = "Signature";
 							} else { // warning
 								System.err.println("pdftk Warning in ReportAcroFormFields(): unexpected field type;");
 							}
@@ -292,156 +292,156 @@ class Report {
 					}
 
 					// field name; special inheritance rule: prepend parent name
-					if (kid_p.contains(PdfName.T)) {
-						PdfObject pdfs_p = reader_p.getPdfObject(kid_p.get(PdfName.T));
-						if (pdfs_p != null && pdfs_p.isString()) {
-							if (!acc_state.m_tt.isEmpty()) {
-								acc_state.m_tt = acc_state.m_tt + ".";
+					if (kid.contains(PdfName.T)) {
+						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.T));
+						if (pdfs != null && pdfs.isString()) {
+							if (!accState.fieldName.isEmpty()) {
+								accState.fieldName = accState.fieldName + ".";
 							}
-							acc_state.m_tt = acc_state.m_tt + OutputPdfString((PdfString) pdfs_p, utf8_b);
+							accState.fieldName = accState.fieldName + OutputPdfString((PdfString) pdfs, utf8);
 						}
 					}
 
 					// field alt. name
-					if (kid_p.contains(PdfName.TU)) {
-						PdfObject pdfs_p = reader_p.getPdfObject(kid_p.get(PdfName.TU));
-						if (pdfs_p != null && pdfs_p.isString()) {
-							acc_state.m_tu = OutputPdfString((PdfString) pdfs_p, utf8_b);
+					if (kid.contains(PdfName.TU)) {
+						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.TU));
+						if (pdfs != null && pdfs.isString()) {
+							accState.fieldNameAlt = OutputPdfString((PdfString) pdfs, utf8);
 						}
 					} else {
-						acc_state.m_tu = "";
+						accState.fieldNameAlt = "";
 					}
 
 					// field flags; inheritable
-					if (kid_p.contains(PdfName.FF)) {
-						PdfObject pdfs_p = reader_p.getPdfObject(kid_p.get(PdfName.FF));
-						if (pdfs_p != null && pdfs_p.isNumber()) {
-							acc_state.m_ff = ((PdfNumber) pdfs_p).intValue();
+					if (kid.contains(PdfName.FF)) {
+						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.FF));
+						if (pdfs != null && pdfs.isNumber()) {
+							accState.fieldFlags = ((PdfNumber) pdfs).intValue();
 						}
 					}
 
 					// field value; inheritable; may be string or name
-					if (kid_p.contains(PdfName.V)) {
-						PdfObject pdfs_p = reader_p.getPdfObject(kid_p.get(PdfName.V));
-						if (pdfs_p == null)
+					if (kid.contains(PdfName.V)) {
+						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.V));
+						if (pdfs == null)
 							continue;
 
-						String maybe_output = OutputPdfStringOrName(pdfs_p, utf8_b);
+						String maybeOutput = OutputPdfStringOrName(pdfs, utf8);
 
-						if (maybe_output != null) {
-							acc_state.m_vv.add(maybe_output);
-						} else if (pdfs_p.isArray()) {
+						if (maybeOutput != null) {
+							accState.fieldValues.add(maybeOutput);
+						} else if (pdfs.isArray()) {
 							// multiple selections
-							List<PdfObject> vv_p = ((PdfArray) pdfs_p).getElements();
-							for (PdfObject vv_ii : vv_p) {
-								PdfObject pdfs_p_2 = reader_p.getPdfObject(vv_ii);
-								String maybe_output_2 = OutputPdfStringOrName(pdfs_p_2, utf8_b);
-								if (maybe_output_2 != null) {
-									acc_state.m_vv.add(maybe_output_2);
+							List<PdfObject> selectedValues = ((PdfArray) pdfs).getElements();
+							for (PdfObject selectedValueRef : selectedValues) {
+								PdfObject resolvedElement = reader.getPdfObject(selectedValueRef);
+								String maybeOutput2 = OutputPdfStringOrName(resolvedElement, utf8);
+								if (maybeOutput2 != null) {
+									accState.fieldValues.add(maybeOutput2);
 								}
 							}
 						}
 					}
 
 					// default value; inheritable
-					if (kid_p.contains(PdfName.DV)) {
-						PdfObject pdfs_p = reader_p.getPdfObject(kid_p.get(PdfName.DV));
-						String maybe_output = OutputPdfStringOrName(pdfs_p, utf8_b);
-						if (maybe_output != null) {
-							acc_state.m_dv = maybe_output;
+					if (kid.contains(PdfName.DV)) {
+						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.DV));
+						String maybeOutput = OutputPdfStringOrName(pdfs, utf8);
+						if (maybeOutput != null) {
+							accState.defaultValue = maybeOutput;
 						}
 					}
 
 					// quadding; inheritable
-					if (kid_p.contains(PdfName.Q)) {
-						PdfObject pdfs_p = reader_p.getPdfObject(kid_p.get(PdfName.Q));
-						if (pdfs_p != null && pdfs_p.isNumber()) {
-							acc_state.m_qq = ((PdfNumber) pdfs_p).intValue();
+					if (kid.contains(PdfName.Q)) {
+						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.Q));
+						if (pdfs != null && pdfs.isNumber()) {
+							accState.quadding = ((PdfNumber) pdfs).intValue();
 						}
 					}
 
 					// default style
-					if (kid_p.contains(PdfName.DS)) {
-						PdfObject pdfs_p = reader_p.getPdfObject(kid_p.get(PdfName.DS));
-						if (pdfs_p != null && pdfs_p.isString()) {
-							acc_state.m_ds = OutputPdfString((PdfString) pdfs_p, utf8_b);
+					if (kid.contains(PdfName.DS)) {
+						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.DS));
+						if (pdfs != null && pdfs.isString()) {
+							accState.defaultStyle = OutputPdfString((PdfString) pdfs, utf8);
 						}
 					} else {
-						acc_state.m_ds = "";
+						accState.defaultStyle = "";
 					}
 
 					// rich text value; may be a string or a stream
-					if (kid_p.contains(PdfName.RV)) {
-						PdfObject pdfo_p = reader_p.getPdfObject(kid_p.get(PdfName.RV));
-						if (pdfo_p != null && pdfo_p.isString()) { // string
-							String name_oss = OutputPdfString((PdfString) pdfo_p, utf8_b);
-							acc_state.m_rv = name_oss.getBytes(StandardCharsets.UTF_8);
-						} else if (pdfo_p != null && pdfo_p.isStream()) { // stream
-							acc_state.m_rv = ((PRStream) pdfo_p).getBytes();
+					if (kid.contains(PdfName.RV)) {
+						PdfObject pdfo = reader.getPdfObject(kid.get(PdfName.RV));
+						if (pdfo != null && pdfo.isString()) { // string
+							String nameOss = OutputPdfString((PdfString) pdfo, utf8);
+							accState.richTextValue = nameOss.getBytes(StandardCharsets.UTF_8);
+						} else if (pdfo != null && pdfo.isStream()) { // stream
+							accState.richTextValue = ((PRStream) pdfo).getBytes();
 						}
 					} else {
-						acc_state.m_rv = new byte[0];
+						accState.richTextValue = new byte[0];
 					}
 
 					// maximum length; inheritable
-					if (kid_p.contains(PdfName.MAXLEN)) {
-						PdfObject pdfs_p = reader_p.getPdfObject(kid_p.get(PdfName.MAXLEN));
-						if (pdfs_p != null && pdfs_p.isNumber()) {
-							acc_state.m_maxlen = ((PdfNumber) pdfs_p).intValue();
+					if (kid.contains(PdfName.MAXLEN)) {
+						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.MAXLEN));
+						if (pdfs != null && pdfs.isNumber()) {
+							accState.maxLen = ((PdfNumber) pdfs).intValue();
 						}
 					}
 
 					// list-box / combo-box possible states
-					if (kid_p.contains(PdfName.OPT)) {
-						PdfObject kid_opts_p = reader_p.getPdfObject(kid_p.get(PdfName.OPT));
-						if (kid_opts_p != null && kid_opts_p.isArray()) {
-							acc_state.m_have_option_list = true;
-							acc_state.addOptions(reader_p, (PdfArray) kid_opts_p, utf8_b);
+					if (kid.contains(PdfName.OPT)) {
+						PdfObject kidOpts = reader.getPdfObject(kid.get(PdfName.OPT));
+						if (kidOpts != null && kidOpts.isArray()) {
+							accState.haveOptionList = true;
+							accState.addOptions(reader, (PdfArray) kidOpts, utf8);
 						}
 					}
 
 					// available states
-					if (kid_p.contains(PdfName.AP)) {
-						PdfObject ap_po = reader_p.getPdfObject(kid_p.get(PdfName.AP));
-						if (ap_po != null && ap_po.isDictionary()) {
-							PdfDictionary ap_p = (PdfDictionary) ap_po;
+					if (kid.contains(PdfName.AP)) {
+						PdfObject apObject = reader.getPdfObject(kid.get(PdfName.AP));
+						if (apObject != null && apObject.isDictionary()) {
+							PdfDictionary ap = (PdfDictionary) apObject;
 
 							// this is one way to cull button option names: iterate over
 							// appearance state names
-							acc_state.addApStates(reader_p, ap_p, PdfName.N, utf8_b);
-							acc_state.addApStates(reader_p, ap_p, PdfName.D, utf8_b);
-							acc_state.addApStates(reader_p, ap_p, PdfName.R, utf8_b);
+							accState.addApStates(reader, ap, PdfName.N, utf8);
+							accState.addApStates(reader, ap, PdfName.D, utf8);
+							accState.addApStates(reader, ap, PdfName.R, utf8);
 						}
 					}
 
-					if (kid_p.contains(PdfName.KIDS)) { // recurse
-						PdfObject kid_kids_p = reader_p.getPdfObject(kid_p.get(PdfName.KIDS));
-						if (kid_kids_p != null && kid_kids_p.isArray()) {
+					if (kid.contains(PdfName.KIDS)) { // recurse
+						PdfObject kidKids = reader.getPdfObject(kid.get(PdfName.KIDS));
+						if (kidKids != null && kidKids.isArray()) {
 
-							boolean kids_have_names_b = ReportAcroFormFields(ofs, (PdfArray) kid_kids_p, acc_state,
-									reader_p, utf8_b);
+							boolean kidsHaveNames = ReportAcroFormFields(ofs, (PdfArray) kidKids, accState,
+									reader, utf8);
 
-							if (!kids_have_names_b && kid_p.contains(PdfName.T)) {
+							if (!kidsHaveNames && kid.contains(PdfName.T)) {
 								// dump form field
-								OutputFormField(ofs, acc_state);
+								OutputFormField(ofs, accState);
 							}
 
 							// reset state;
-							acc_state.copyFrom(prev_state);
+							accState.copyFrom(prevState);
 
 							// record field names found in subtree
-							ret_val_b |= kids_have_names_b;
+							retVal |= kidsHaveNames;
 						} else { // error
 						}
-					} else if (kid_p.contains(PdfName.T)) {
+					} else if (kid.contains(PdfName.T)) {
 						// term. field; dump form field
-						OutputFormField(ofs, acc_state);
+						OutputFormField(ofs, accState);
 
 						// reset state;
-						acc_state.copyFrom(prev_state);
+						accState.copyFrom(prevState);
 
 						// record presense of field name
-						ret_val_b = true;
+						retVal = true;
 					}
 				}
 			}
@@ -449,22 +449,22 @@ class Report {
 			System.err.println("pdftk Warning in ReportAcroFormFields(): unable to get ArrayList;");
 		}
 
-		return ret_val_b;
+		return retVal;
 	}
 
-	static void ReportAcroFormFields(PrintStream ofs, PdfReader reader_p, boolean utf8_b) {
-		PdfDictionary catalog_p = reader_p.getCatalog();
-		if (catalog_p != null && catalog_p.isDictionary()) {
+	static void ReportAcroFormFields(PrintStream ofs, PdfReader reader, boolean utf8) {
+		PdfDictionary catalog = reader.getCatalog();
+		if (catalog != null && catalog.isDictionary()) {
 
-			PdfObject acro_form_p = reader_p.getPdfObject(catalog_p.get(PdfName.ACROFORM));
-			if (acro_form_p != null && acro_form_p.isDictionary()) {
+			PdfObject acroForm = reader.getPdfObject(catalog.get(PdfName.ACROFORM));
+			if (acroForm != null && acroForm.isDictionary()) {
 
-				PdfObject fields_p = reader_p.getPdfObject(((PdfDictionary) acro_form_p).get(PdfName.FIELDS));
-				if (fields_p != null && fields_p.isArray()) {
+				PdfObject fields = reader.getPdfObject(((PdfDictionary) acroForm).get(PdfName.FIELDS));
+				if (fields != null && fields.isArray()) {
 
 					// enter recursion
-					FormField root_field_state = new FormField();
-					ReportAcroFormFields(ofs, (PdfArray) fields_p, root_field_state, reader_p, utf8_b);
+					FormField rootFieldState = new FormField();
+					ReportAcroFormFields(ofs, (PdfArray) fields, rootFieldState, reader, utf8);
 				}
 			}
 		} else { // error
@@ -472,28 +472,28 @@ class Report {
 		}
 	}
 
-	static void ReportAction(PrintStream ofs, PdfReader reader_p, PdfDictionary action_p, boolean utf8_b,
+	static void ReportAction(PrintStream ofs, PdfReader reader, PdfDictionary action, boolean utf8,
 			String prefix) {
-		if (action_p.contains(PdfName.S)) {
-			PdfObject s_p = reader_p.getPdfObject(action_p.get(PdfName.S));
+		if (action.contains(PdfName.S)) {
+			PdfObject actionSubtype = reader.getPdfObject(action.get(PdfName.S));
 
 			// URI action
-			if (s_p.equals(PdfName.URI)) {
+			if (actionSubtype.equals(PdfName.URI)) {
 				ofs.println(prefix + "ActionSubtype: URI");
 
 				// report URI
-				if (action_p.contains(PdfName.URI)) {
-					PdfObject uri_p = reader_p.getPdfObject(action_p.get(PdfName.URI));
-					if (uri_p != null && uri_p.isString()) {
+				if (action.contains(PdfName.URI)) {
+					PdfObject uri = reader.getPdfObject(action.get(PdfName.URI));
+					if (uri != null && uri.isString()) {
 
-						ofs.println(prefix + "ActionURI: " + OutputPdfString((PdfString) uri_p, utf8_b));
+						ofs.println(prefix + "ActionURI: " + OutputPdfString((PdfString) uri, utf8));
 					}
 				}
 
 				// report IsMap
-				if (action_p.contains(PdfName.ISMAP)) {
-					PdfObject ismap_p = reader_p.getPdfObject(action_p.get(PdfName.ISMAP));
-					if (ismap_p != null && ismap_p.isBoolean() && ((PdfBoolean) ismap_p).booleanValue()) {
+				if (action.contains(PdfName.ISMAP)) {
+					PdfObject ismap = reader.getPdfObject(action.get(PdfName.ISMAP));
+					if (ismap != null && ismap.isBoolean() && ((PdfBoolean) ismap).booleanValue()) {
 						ofs.println(prefix + "ActionIsMap: true");
 					} else {
 						ofs.println(prefix + "ActionIsMap: false");
@@ -503,16 +503,16 @@ class Report {
 		}
 
 		// subsequent actions? can be a single action or an array
-		if (action_p.contains(PdfName.NEXT)) {
-			PdfObject next_p = reader_p.getPdfObject(action_p.get(PdfName.NEXT));
-			if (next_p != null && next_p.isDictionary()) {
-				ReportAction(ofs, reader_p, (PdfDictionary) next_p, utf8_b, prefix);
-			} else if (next_p != null && next_p.isArray()) {
-				List<PdfObject> actions_p = ((PdfArray) next_p).getElements();
-				for (PdfObject ii : actions_p) {
-					PdfObject next_action_p = reader_p.getPdfObject(ii);
-					if (next_action_p != null && next_action_p.isDictionary())
-						ReportAction(ofs, reader_p, (PdfDictionary) next_action_p, utf8_b, prefix); // recurse
+		if (action.contains(PdfName.NEXT)) {
+			PdfObject next = reader.getPdfObject(action.get(PdfName.NEXT));
+			if (next != null && next.isDictionary()) {
+				ReportAction(ofs, reader, (PdfDictionary) next, utf8, prefix);
+			} else if (next != null && next.isArray()) {
+				List<PdfObject> actions = ((PdfArray) next).getElements();
+				for (PdfObject ii : actions) {
+					PdfObject nextAction = reader.getPdfObject(ii);
+					if (nextAction != null && nextAction.isDictionary())
+						ReportAction(ofs, reader, (PdfDictionary) nextAction, utf8, prefix); // recurse
 				}
 			}
 		}
@@ -523,14 +523,14 @@ class Report {
 	static final int URx = 2;
 	static final int URy = 3;
 
-	static void ReportAnnot(PrintStream ofs, PdfReader reader_p, int page_num, PdfDictionary page_p,
-			PdfDictionary annot_p, boolean utf8_b) {
+	static void ReportAnnot(PrintStream ofs, PdfReader reader, int pageNum, PdfDictionary page,
+			PdfDictionary annot, boolean utf8) {
 		// report things common to all annots
 
 		// subtype
-		PdfObject subtype_p = reader_p.getPdfObject(annot_p.get(PdfName.SUBTYPE));
-		if (subtype_p != null && subtype_p.isName()) {
-			ofs.println("AnnotSubtype: " + OutputPdfName((PdfName) subtype_p, utf8_b));
+		PdfObject subtype = reader.getPdfObject(annot.get(PdfName.SUBTYPE));
+		if (subtype != null && subtype.isName()) {
+			ofs.println("AnnotSubtype: " + OutputPdfName((PdfName) subtype, utf8));
 		}
 
 		////
@@ -538,15 +538,15 @@ class Report {
 
 		// get raw rect from annot
 		float[] rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-		PdfObject rect_p = reader_p.getPdfObject(annot_p.get(PdfName.RECT));
-		if (rect_p != null && rect_p.isArray()) {
-			List<PdfObject> rect_al_p = ((PdfArray) rect_p).getElements();
-			if (rect_al_p.size() == 4) {
+		PdfObject rectObject = reader.getPdfObject(annot.get(PdfName.RECT));
+		if (rectObject != null && rectObject.isArray()) {
+			List<PdfObject> rectElements = ((PdfArray) rectObject).getElements();
+			if (rectElements.size() == 4) {
 
 				for (int ii = 0; ii < 4; ++ii) {
-					PdfObject coord_p = reader_p.getPdfObject(rect_al_p.get(ii));
-					if (coord_p != null && coord_p.isNumber()) {
-						rect[ii] = (float) ((PdfNumber) coord_p).floatValue();
+					PdfObject coord = reader.getPdfObject(rectElements.get(ii));
+					if (coord != null && coord.isNumber()) {
+						rect[ii] = (float) ((PdfNumber) coord).floatValue();
 					} else {
 						rect[ii] = -1; // error value
 					}
@@ -556,159 +556,159 @@ class Report {
 
 		// transform rect according to page crop box
 		// grab width and height for later xform
-		float page_crop_width = 0;
-		float page_crop_height = 0;
+		float pageCropWidth = 0;
+		float pageCropHeight = 0;
 		{
-			Rectangle page_crop_p = reader_p.getCropBox(page_num);
-			rect[0] = rect[0] - page_crop_p.getLeft();
-			rect[1] = rect[1] - page_crop_p.getBottom();
-			rect[2] = rect[2] - page_crop_p.getLeft();
-			rect[3] = rect[3] - page_crop_p.getBottom();
+			Rectangle pageCrop = reader.getCropBox(pageNum);
+			rect[0] = rect[0] - pageCrop.getLeft();
+			rect[1] = rect[1] - pageCrop.getBottom();
+			rect[2] = rect[2] - pageCrop.getLeft();
+			rect[3] = rect[3] - pageCrop.getBottom();
 
-			page_crop_width = (float) (page_crop_p.getRight() - page_crop_p.getLeft());
-			page_crop_height = (float) (page_crop_p.getTop() - page_crop_p.getBottom());
+			pageCropWidth = (float) (pageCrop.getRight() - pageCrop.getLeft());
+			pageCropHeight = (float) (pageCrop.getTop() - pageCrop.getBottom());
 		}
 
 		// create new rect based on page rotation
-		int page_rot = (int) (reader_p.getPageRotation(page_num)) % 360;
-		float[] rot_rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-		switch (page_rot) {
+		int pageRot = (int) (reader.getPageRotation(pageNum)) % 360;
+		float[] rotRect = { 0.0f, 0.0f, 0.0f, 0.0f };
+		switch (pageRot) {
 		case 90:
-			rot_rect[0] = rect[LLy];
-			rot_rect[1] = page_crop_width - rect[URx];
-			rot_rect[2] = rect[URy];
-			rot_rect[3] = page_crop_width - rect[LLx];
+			rotRect[0] = rect[LLy];
+			rotRect[1] = pageCropWidth - rect[URx];
+			rotRect[2] = rect[URy];
+			rotRect[3] = pageCropWidth - rect[LLx];
 			break;
 
 		case 180:
-			rot_rect[0] = page_crop_width - rect[URx];
-			rot_rect[1] = page_crop_height - rect[URy];
-			rot_rect[2] = page_crop_width - rect[LLx];
-			rot_rect[3] = page_crop_height - rect[LLy];
+			rotRect[0] = pageCropWidth - rect[URx];
+			rotRect[1] = pageCropHeight - rect[URy];
+			rotRect[2] = pageCropWidth - rect[LLx];
+			rotRect[3] = pageCropHeight - rect[LLy];
 			break;
 
 		case 270:
-			rot_rect[0] = page_crop_height - rect[URy];
-			rot_rect[1] = rect[LLx];
-			rot_rect[2] = page_crop_height - rect[LLy];
-			rot_rect[3] = rect[URx];
+			rotRect[0] = pageCropHeight - rect[URy];
+			rotRect[1] = rect[LLx];
+			rotRect[2] = pageCropHeight - rect[LLy];
+			rotRect[3] = rect[URx];
 			break;
 
 		default: // 0 deg
-			rot_rect[0] = rect[0];
-			rot_rect[1] = rect[1];
-			rot_rect[2] = rect[2];
-			rot_rect[3] = rect[3];
+			rotRect[0] = rect[0];
+			rotRect[1] = rect[1];
+			rotRect[2] = rect[2];
+			rotRect[3] = rect[3];
 			break;
 		}
 
 		// output rotated rect
-		ofs.println("AnnotRect: " + rot_rect[0] + " " + rot_rect[1] + " " + rot_rect[2] + " " + rot_rect[3]);
+		ofs.println("AnnotRect: " + rotRect[0] + " " + rotRect[1] + " " + rotRect[2] + " " + rotRect[3]);
 	}
 
-	static ArrayList<PdfDictionary> getAnnots(PdfReader reader_p, PdfDictionary page_p) {
+	static ArrayList<PdfDictionary> getAnnots(PdfReader reader, PdfDictionary page) {
 		ArrayList<PdfDictionary> ret = new ArrayList<PdfDictionary>();
-		PdfObject annots_p = reader_p.getPdfObject(page_p.get(PdfName.ANNOTS));
-		if (annots_p == null || !annots_p.isArray())
+		PdfObject annots = reader.getPdfObject(page.get(PdfName.ANNOTS));
+		if (annots == null || !annots.isArray())
 			return ret;
 
-		List<PdfObject> annots_al_p = ((PdfArray) annots_p).getElements();
+		List<PdfObject> annotsElements = ((PdfArray) annots).getElements();
 
-		for (PdfObject jj : annots_al_p) {
+		for (PdfObject jj : annotsElements) {
 
-			PdfObject annot_po = reader_p.getPdfObject(jj);
-			if (annot_po == null || !annot_po.isDictionary())
+			PdfObject annotObject = reader.getPdfObject(jj);
+			if (annotObject == null || !annotObject.isDictionary())
 				continue;
 
-			PdfDictionary annot_p = (PdfDictionary) annot_po;
-			PdfObject type_p = reader_p.getPdfObject(annot_p.get(PdfName.TYPE));
-			if (!PdfName.ANNOT.equals(type_p))
+			PdfDictionary annot = (PdfDictionary) annotObject;
+			PdfObject type = reader.getPdfObject(annot.get(PdfName.TYPE));
+			if (!PdfName.ANNOT.equals(type))
 				continue;
 
-			ret.add(annot_p);
+			ret.add(annot);
 		}
 
 		return ret;
 	}
 
-	static void ReportAnnots(PrintStream ofs, PdfReader reader_p, boolean utf8_b) {
-		reader_p.resetReleasePage();
+	static void ReportAnnots(PrintStream ofs, PdfReader reader, boolean utf8) {
+		reader.resetReleasePage();
 
 		////
 		// document information
 
 		// document page count
-		ofs.println("NumberOfPages: " + (int) reader_p.getNumberOfPages());
+		ofs.println("NumberOfPages: " + (int) reader.getNumberOfPages());
 
 		// document base url
-		PdfObject uri_p = reader_p.getPdfObject(reader_p.getCatalog().get(PdfName.URI));
-		if (uri_p != null && uri_p.isDictionary()) {
+		PdfObject uri = reader.getPdfObject(reader.getCatalog().get(PdfName.URI));
+		if (uri != null && uri.isDictionary()) {
 
-			PdfObject base_p = reader_p.getPdfObject(((PdfDictionary) uri_p).get(new PdfName("Base")));
-			if (base_p != null && base_p.isString()) {
-				ofs.println("PdfUriBase: " + OutputPdfString((PdfString) base_p, utf8_b));
+			PdfObject base = reader.getPdfObject(((PdfDictionary) uri).get(new PdfName("Base")));
+			if (base != null && base.isString()) {
+				ofs.println("PdfUriBase: " + OutputPdfString((PdfString) base, utf8));
 			}
 		}
 
 		////
 		// iterate over pages
 
-		for (int ii = 1; ii <= reader_p.getNumberOfPages(); ++ii) {
-			PdfDictionary page_p = reader_p.getPageN(ii);
-			List<PdfDictionary> annots = getAnnots(reader_p, page_p);
+		for (int ii = 1; ii <= reader.getNumberOfPages(); ++ii) {
+			PdfDictionary page = reader.getPageN(ii);
+			List<PdfDictionary> annots = getAnnots(reader, page);
 
 			// iterate over annotations
-			for (PdfDictionary annot_p : annots) {
-				PdfObject subtype_p = reader_p.getPdfObject(annot_p.get(PdfName.SUBTYPE));
+			for (PdfDictionary annot : annots) {
+				PdfObject subtype = reader.getPdfObject(annot.get(PdfName.SUBTYPE));
 
 				ofs.println("---"); // delim
-				ReportAnnot(ofs, reader_p, ii, page_p, annot_p, utf8_b); // base annot items
+				ReportAnnot(ofs, reader, ii, page, annot, utf8); // base annot items
 				ofs.println("AnnotPageNumber: " + ii);
 
 				// link annotation
-				if (subtype_p.equals(PdfName.LINK)) {
+				if (subtype.equals(PdfName.LINK)) {
 					// link-specific items
-					if (annot_p.contains(PdfName.A)) { // action
-						PdfObject action_p = reader_p.getPdfObject(annot_p.get(PdfName.A));
-						if (action_p != null && action_p.isDictionary()) {
+					if (annot.contains(PdfName.A)) { // action
+						PdfObject action = reader.getPdfObject(annot.get(PdfName.A));
+						if (action != null && action.isDictionary()) {
 
-							ReportAction(ofs, reader_p, (PdfDictionary) action_p, utf8_b, "Annot");
+							ReportAction(ofs, reader, (PdfDictionary) action, utf8, "Annot");
 						}
 					}
 				}
 			}
-			reader_p.releasePage(ii);
+			reader.releasePage(ii);
 		}
-		reader_p.resetReleasePage();
+		reader.resetReleasePage();
 	}
 
-	static void ReportOutlines(PrintStream ofs, PdfDictionary outline_p, PdfReader reader_p, boolean utf8_b) {
-		ArrayList<PdfBookmark> bookmark_data = new ArrayList<PdfBookmark>();
-		Bookmarks.ReadOutlines(bookmark_data, outline_p, 0, reader_p, utf8_b);
+	static void ReportOutlines(PrintStream ofs, PdfDictionary outline, PdfReader reader, boolean utf8) {
+		ArrayList<PdfBookmark> bookmarkData = new ArrayList<PdfBookmark>();
+		Bookmarks.ReadOutlines(bookmarkData, outline, 0, reader, utf8);
 
-		for (PdfBookmark it : bookmark_data) {
+		for (PdfBookmark it : bookmarkData) {
 			ofs.print(it);
 		}
 	}
 
-	static void ReportInfo(PrintStream ofs, PdfReader reader_p, PdfDictionary info_p, boolean utf8_b) {
-		if (info_p != null && info_p.isDictionary()) {
-			Set<PdfName> keys_p = info_p.getKeys();
+	static void ReportInfo(PrintStream ofs, PdfReader reader, PdfDictionary info, boolean utf8) {
+		if (info != null && info.isDictionary()) {
+			Set<PdfName> keys = info.getKeys();
 
 			// iterate over Info keys
-			for (PdfName key_p : keys_p) {
+			for (PdfName key : keys) {
 
-				int key_len = key_p.getBytes().length - 1; // minus one for init. slash
+				int keyLen = key.getBytes().length - 1; // minus one for init. slash
 
-				PdfObject value_p = reader_p.getPdfObject(info_p.get(key_p));
+				PdfObject value = reader.getPdfObject(info.get(key));
 
 				// don't output empty keys or values
-				if (0 < key_len && value_p.isString() && 0 < ((PdfString) value_p).toUnicodeString().length()) { // ouput
+				if (0 < keyLen && value.isString() && 0 < ((PdfString) value).toUnicodeString().length()) { // ouput
 					ofs.println(PdfInfo.BEGIN_MARK);
 
-					ofs.println(PdfInfo.KEY_LABEL + " " + OutputPdfName(key_p, utf8_b));
+					ofs.println(PdfInfo.KEY_LABEL + " " + OutputPdfName(key, utf8));
 
-					ofs.println(PdfInfo.VALUE_LABEL + " " + OutputPdfString((PdfString) value_p, utf8_b));
+					ofs.println(PdfInfo.VALUE_LABEL + " " + OutputPdfString((PdfString) value, utf8));
 				}
 			}
 
@@ -720,90 +720,90 @@ class Report {
 		PdfObject o;
 	}
 
-	static void ReportPageLabels(PrintStream ofs, PdfDictionary numtree_node_p, PdfReader reader_p, boolean utf8_b,
-			DanglingObject dangling_p)
-	// if *numtree_node_p has Nums, report them;
-	// else if *numtree_node_p has Kids, recurse
+	static void ReportPageLabels(PrintStream ofs, PdfDictionary numtreeNode, PdfReader reader, boolean utf8,
+			DanglingObject dangling)
+	// if *numtreeNode has Nums, report them;
+	// else if *numtreeNode has Kids, recurse
 	// output 1-based page numbers; that's what we do for bookmarks
 	{
-		PdfObject nums_p = reader_p.getPdfObject(numtree_node_p.get(PdfName.NUMS));
-		if (nums_p != null && nums_p.isArray()) {
+		PdfObject nums = reader.getPdfObject(numtreeNode.get(PdfName.NUMS));
+		if (nums != null && nums.isArray()) {
 			// report page numbers
 
 			// This array should be even, but seen odd in the wild.
 			// https://gitlab.com/pdftk-java/pdftk/-/issues/144
 			// If the array is odd-length, we add the last element to the
 			// beginning of the next array.
-			List<PdfObject> labels_p = ((PdfArray) nums_p).getElements();
-			if (dangling_p != null && dangling_p.o != null) {
-				labels_p.add(0, dangling_p.o);
-				dangling_p.o = null;
+			List<PdfObject> labels = ((PdfArray) nums).getElements();
+			if (dangling != null && dangling.o != null) {
+				labels.add(0, dangling.o);
+				dangling.o = null;
 			}
-			for (Iterator<PdfObject> labels_ii = labels_p.iterator(); labels_ii.hasNext();) {
+			for (Iterator<PdfObject> labelsIterator = labels.iterator(); labelsIterator.hasNext();) {
 
 				// label index
-				PdfObject index_p = reader_p.getPdfObject(labels_ii.next());
-				if (!labels_ii.hasNext()) {
-					dangling_p.o = index_p;
+				PdfObject index = reader.getPdfObject(labelsIterator.next());
+				if (!labelsIterator.hasNext()) {
+					dangling.o = index;
 					return;
 				}
 
 				// label dictionary
-				PdfObject label_po = reader_p.getPdfObject(labels_ii.next());
+				PdfObject labelObject = reader.getPdfObject(labelsIterator.next());
 
-				if (index_p != null && index_p.isNumber() && label_po != null && label_po.isDictionary()) {
-					PdfDictionary label_p = (PdfDictionary) label_po;
+				if (index != null && index.isNumber() && labelObject != null && labelObject.isDictionary()) {
+					PdfDictionary label = (PdfDictionary) labelObject;
 					PdfPageLabel pagelabel = new PdfPageLabel();
 
 					// PageLabelNewIndex
-					pagelabel.m_new_index = ((PdfNumber) index_p).intValue() + 1;
+					pagelabel.newIndex = ((PdfNumber) index).intValue() + 1;
 
 					{ // PageLabelStart
-						PdfObject start_p = reader_p.getPdfObject(label_p.get(PdfName.ST));
-						if (start_p != null && start_p.isNumber()) {
-							pagelabel.m_start = ((PdfNumber) start_p).intValue();
+						PdfObject start = reader.getPdfObject(label.get(PdfName.ST));
+						if (start != null && start.isNumber()) {
+							pagelabel.start = ((PdfNumber) start).intValue();
 						} else {
-							pagelabel.m_start = 1; // the default
+							pagelabel.start = 1; // the default
 						}
 					}
 
 					{ // PageLabelPrefix
-						PdfObject prefix_p = reader_p.getPdfObject(label_p.get(PdfName.P));
-						if (prefix_p != null && prefix_p.isString()) {
-							pagelabel.m_prefix = OutputPdfString((PdfString) prefix_p, utf8_b);
+						PdfObject prefix = reader.getPdfObject(label.get(PdfName.P));
+						if (prefix != null && prefix.isString()) {
+							pagelabel.prefix = OutputPdfString((PdfString) prefix, utf8);
 						}
 					}
 
 					{ // PageLabelNumStyle
-						PdfObject style_p = reader_p.getPdfObject(label_p.get(PdfName.S));
-						if (style_p != null && style_p.isName()) {
-							pagelabel.m_num_style = PdfPageLabel.NumberingStyle.fromPdfName.getOrDefault(style_p,
+						PdfObject style = reader.getPdfObject(label.get(PdfName.S));
+						if (style != null && style.isName()) {
+							pagelabel.numStyle = PdfPageLabel.NumberingStyle.fromPdfName.getOrDefault(style,
 									PdfPageLabel.NumberingStyle.ERROR).representation;
 						} else { // default
-							pagelabel.m_num_style = PdfPageLabel.NumberingStyle.EMPTY.representation;
+							pagelabel.numStyle = PdfPageLabel.NumberingStyle.EMPTY.representation;
 						}
 					}
 
 					ofs.print(pagelabel);
 
 				} else { // error
-					ofs.println("[PDFTK ERROR: INVALID label_p IN ReportPageLabelNode]");
+					ofs.println("[PDFTK ERROR: INVALID label IN ReportPageLabelNode]");
 				}
 			}
 		} else { // try recursing
-			PdfObject kids_p = reader_p.getPdfObject(numtree_node_p.get(PdfName.KIDS));
-			if (kids_p != null && kids_p.isArray()) {
+			PdfObject kids = reader.getPdfObject(numtreeNode.get(PdfName.KIDS));
+			if (kids != null && kids.isArray()) {
 
-				dangling_p = new DanglingObject();
-				List<PdfObject> kids_ar_p = ((PdfArray) kids_p).getElements();
-				for (PdfObject kids_ii : kids_ar_p) {
+				dangling = new DanglingObject();
+				List<PdfObject> kidsElements = ((PdfArray) kids).getElements();
+				for (PdfObject kidRef : kidsElements) {
 
-					PdfObject kid_p = reader_p.getPdfObject(kids_ii);
-					if (kid_p != null && kid_p.isDictionary()) {
+					PdfObject kid = reader.getPdfObject(kidRef);
+					if (kid != null && kid.isDictionary()) {
 						// recurse
-						ReportPageLabels(ofs, (PdfDictionary) kid_p, reader_p, utf8_b, dangling_p);
+						ReportPageLabels(ofs, (PdfDictionary) kid, reader, utf8, dangling);
 					} else { // error
-						ofs.println("[PDFTK ERROR: INVALID kid_p]");
+						ofs.println("[PDFTK ERROR: INVALID kid]");
 					}
 				}
 			} else { // error; a number tree must have one or the other
@@ -812,56 +812,56 @@ class Report {
 		}
 	}
 
-	static void ReportPageMedia(PrintStream ofs, int numPages, PdfReader reader_p, boolean utf8_b) {
+	static void ReportPageMedia(PrintStream ofs, int numPages, PdfReader reader, boolean utf8) {
 		// page metrics, rotation, stamptkData
 		for (int ii = 1; ii <= numPages; ++ii) {
-			PdfDictionary page_p = reader_p.getPageN(ii);
+			PdfDictionary page = reader.getPageN(ii);
 
 			PdfPageMedia pagemedia = new PdfPageMedia();
-			pagemedia.m_number = ii;
-			pagemedia.m_rotation = reader_p.getPageRotation(ii);
-			pagemedia.m_rect = reader_p.getPageSize(ii);
-			pagemedia.m_crop = reader_p.getBoxSize(ii, "crop");
+			pagemedia.number = ii;
+			pagemedia.rotation = reader.getPageRotation(ii);
+			pagemedia.rect = reader.getPageSize(ii);
+			pagemedia.crop = reader.getBoxSize(ii, "crop");
 
 			ofs.print(pagemedia);
 
-			PdfString stamptkData_p = page_p.getAsString(new PdfName("STAMPTKDATA"));
+			PdfString stamptkData_p = page.getAsString(new PdfName("STAMPTKDATA"));
 			if (stamptkData_p != null) {
-				ofs.println("PageMediaStamptkData: " + OutputPdfString(stamptkData_p, utf8_b));
+				ofs.println("PageMediaStamptkData: " + OutputPdfString(stamptkData_p, utf8));
 			}
 
-			reader_p.releasePage(ii);
+			reader.releasePage(ii);
 		}
 	}
 
-	static void ReportOnPdf(PrintStream ofs, PdfReader reader_p, boolean utf8_b) {
+	static void ReportOnPdf(PrintStream ofs, PdfReader reader, boolean utf8) {
 		{ // trailer data
-			PdfDictionary trailer_p = reader_p.getTrailer();
-			if (trailer_p != null) {
+			PdfDictionary trailer = reader.getTrailer();
+			if (trailer != null) {
 
 				{ // metadata
-					PdfObject info_p = reader_p.getPdfObject(trailer_p.get(PdfName.INFO));
-					if (info_p != null && info_p.isDictionary()) {
+					PdfObject info = reader.getPdfObject(trailer.get(PdfName.INFO));
+					if (info != null && info.isDictionary()) {
 
-						ReportInfo(ofs, reader_p, (PdfDictionary) info_p, utf8_b);
+						ReportInfo(ofs, reader, (PdfDictionary) info, utf8);
 					} else { // warning
 						System.err.println("Warning: no info dictionary found");
 					}
 				}
 
 				{ // pdf ID; optional
-					PdfObject id_p = reader_p.getPdfObject(trailer_p.get(PdfName.ID));
-					if (id_p != null && id_p.isArray()) {
+					PdfObject id = reader.getPdfObject(trailer.get(PdfName.ID));
+					if (id != null && id.isArray()) {
 
-						List<PdfObject> id_al_p = ((PdfArray) id_p).getElements();
+						List<PdfObject> idElements = ((PdfArray) id).getElements();
 
-						for (int ii = 0; ii < id_al_p.size(); ++ii) {
+						for (int ii = 0; ii < idElements.size(); ++ii) {
 							ofs.print("PdfID" + ii + ": ");
 
-							PdfObject id_ss_p = reader_p.getPdfObject(id_al_p.get(ii));
-							if (id_ss_p != null && id_ss_p.isString()) {
+							PdfObject idSs = reader.getPdfObject(idElements.get(ii));
+							if (idSs != null && idSs.isString()) {
 
-								byte[] bb = ((PdfString) id_ss_p).getBytes();
+								byte[] bb = ((PdfString) idSs).getBytes();
 								if (bb != null && bb.length > 0) {
 									ofs.print(HexFormat.of().formatHex(bb));
 								}
@@ -879,18 +879,18 @@ class Report {
 			}
 		}
 
-		int numPages = reader_p.getNumberOfPages();
+		int numPages = reader.getNumberOfPages();
 
 		{ // number of pages and outlines
-			PdfObject catalog_p = reader_p.getCatalog();
-			if (catalog_p != null && catalog_p.isDictionary()) {
+			PdfObject catalog = reader.getCatalog();
+			if (catalog != null && catalog.isDictionary()) {
 
 				// number of pages
 				/*
-				 * itext::PdfDictionary* pages_p= (itext::PdfDictionary*) reader_p->getPdfObject( catalog_p->get(
+				 * itext::PdfDictionary* pages_p= (itext::PdfDictionary*) reader->getPdfObject( catalog->get(
 				 * itext::PdfName::PAGES ) ); if( pages_p && pages_p->isDictionary() ) {
 				 * 
-				 * itext::PdfNumber* count_p= (itext::PdfNumber*) reader_p->getPdfObject( pages_p->get(
+				 * itext::PdfNumber* count_p= (itext::PdfNumber*) reader->getPdfObject( pages_p->get(
 				 * itext::PdfName::COUNT ) ); if( count_p && count_p->isNumber() ) {
 				 * 
 				 * ofs << "NumberOfPages: " << (unsigned int)count_p->intValue() << endl; } else { // error cerr <<
@@ -900,16 +900,16 @@ class Report {
 				ofs.println("NumberOfPages: " + numPages);
 
 				// outlines; optional
-				PdfObject outlines_p = reader_p.getPdfObject(((PdfDictionary) catalog_p).get(PdfName.OUTLINES));
-				if (outlines_p != null && outlines_p.isDictionary()) {
+				PdfObject outlines = reader.getPdfObject(((PdfDictionary) catalog).get(PdfName.OUTLINES));
+				if (outlines != null && outlines.isDictionary()) {
 
-					PdfObject top_outline_p = reader_p.getPdfObject(((PdfDictionary) outlines_p).get(PdfName.FIRST));
-					if (top_outline_p != null && top_outline_p.isDictionary()) {
+					PdfObject topOutline = reader.getPdfObject(((PdfDictionary) outlines).get(PdfName.FIRST));
+					if (topOutline != null && topOutline.isDictionary()) {
 
-						ReportOutlines(ofs, (PdfDictionary) top_outline_p, reader_p, utf8_b);
+						ReportOutlines(ofs, (PdfDictionary) topOutline, reader, utf8);
 					} else { // error
 						// okay, not a big deal
-						// cerr << "Internal Error: invalid top_outline_p in ReportOnPdf()" << endl;
+						// cerr << "Internal Error: invalid topOutline in ReportOnPdf()" << endl;
 					}
 				}
 
@@ -918,16 +918,16 @@ class Report {
 			}
 		}
 
-		ReportPageMedia(ofs, numPages, reader_p, utf8_b);
+		ReportPageMedia(ofs, numPages, reader, utf8);
 
 		{ // page labels (a/k/a logical page numbers)
-			PdfDictionary catalog_p = reader_p.getCatalog();
-			if (catalog_p != null) {
+			PdfDictionary catalog = reader.getCatalog();
+			if (catalog != null) {
 
-				PdfObject pagelabels_p = reader_p.getPdfObject(catalog_p.get(PdfName.PAGELABELS));
-				if (pagelabels_p != null && pagelabels_p.isDictionary()) {
+				PdfObject pagelabels = reader.getPdfObject(catalog.get(PdfName.PAGELABELS));
+				if (pagelabels != null && pagelabels.isDictionary()) {
 
-					ReportPageLabels(ofs, (PdfDictionary) pagelabels_p, reader_p, utf8_b, null);
+					ReportPageLabels(ofs, (PdfDictionary) pagelabels, reader, utf8, null);
 				}
 			} else { // error
 				System.err.println("pdftk Error in ReportOnPdf(): couldn't find catalog (2);");

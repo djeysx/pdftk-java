@@ -29,10 +29,10 @@ import java.util.regex.Pattern;
 class LoadableInt {
 	int ii = -1;
 
-	static int BufferInt(String buff, int buff_ii) {
-		// while( buff[buff_ii] && isspace(buff[buff_ii]) ) { ++buff_ii; }
+	static int BufferInt(String buff, int buffIndex) {
+		// while( buff[buffIndex] && isspace(buff[buffIndex]) ) { ++buffIndex; }
 		Pattern p = Pattern.compile("\\s?(\\d+).*"); // one or no spaces before data
-		Matcher m = p.matcher(buff.substring(buff_ii));
+		Matcher m = p.matcher(buff.substring(buffIndex));
 		if (m.matches()) {
 			return Integer.parseInt(m.group(1));
 		} else {
@@ -41,13 +41,13 @@ class LoadableInt {
 	}
 
 	boolean LoadInt(String buff, String label) {
-		int label_len = label.length();
+		int labelLen = label.length();
 		if (buff.startsWith(label)) {
 			if (ii < 0) { // uninitialized ints are -1
-				ii = BufferInt(buff, label_len);
+				ii = BufferInt(buff, labelLen);
 			} else { // warning
 				System.err.println("pdftk Warning: " + label + " (" + ii + ") not empty when reading new " + label
-						+ " (" + BufferInt(buff, label_len) + ") -- skipping newer item");
+						+ " (" + BufferInt(buff, labelLen) + ") -- skipping newer item");
 			}
 			return true;
 		}

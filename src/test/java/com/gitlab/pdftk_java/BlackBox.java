@@ -49,7 +49,7 @@ public class BlackBox {
 
 	// Mock a command line call
 	public void pdftk_error(int expected_error, String... args) {
-		int error = Pdftk.main_noexit(args);
+		int error = Pdftk.mainNoExit(args);
 		assertEquals(expected_error, error);
 	}
 

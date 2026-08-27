@@ -34,51 +34,51 @@ class PdfPageMedia {
 	static final String DIMENSIONS_LABEL = "PageMediaDimensions:";
 	static final String CROP_LABEL = "PageMediaCropRect:";
 
-	int m_number = -1;
-	int m_rotation = -1;
-	Rectangle m_rect = null;
-	Rectangle m_crop = null;
+	int number = -1;
+	int rotation = -1;
+	Rectangle rect = null;
+	Rectangle crop = null;
 
 	boolean valid() {
-		if (m_rotation >= 0 && m_rotation % 90 != 0)
+		if (rotation >= 0 && rotation % 90 != 0)
 			return false;
-		return m_number > 0 && (m_rotation >= 0 || m_rect != null || m_crop != null);
+		return number > 0 && (rotation >= 0 || rect != null || crop != null);
 	}
 
 	public String toString() {
 		StringBuilder ss = new StringBuilder();
 		ss.append(BEGIN_MARK + System.lineSeparator());
-		ss.append(NUMBER_LABEL + " " + m_number + System.lineSeparator());
-		if (m_rotation != -1)
-			ss.append(ROTATION_LABEL + " " + m_rotation + System.lineSeparator());
-		if (m_rect != null) {
-			ss.append(RECT_LABEL + " " + LoadableRectangle.position(m_rect) + System.lineSeparator());
-			ss.append(DIMENSIONS_LABEL + " " + LoadableRectangle.dimensions(m_rect) + System.lineSeparator());
-			if (m_crop != null && !LoadableRectangle.equalPosition(m_rect, m_crop)) {
-				ss.append(CROP_LABEL + " " + LoadableRectangle.position(m_crop) + System.lineSeparator());
+		ss.append(NUMBER_LABEL + " " + number + System.lineSeparator());
+		if (rotation != -1)
+			ss.append(ROTATION_LABEL + " " + rotation + System.lineSeparator());
+		if (rect != null) {
+			ss.append(RECT_LABEL + " " + LoadableRectangle.position(rect) + System.lineSeparator());
+			ss.append(DIMENSIONS_LABEL + " " + LoadableRectangle.dimensions(rect) + System.lineSeparator());
+			if (crop != null && !LoadableRectangle.equalPosition(rect, crop)) {
+				ss.append(CROP_LABEL + " " + LoadableRectangle.position(crop) + System.lineSeparator());
 			}
 		}
 		return ss.toString();
 	}
 
 	boolean loadNumber(String buff) {
-		LoadableInt loader = new LoadableInt(m_number);
+		LoadableInt loader = new LoadableInt(number);
 		boolean success = loader.LoadInt(buff, NUMBER_LABEL);
-		m_number = loader.ii;
+		number = loader.ii;
 		return success;
 	}
 
 	boolean loadRotation(String buff) {
-		LoadableInt loader = new LoadableInt(m_rotation);
+		LoadableInt loader = new LoadableInt(rotation);
 		boolean success = loader.LoadInt(buff, ROTATION_LABEL);
-		m_rotation = (loader.ii % 360 + 360) % 360;
+		rotation = (loader.ii % 360 + 360) % 360;
 		return success;
 	}
 
 	boolean loadRect(String buff) {
-		LoadableRectangle loader = new LoadableRectangle(m_rect);
+		LoadableRectangle loader = new LoadableRectangle(rect);
 		boolean success = loader.LoadRectangle(buff, RECT_LABEL);
-		m_rect = loader.rr;
+		rect = loader.rr;
 		return success;
 	}
 
@@ -88,9 +88,9 @@ class PdfPageMedia {
 	}
 
 	boolean loadCrop(String buff) {
-		LoadableRectangle loader = new LoadableRectangle(m_crop);
+		LoadableRectangle loader = new LoadableRectangle(crop);
 		boolean success = loader.LoadRectangle(buff, CROP_LABEL);
-		m_crop = loader.rr;
+		crop = loader.rr;
 		return success;
 	}
 }

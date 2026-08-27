@@ -58,27 +58,27 @@ import com.gitlab.pdftk_java.pdf.XfdfReaderExt;
 class Filter {
 
 	TK_Session session;
-	String m_output_filename;
-	ArrayList<InputPdf> m_input_pdf;
-	ArrayList<ArrayList<PageRef>> m_page_seq;
-	String m_form_data_filename;
-	String m_background_filename;
-	String m_stamp_filename;
-	String m_update_info_filename;
-	boolean m_output_need_appearances_b;
-	String m_replacement_font;
+	String outputFilename;
+	ArrayList<InputPdf> inputPdf;
+	ArrayList<ArrayList<PageRef>> pageSeq;
+	String formDataFilename;
+	String backgroundFilename;
+	String stampFilename;
+	String updateInfoFilename;
+	boolean outputNeedAppearances;
+	String replacementFont;
 
 	Filter(TK_Session session) {
 		this.session = session;
-		m_output_filename = session.m_output_filename;
-		m_input_pdf = session.m_input_pdf;
-		m_page_seq = session.m_page_seq;
-		m_form_data_filename = session.m_form_data_filename;
-		m_background_filename = session.m_background_filename;
-		m_stamp_filename = session.m_stamp_filename;
-		m_update_info_filename = session.m_update_info_filename;
-		m_output_need_appearances_b = session.m_output_need_appearances_b;
-		m_replacement_font = session.m_replacement_font;
+		outputFilename = session.outputFilename;
+		inputPdf = session.inputPdf;
+		pageSeq = session.pageSeq;
+		formDataFilename = session.formDataFilename;
+		backgroundFilename = session.backgroundFilename;
+		stampFilename = session.stampFilename;
+		updateInfoFilename = session.updateInfoFilename;
+		outputNeedAppearances = session.outputNeedAppearances;
+		replacementFont = session.replacementFont;
 	}
 
 	////
@@ -86,44 +86,44 @@ class Filter {
 	// so the PDF is easier to navigate; when compressing a PDF,
 	// we remove this marker
 
-	static final String g_page_marker = "pdftk_PageNum";
+	static final String PAGE_MARKER = "pdftk_PageNum";
 
-	static void add_mark_to_page(PdfReader reader_p, int page_index, int page_num) {
-		PdfName page_marker_p = new PdfName(g_page_marker);
-		PdfDictionary page_p = reader_p.getPageN(page_index);
-		if (page_p != null && page_p.isDictionary()) {
-			page_p.put(page_marker_p, new PdfNumber(page_num));
+	static void addMarkToPage(PdfReader reader, int pageIndex, int pageNum) {
+		PdfName pageMarker = new PdfName(PAGE_MARKER);
+		PdfDictionary page = reader.getPageN(pageIndex);
+		if (page != null && page.isDictionary()) {
+			page.put(pageMarker, new PdfNumber(pageNum));
 		}
 	}
 
-	static void add_marks_to_pages(PdfReader reader_p) {
-		int num_pages = reader_p.getNumberOfPages();
-		for (int ii = 1; ii <= num_pages; ++ii) { // 1-based page ref.s
-			add_mark_to_page(reader_p, ii, ii);
+	static void addMarksToPages(PdfReader reader) {
+		int numPages = reader.getNumberOfPages();
+		for (int ii = 1; ii <= numPages; ++ii) { // 1-based page ref.s
+			addMarkToPage(reader, ii, ii);
 		}
 	}
 
-	static void remove_mark_from_page(PdfReader reader_p, int page_num) {
-		PdfName page_marker_p = new PdfName(g_page_marker);
-		PdfDictionary page_p = reader_p.getPageN(page_num);
-		if (page_p != null && page_p.isDictionary()) {
-			page_p.remove(page_marker_p);
+	static void removeMarkFromPage(PdfReader reader, int pageNum) {
+		PdfName pageMarker = new PdfName(PAGE_MARKER);
+		PdfDictionary page = reader.getPageN(pageNum);
+		if (page != null && page.isDictionary()) {
+			page.remove(pageMarker);
 		}
 	}
 
-	static void remove_marks_from_pages(PdfReader reader_p) {
-		int num_pages = reader_p.getNumberOfPages();
-		for (int ii = 1; ii <= num_pages; ++ii) { // 1-based page ref.s
-			remove_mark_from_page(reader_p, ii);
+	static void removeMarksFromPages(PdfReader reader) {
+		int numPages = reader.getNumberOfPages();
+		for (int ii = 1; ii <= numPages; ++ii) { // 1-based page ref.s
+			removeMarkFromPage(reader, ii);
 		}
 	}
 
 	// apply operations to given PDF file
-	ErrorCode create_output_filter() throws DocumentException, IOException {
-		ErrorCode ret_val = ErrorCode.NO_ERROR;
+	ErrorCode createOutputFilter() throws DocumentException, IOException {
+		ErrorCode retVal = ErrorCode.NO_ERROR;
 
 		// we should have been given only a single, input file
-		if (1 < m_input_pdf.size()) { // error
+		if (1 < inputPdf.size()) { // error
 			System.err.println("Error: Only one input PDF file may be given for this");
 			System.err.println("   operation.  Maybe you meant to use the \"cat\" operator?");
 			return ErrorCode.ERROR;
@@ -131,24 +131,24 @@ class Filter {
 
 		// try opening the FDF file before we get too involved;
 		// if input is stdin ("-"), don't pass it to both the FDF and XFDF readers
-		FdfReader fdf_reader_p = null;
-		XfdfReaderExt xfdf_reader_p = null;
-		if (m_form_data_filename.equals("PROMPT")) {
+		FdfReader fdfReader = null;
+		XfdfReaderExt xfdfReader = null;
+		if (formDataFilename.equals("PROMPT")) {
 			// handle case where user enters '-' or (empty) at the prompt
-			m_form_data_filename = Pdftk.prompt_for_filename("Please enter a filename for the form data:");
+			formDataFilename = Pdftk.promptForFilename("Please enter a filename for the form data:");
 		}
-		if (!m_form_data_filename.isEmpty()) { // we have form data to process
-			if (m_form_data_filename.equals("-")) { // form data on stdin
+		if (!formDataFilename.isEmpty()) { // we have form data to process
+			if (formDataFilename.equals("-")) { // form data on stdin
 
 				byte[] buffer = System.in.readAllBytes();
 				// first try fdf
 				try {
-					fdf_reader_p = new FdfReader(new ByteArrayInputStream(buffer));
-				} catch (IOException ioe_p) { // file open error
+					fdfReader = new FdfReader(new ByteArrayInputStream(buffer));
+				} catch (IOException ioe) { // file open error
 					// maybe it's xfdf?
 					try {
-						xfdf_reader_p = new XfdfReaderExt(buffer);
-					} catch (IOException | RuntimeException ioe2_p) { // file open error
+						xfdfReader = new XfdfReaderExt(buffer);
+					} catch (IOException | RuntimeException ioe2) { // file open error
 						// A RuntimeException may occur if the input looks like an
 						// XML file but does not contain an XFDF tag. Probably it
 						// should be an IOException for consistency for
@@ -163,15 +163,15 @@ class Filter {
 
 				// first try fdf
 				try {
-					fdf_reader_p = new FdfReader(m_form_data_filename);
-				} catch (IOException ioe_p) { // file open error
+					fdfReader = new FdfReader(formDataFilename);
+				} catch (IOException ioe) { // file open error
 					// maybe it's xfdf?
 					try {
-						xfdf_reader_p = new XfdfReaderExt(m_form_data_filename);
-					} catch (IOException ioe2_p) { // file open error
+						xfdfReader = new XfdfReaderExt(formDataFilename);
+					} catch (IOException ioe2) { // file open error
 						System.err.println("Error: Failed to open form data file: ");
-						System.err.println("   " + m_form_data_filename);
-						// ioe_p->printStackTrace(); // debug
+						System.err.println("   " + formDataFilename);
+						// ioe->printStackTrace(); // debug
 						return ErrorCode.ERROR;
 					}
 				}
@@ -179,142 +179,142 @@ class Filter {
 		}
 
 		// try opening the PDF background or stamp before we get too involved
-		PdfReader mark_p = null;
-		boolean background_b = true; // set false for stamp
+		PdfReader mark = null;
+		boolean background = true; // set false for stamp
 		//
 		// background
-		if (!m_background_filename.isEmpty()) {
+		if (!backgroundFilename.isEmpty()) {
 			InputPdf input = new InputPdf();
-			input.m_filename = m_background_filename;
-			input.m_role = "background";
-			input.m_role_determined = "the background";
-			InputPdf.PagesReader reader = input.add_reader(false, false);
+			input.filename = backgroundFilename;
+			input.role = "background";
+			input.roleDetermined = "the background";
+			InputPdf.PagesReader reader = input.addReader(false, false);
 			if (reader == null)
 				return ErrorCode.ERROR;
-			mark_p = reader.second;
+			mark = reader.second;
 		}
 
 		//
 		// stamp
-		if (mark_p == null && !m_stamp_filename.isEmpty()) {
-			background_b = false;
+		if (mark == null && !stampFilename.isEmpty()) {
+			background = false;
 			InputPdf input = new InputPdf();
-			input.m_filename = m_stamp_filename;
-			input.m_role = "stamp";
-			input.m_role_determined = "the stamp";
-			InputPdf.PagesReader reader = input.add_reader(false, false);
+			input.filename = stampFilename;
+			input.role = "stamp";
+			input.roleDetermined = "the stamp";
+			InputPdf.PagesReader reader = input.addReader(false, false);
 			if (reader == null)
 				return ErrorCode.ERROR;
-			mark_p = reader.second;
+			mark = reader.second;
 		}
 
 		//
-		OutputStream ofs_p = Pdftk.get_output_stream(m_output_filename, session.m_ask_about_warnings_b);
-		if (ofs_p == null)
+		OutputStream ofs = Pdftk.getOutputStream(outputFilename, session.askAboutWarnings);
+		if (ofs == null)
 			return ErrorCode.ERROR; // file open error
 
 		//
-		PdfReader input_reader_p = m_input_pdf.get(0).m_readers.get(0).second;
+		PdfReader inputReader = inputPdf.get(0).readers.get(0).second;
 
 		// drop the xfa?
-		if (session.m_output_drop_xfa_b) {
-			PdfDictionary catalog_p = input_reader_p.getCatalog();
-			if (catalog_p != null && catalog_p.isDictionary()) {
+		if (session.outputDropXfa) {
+			PdfDictionary catalog = inputReader.getCatalog();
+			if (catalog != null && catalog.isDictionary()) {
 
-				PdfObject acro_form_p = input_reader_p.getPdfObject(catalog_p.get(PdfName.ACROFORM));
-				if (acro_form_p != null && acro_form_p.isDictionary()) {
+				PdfObject acroForm = inputReader.getPdfObject(catalog.get(PdfName.ACROFORM));
+				if (acroForm != null && acroForm.isDictionary()) {
 
-					((PdfDictionary) acro_form_p).remove(PdfName.XFA);
+					((PdfDictionary) acroForm).remove(PdfName.XFA);
 				}
 			}
 		}
 
 		// drop the xmp?
-		if (session.m_output_drop_xmp_b) {
-			PdfDictionary catalog_p = input_reader_p.getCatalog();
-			if (catalog_p != null) {
-				catalog_p.remove(PdfName.METADATA);
+		if (session.outputDropXmp) {
+			PdfDictionary catalog = inputReader.getCatalog();
+			if (catalog != null) {
+				catalog.remove(PdfName.METADATA);
 			}
 		}
 
 		//
-		PdfStamper writer_p = new PdfStamper(input_reader_p, ofs_p);
+		PdfStamper writer = new PdfStamper(inputReader, ofs);
 
 		try {
-			DataImport.HashMapMutable more_info = new DataImport.HashMapMutable();
+			DataImport.HashMapMutable moreInfo = new DataImport.HashMapMutable();
 
 			// update the info?
-			if (m_update_info_filename.equals("PROMPT")) {
-				m_update_info_filename = Pdftk.prompt_for_filename("Please enter an Info file filename:");
+			if (updateInfoFilename.equals("PROMPT")) {
+				updateInfoFilename = Pdftk.promptForFilename("Please enter an Info file filename:");
 			}
-			if (!m_update_info_filename.isEmpty()) {
-				if (m_update_info_filename.equals("-")) {
-					if (!DataImport.UpdateInfo(input_reader_p, more_info, System.in, session.m_update_info_utf8_b)) {
+			if (!updateInfoFilename.isEmpty()) {
+				if (updateInfoFilename.equals("-")) {
+					if (!DataImport.UpdateInfo(inputReader, moreInfo, System.in, session.updateInfoUtf8)) {
 						System.err.println("Warning: no Info added to output PDF.");
-						ret_val = ErrorCode.WARNING;
+						retVal = ErrorCode.WARNING;
 					}
 				} else {
-					try (FileInputStream ifs = new FileInputStream(m_update_info_filename)) {
-						if (!DataImport.UpdateInfo(input_reader_p, more_info, ifs, session.m_update_info_utf8_b)) {
+					try (FileInputStream ifs = new FileInputStream(updateInfoFilename)) {
+						if (!DataImport.UpdateInfo(inputReader, moreInfo, ifs, session.updateInfoUtf8)) {
 							System.err.println("Warning: no Info added to output PDF.");
-							ret_val = ErrorCode.WARNING;
+							retVal = ErrorCode.WARNING;
 						}
 					} catch (FileNotFoundException e) { // error
-						System.err.println("Error: unable to open FDF file for input: " + m_update_info_filename);
+						System.err.println("Error: unable to open FDF file for input: " + updateInfoFilename);
 						return ErrorCode.ERROR;
 					}
 				}
 			}
 
 			/*
-			 * // update the xmp? if( !m_update_xmp_filename.empty() ) { if( rdfcat_available_b ) { if(
-			 * m_update_xmp_filename== "PROMPT" ) { prompt_for_filename( "Please enter an Info file filename:",
-			 * m_update_xmp_filename ); } if( !m_update_xmp_filename.empty() ) { UpdateXmp( input_reader_p,
-			 * m_update_xmp_filename ); } } else { // error cerr <<
+			 * // update the xmp? if( !updateXmpFilename.empty() ) { if( rdfcat_available_b ) { if(
+			 * updateXmpFilename== "PROMPT" ) { promptForFilename( "Please enter an Info file filename:",
+			 * updateXmpFilename ); } if( !updateXmpFilename.empty() ) { UpdateXmp( inputReader,
+			 * updateXmpFilename ); } } else { // error cerr <<
 			 * "Error: to use this feature, you must install the rdfcat program." << endl; cerr <<
 			 * "   Perhaps the replace_xmp feature would suit you, instead?" << endl; break; } }
 			 */
 
 			// rotate pages?
-			if (!m_page_seq.isEmpty()) {
-				for (ArrayList<PageRef> jt : m_page_seq) {
+			if (!pageSeq.isEmpty()) {
+				for (ArrayList<PageRef> jt : pageSeq) {
 					for (PageRef kt : jt) {
-						session.apply_rotation_to_page(input_reader_p, kt.m_page_num, kt.m_page_rot.value,
-								kt.m_page_abs);
+						session.applyRotationToPage(inputReader, kt.pageNum, kt.pageRot.value,
+								kt.pageAbs);
 					}
 				}
 			}
 
-			if (session.m_output_uncompress_b) {
-				add_marks_to_pages(input_reader_p);
+			if (session.outputUncompress) {
+				addMarksToPages(inputReader);
 			} else {
-				remove_marks_from_pages(input_reader_p);
+				removeMarksFromPages(inputReader);
 			}
-			session.prepare_readers();
-			session.prepare_writer(writer_p);
+			session.prepareReaders();
+			session.prepareWriter(writer);
 
 			// fill form fields?
-			if (fdf_reader_p != null || xfdf_reader_p != null) {
-				if (input_reader_p.getAcroForm() != null) { // we really have a form to fill
+			if (fdfReader != null || xfdfReader != null) {
+				if (inputReader.getAcroForm() != null) { // we really have a form to fill
 
-					AcroFields fields_p = writer_p.getAcroFields();
-					fields_p.setGenerateAppearances(true); // have iText create field appearances
-					if (m_replacement_font != null) {
-						BaseFont bf = FontFactory.getFont(m_replacement_font, BaseFont.IDENTITY_H, true).getBaseFont();
+					AcroFields fields = writer.getAcroFields();
+					fields.setGenerateAppearances(true); // have iText create field appearances
+					if (replacementFont != null) {
+						BaseFont bf = FontFactory.getFont(replacementFont, BaseFont.IDENTITY_H, true).getBaseFont();
 						if (bf == null) {
 							FontFactory.registerDirectories();
-							bf = FontFactory.getFont(m_replacement_font, BaseFont.IDENTITY_H, true).getBaseFont();
+							bf = FontFactory.getFont(replacementFont, BaseFont.IDENTITY_H, true).getBaseFont();
 						}
 						if (bf != null) {
-							fields_p.addSubstitutionFont(bf);
+							fields.addSubstitutionFont(bf);
 						} else {
 							System.err.println("Warning: could not find replacement font.");
-							ret_val = ErrorCode.WARNING;
+							retVal = ErrorCode.WARNING;
 						}
 					}
-					if ((fdf_reader_p != null && RichTextUtils.setFieldsWithRichText(fields_p, fdf_reader_p))
-							|| (xfdf_reader_p != null
-									&& RichTextUtils.setFieldsWithRichText(fields_p, xfdf_reader_p))) { // Rich
+					if ((fdfReader != null && RichTextUtils.setFieldsWithRichText(fields, fdfReader))
+							|| (xfdfReader != null
+									&& RichTextUtils.setFieldsWithRichText(fields, xfdfReader))) { // Rich
 																										// Text
 																										// input
 																										// found
@@ -324,151 +324,151 @@ class Filter {
 						// above; setting this, here, allows us to keep the generated appearances,
 						// in case the PDF is opened somewhere besides Acrobat; yet, Acrobat/Reader
 						// will create the Rich Text appearance if it has a chance
-						m_output_need_appearances_b = true;
+						outputNeedAppearances = true;
 					}
 				} else { // warning
 					System.err.println("Warning: input PDF is not an acroform, so its fields were not filled.");
-					ret_val = ErrorCode.WARNING;
+					retVal = ErrorCode.WARNING;
 				}
 			}
 
 			// flatten form fields?
-			writer_p.setFormFlattening(session.m_output_flatten_b);
+			writer.setFormFlattening(session.outputFlatten);
 
 			// cue viewer to render form field appearances?
-			if (m_output_need_appearances_b) {
-				PdfDictionary catalog_p = input_reader_p.getCatalog();
-				if (catalog_p != null && catalog_p.isDictionary()) {
-					PdfObject acro_form_p = input_reader_p.getPdfObject(catalog_p.get(PdfName.ACROFORM));
-					if (acro_form_p != null && acro_form_p.isDictionary()) {
-						((PdfDictionary) acro_form_p).put(PdfName.NEEDAPPEARANCES, PdfBoolean.PDFTRUE);
+			if (outputNeedAppearances) {
+				PdfDictionary catalog = inputReader.getCatalog();
+				if (catalog != null && catalog.isDictionary()) {
+					PdfObject acroForm = inputReader.getPdfObject(catalog.get(PdfName.ACROFORM));
+					if (acroForm != null && acroForm.isDictionary()) {
+						((PdfDictionary) acroForm).put(PdfName.NEEDAPPEARANCES, PdfBoolean.PDFTRUE);
 					}
 				}
 			}
 
 			// add background/watermark?
-			if (mark_p != null) {
+			if (mark != null) {
 
-				int mark_num_pages = 1; // default: use only the first page of mark
-				if (session.m_multistamp_b || session.m_multibackground_b) { // use all pages of mark
-					mark_num_pages = mark_p.getNumberOfPages();
+				int markNumPages = 1; // default: use only the first page of mark
+				if (session.multiStamp || session.multiBackground) { // use all pages of mark
+					markNumPages = mark.getNumberOfPages();
 				}
 
 				// the mark information; initialized inside loop
-				PdfImportedPage mark_page_p = null;
-				Rectangle mark_page_size_p = null;
-				int mark_page_rotation = 0;
-				ArrayList<PdfDictionary> mark_annots = new ArrayList();
+				PdfImportedPage markPage = null;
+				Rectangle markPageSize = null;
+				int markPageRotation = 0;
+				ArrayList<PdfDictionary> markAnnots = new ArrayList();
 
 				// iterate over document's pages, adding mark_page as
 				// a layer above (stamp) or below (watermark) the page content;
 				// scale mark_page and move it so it fits within the document's page;
 				//
-				int num_pages = input_reader_p.getNumberOfPages();
-				for (int ii = 0; ii < num_pages;) {
+				int numPages = inputReader.getNumberOfPages();
+				for (int ii = 0; ii < numPages;) {
 					++ii; // page refs are 1-based, not 0-based
 
 					// the mark page and its geometry
-					if (ii <= mark_num_pages) {
-						mark_page_size_p = mark_p.getCropBox(ii);
-						mark_page_rotation = mark_p.getPageRotation(ii);
-						for (int mm = 0; mm < mark_page_rotation; mm += 90) {
-							mark_page_size_p = mark_page_size_p.rotate();
+					if (ii <= markNumPages) {
+						markPageSize = mark.getCropBox(ii);
+						markPageRotation = mark.getPageRotation(ii);
+						for (int mm = 0; mm < markPageRotation; mm += 90) {
+							markPageSize = markPageSize.rotate();
 						}
 
 						// create a PdfTemplate from the first page of mark
 						// (PdfImportedPage is derived from PdfTemplate)
-						mark_page_p = writer_p.getImportedPage(mark_p, ii);
+						markPage = writer.getImportedPage(mark, ii);
 
-						PdfDictionary mark_full_page_p = mark_p.getPageN(ii);
-						mark_annots = Report.getAnnots(mark_p, mark_full_page_p);
+						PdfDictionary markFullPage = mark.getPageN(ii);
+						markAnnots = Report.getAnnots(mark, markFullPage);
 					}
 
 					// the target page geometry
-					Rectangle doc_page_size_p = input_reader_p.getCropBox(ii);
-					int doc_page_rotation = input_reader_p.getPageRotation(ii);
-					for (int mm = 0; mm < doc_page_rotation; mm += 90) {
-						doc_page_size_p = doc_page_size_p.rotate();
+					Rectangle docPageSize = inputReader.getCropBox(ii);
+					int docPageRotation = inputReader.getPageRotation(ii);
+					for (int mm = 0; mm < docPageRotation; mm += 90) {
+						docPageSize = docPageSize.rotate();
 					}
 
-					float h_scale = doc_page_size_p.getWidth() / mark_page_size_p.getWidth();
-					float v_scale = doc_page_size_p.getHeight() / mark_page_size_p.getHeight();
-					float mark_scale = Math.min(h_scale, v_scale);
+					float hScale = docPageSize.getWidth() / markPageSize.getWidth();
+					float vScale = docPageSize.getHeight() / markPageSize.getHeight();
+					float markScale = Math.min(hScale, vScale);
 
-					float h_trans = (float) (doc_page_size_p.getLeft() - mark_page_size_p.getLeft() * mark_scale
-							+ (doc_page_size_p.getWidth() - mark_page_size_p.getWidth() * mark_scale) / 2.0);
-					float v_trans = (float) (doc_page_size_p.getBottom() - mark_page_size_p.getBottom() * mark_scale
-							+ (doc_page_size_p.getHeight() - mark_page_size_p.getHeight() * mark_scale) / 2.0);
+					float hTrans = (float) (docPageSize.getLeft() - markPageSize.getLeft() * markScale
+							+ (docPageSize.getWidth() - markPageSize.getWidth() * markScale) / 2.0);
+					float vTrans = (float) (docPageSize.getBottom() - markPageSize.getBottom() * markScale
+							+ (docPageSize.getHeight() - markPageSize.getHeight() * markScale) / 2.0);
 
-					PdfContentByte content_byte_p = (background_b) ? writer_p.getUnderContent(ii)
-							: writer_p.getOverContent(ii);
+					PdfContentByte contentByte = (background) ? writer.getUnderContent(ii)
+							: writer.getOverContent(ii);
 
 					float[] trans = null;
-					if (mark_page_rotation == 0) {
-						trans = new float[] { mark_scale, 0, 0, mark_scale, h_trans, v_trans };
-					} else if (mark_page_rotation == 90) {
-						trans = new float[] { 0, -1 * mark_scale, mark_scale, 0, h_trans,
-								v_trans + mark_page_size_p.getHeight() * mark_scale };
-					} else if (mark_page_rotation == 180) {
-						trans = new float[] { -1 * mark_scale, 0, 0, -1 * mark_scale,
-								h_trans + mark_page_size_p.getWidth() * mark_scale,
-								v_trans + mark_page_size_p.getHeight() * mark_scale };
-					} else if (mark_page_rotation == 270) {
-						trans = new float[] { 0, mark_scale, -1 * mark_scale, 0,
-								h_trans + mark_page_size_p.getWidth() * mark_scale, v_trans };
+					if (markPageRotation == 0) {
+						trans = new float[] { markScale, 0, 0, markScale, hTrans, vTrans };
+					} else if (markPageRotation == 90) {
+						trans = new float[] { 0, -1 * markScale, markScale, 0, hTrans,
+								vTrans + markPageSize.getHeight() * markScale };
+					} else if (markPageRotation == 180) {
+						trans = new float[] { -1 * markScale, 0, 0, -1 * markScale,
+								hTrans + markPageSize.getWidth() * markScale,
+								vTrans + markPageSize.getHeight() * markScale };
+					} else if (markPageRotation == 270) {
+						trans = new float[] { 0, markScale, -1 * markScale, 0,
+								hTrans + markPageSize.getWidth() * markScale, vTrans };
 					}
 					if (trans != null) {
-						content_byte_p.addTemplate(mark_page_p, trans[0], trans[1], trans[2], trans[3], trans[4],
+						contentByte.addTemplate(markPage, trans[0], trans[1], trans[2], trans[3], trans[4],
 								trans[5]);
 					}
 
-					for (PdfDictionary annot : mark_annots) {
-						PdfAnnotation new_annot = new PdfAnnotation(writer_p.getWriter(), null);
-						new_annot.putAll(annot);
-						for (Object key : new_annot.getKeys()) {
-							Object value = new_annot.get((PdfName) key);
+					for (PdfDictionary annot : markAnnots) {
+						PdfAnnotation newAnnot = new PdfAnnotation(writer.getWriter(), null);
+						newAnnot.putAll(annot);
+						for (Object key : newAnnot.getKeys()) {
+							Object value = newAnnot.get((PdfName) key);
 							if (value instanceof PRIndirectReference) {
 								// Resolve the indirect reference from the mark reader and re-add to the writer
-								PdfObject resolved = mark_p.getPdfObject(((PRIndirectReference) value).getNumber());
-								PdfIndirectReference ind = writer_p.getWriter().addToBody(resolved)
+								PdfObject resolved = mark.getPdfObject(((PRIndirectReference) value).getNumber());
+								PdfIndirectReference ind = writer.getWriter().addToBody(resolved)
 										.getIndirectReference();
-								new_annot.put((PdfName) key, ind);
+								newAnnot.put((PdfName) key, ind);
 							}
 						}
 						PdfArray rect = (PdfArray) annot.get(PdfName.RECT);
-						float[] rect_f = new float[4];
+						float[] rectF = new float[4];
 						for (int i = 0; i < 4; ++i)
-							rect_f[i] = rect.getAsNumber(i).floatValue();
+							rectF[i] = rect.getAsNumber(i).floatValue();
 						AffineTransform M = new AffineTransform(trans);
-						float[] new_rect_f = new float[4];
-						M.transform(rect_f, 0, new_rect_f, 0, 2);
-						PdfRectangle new_rect = new PdfRectangle(new_rect_f[0], new_rect_f[1], new_rect_f[2],
-								new_rect_f[3], 0);
-						new_annot.put(PdfName.RECT, new_rect);
-						writer_p.addAnnotation(new_annot, ii);
+						float[] newRectF = new float[4];
+						M.transform(rectF, 0, newRectF, 0, 2);
+						PdfRectangle newRect = new PdfRectangle(newRectF[0], newRectF[1], newRectF[2],
+								newRectF[3], 0);
+						newAnnot.put(PdfName.RECT, newRect);
+						writer.addAnnotation(newAnnot, ii);
 					}
 				}
 			}
 
 			// attach file to document?
-			if (!session.m_input_attach_file_filename.isEmpty()) {
+			if (!session.inputAttachFileFilename.isEmpty()) {
 				Attachments attachments = new Attachments(session);
-				attachments.attach_files(input_reader_p, writer_p.getWriter());
+				attachments.attachFiles(inputReader, writer.getWriter());
 			}
 
-			// performed in add_reader(), but this eliminates objects after e.g. drop_xfa,
+			// performed in addReader(), but this eliminates objects after e.g. drop_xfa,
 			// drop_xmp
-			input_reader_p.removeUnusedObjects();
+			inputReader.removeUnusedObjects();
 
 			// done; write output
-			if (more_info.dict != null) {
+			if (moreInfo.dict != null) {
 				@SuppressWarnings("unchecked")
-				java.util.Map<String, String> infoMap = (java.util.Map<String, String>) more_info.dict;
-				writer_p.setInfoDictionary(infoMap);
+				java.util.Map<String, String> infoMap = (java.util.Map<String, String>) moreInfo.dict;
+				writer.setInfoDictionary(infoMap);
 			}
 		} finally {
-			writer_p.close();
+			writer.close();
 		}
-		return ret_val;
+		return retVal;
 	}
 }

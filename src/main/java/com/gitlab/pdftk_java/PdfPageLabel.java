@@ -69,45 +69,45 @@ class PdfPageLabel {
 		}
 	}
 
-	int m_new_index = -1;
-	int m_start = -1;
-	String m_prefix = null;
-	String m_num_style = null;
+	int newIndex = -1;
+	int start = -1;
+	String prefix = null;
+	String numStyle = null;
 
 	boolean valid() {
-		return m_new_index > 0 && m_start > 0 && m_num_style != null
-				&& NumberingStyle.fromString.containsKey(m_num_style);
+		return newIndex > 0 && start > 0 && numStyle != null
+				&& NumberingStyle.fromString.containsKey(numStyle);
 	}
 
 	public String toString() {
 		StringBuilder ss = new StringBuilder();
 		ss.append(BEGIN_MARK + System.lineSeparator());
-		ss.append(NEW_INDEX_LABEL + " " + m_new_index + System.lineSeparator());
-		ss.append(START_LABEL + " " + m_start + System.lineSeparator());
-		if (m_prefix != null) {
-			ss.append(PREFIX_LABEL + " " + m_prefix + System.lineSeparator());
+		ss.append(NEW_INDEX_LABEL + " " + newIndex + System.lineSeparator());
+		ss.append(START_LABEL + " " + start + System.lineSeparator());
+		if (prefix != null) {
+			ss.append(PREFIX_LABEL + " " + prefix + System.lineSeparator());
 		}
-		ss.append(NUM_STYLE_LABEL + " " + m_num_style + System.lineSeparator());
+		ss.append(NUM_STYLE_LABEL + " " + numStyle + System.lineSeparator());
 		return ss.toString();
 	}
 
-	static PdfDictionary BuildPageLabels(ArrayList<PdfPageLabel> pagelabels_data) {
+	static PdfDictionary BuildPageLabels(ArrayList<PdfPageLabel> pagelabelsData) {
 		// Build a number tree manually (flat /Nums array) for the PageLabels dict.
 		PdfArray nums = new PdfArray();
-		for (PdfPageLabel pagelabel : pagelabels_data) {
+		for (PdfPageLabel pagelabel : pagelabelsData) {
 			// key: 0-based physical page index
-			nums.add(new PdfNumber(pagelabel.m_new_index - 1));
+			nums.add(new PdfNumber(pagelabel.newIndex - 1));
 			// value: label dict
 			PdfDictionary labelDict = new PdfDictionary();
-			NumberingStyle style = NumberingStyle.fromString.get(pagelabel.m_num_style);
+			NumberingStyle style = NumberingStyle.fromString.get(pagelabel.numStyle);
 			if (style != null && style.tag != null) {
 				labelDict.put(PdfName.S, style.tag);
 			}
-			if (pagelabel.m_prefix != null && !pagelabel.m_prefix.isEmpty()) {
-				labelDict.put(PdfName.P, new PdfString(pagelabel.m_prefix));
+			if (pagelabel.prefix != null && !pagelabel.prefix.isEmpty()) {
+				labelDict.put(PdfName.P, new PdfString(pagelabel.prefix));
 			}
-			if (pagelabel.m_start != 1) {
-				labelDict.put(PdfName.ST, new PdfNumber(pagelabel.m_start));
+			if (pagelabel.start != 1) {
+				labelDict.put(PdfName.ST, new PdfNumber(pagelabel.start));
 			}
 			nums.add(labelDict);
 		}
@@ -117,31 +117,31 @@ class PdfPageLabel {
 	}
 
 	boolean loadPrefix(String buff) {
-		LoadableString loader = new LoadableString(m_prefix);
+		LoadableString loader = new LoadableString(prefix);
 		boolean success = loader.LoadString(buff, PREFIX_LABEL);
-		m_prefix = loader.ss;
+		prefix = loader.ss;
 		return success;
 	}
 
 	boolean loadNumStyle(String buff) {
-		LoadableString loader = new LoadableString(m_num_style);
+		LoadableString loader = new LoadableString(numStyle);
 		boolean success = loader.LoadEnum(buff, NUM_STYLE_LABEL, NumberingStyle.fromString.keySet());
 		if (success)
-			m_num_style = loader.ss;
+			numStyle = loader.ss;
 		return success;
 	}
 
 	boolean loadNewIndex(String buff) {
-		LoadableInt loader = new LoadableInt(m_new_index);
+		LoadableInt loader = new LoadableInt(newIndex);
 		boolean success = loader.LoadInt(buff, NEW_INDEX_LABEL);
-		m_new_index = loader.ii;
+		newIndex = loader.ii;
 		return success;
 	}
 
 	boolean loadStart(String buff) {
-		LoadableInt loader = new LoadableInt(m_start);
+		LoadableInt loader = new LoadableInt(start);
 		boolean success = loader.LoadInt(buff, START_LABEL);
-		m_start = loader.ii;
+		start = loader.ii;
 		return success;
 	}
 }

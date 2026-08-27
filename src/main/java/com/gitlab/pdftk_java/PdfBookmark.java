@@ -30,38 +30,38 @@ class PdfBookmark {
 	static final String LEVEL_LABEL = "BookmarkLevel:";
 	static final String PAGE_NUMBER_LABEL = "BookmarkPageNumber:";
 
-	String m_title = null;
-	int m_level = -1;
-	int m_page_num = -1; // zero means no destination
+	String title = null;
+	int level = -1;
+	int pageNum = -1; // zero means no destination
 
 	boolean valid() {
-		return (0 < m_level && 0 <= m_page_num && m_title != null);
+		return (0 < level && 0 <= pageNum && title != null);
 	}
 
 	public String toString() {
-		return BEGIN_MARK + System.lineSeparator() + TITLE_LABEL + " " + m_title + System.lineSeparator() + LEVEL_LABEL
-				+ " " + m_level + System.lineSeparator() + PAGE_NUMBER_LABEL + " " + m_page_num
+		return BEGIN_MARK + System.lineSeparator() + TITLE_LABEL + " " + title + System.lineSeparator() + LEVEL_LABEL
+				+ " " + level + System.lineSeparator() + PAGE_NUMBER_LABEL + " " + pageNum
 				+ System.lineSeparator();
 	}
 
 	boolean loadTitle(String buff) {
-		LoadableString loader = new LoadableString(m_title);
+		LoadableString loader = new LoadableString(title);
 		boolean success = loader.LoadString(buff, TITLE_LABEL);
-		m_title = loader.ss;
+		title = loader.ss;
 		return success;
 	}
 
 	boolean loadLevel(String buff) {
-		LoadableInt loader = new LoadableInt(m_level);
+		LoadableInt loader = new LoadableInt(level);
 		boolean success = loader.LoadInt(buff, LEVEL_LABEL);
-		m_level = loader.ii;
+		level = loader.ii;
 		return success;
 	}
 
 	boolean loadPageNum(String buff) {
-		LoadableInt loader = new LoadableInt(m_page_num);
+		LoadableInt loader = new LoadableInt(pageNum);
 		boolean success = loader.LoadInt(buff, PAGE_NUMBER_LABEL);
-		m_page_num = loader.ii;
+		pageNum = loader.ii;
 		return success;
 	}
 }

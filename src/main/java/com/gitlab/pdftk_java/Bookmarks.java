@@ -43,69 +43,69 @@ import org.openpdf.text.pdf.PdfWriter;
 
 class Bookmarks {
 
-	static int GetPageNumber(PdfDictionary dict_p, PdfReader reader_p, HashMap<PdfDictionary, Integer> cache) {
+	static int GetPageNumber(PdfDictionary dict, PdfReader reader, HashMap<PdfDictionary, Integer> cache) {
 		// take a PdfPage dictionary and return its page location in the document;
 		// recurse our way up the pages tree, counting pages as we go;
-		// dict_p may be a page or a page tree object;
+		// dict may be a page or a page tree object;
 		// return value is zero-based;
 		{ // consult the cache
-			Integer it = cache.get(dict_p);
+			Integer it = cache.get(dict);
 			if (it != null)
 				return it;
 		}
 
-		int ret_val = 0;
+		int retVal = 0;
 
-		if (dict_p != null && dict_p.contains(PdfName.PARENT)) {
-			PdfObject parent_po = reader_p.getPdfObject(dict_p.get(PdfName.PARENT));
-			if (parent_po != null && parent_po.isDictionary()) {
-				PdfDictionary parent_p = (PdfDictionary) parent_po;
+		if (dict != null && dict.contains(PdfName.PARENT)) {
+			PdfObject parentObject = reader.getPdfObject(dict.get(PdfName.PARENT));
+			if (parentObject != null && parentObject.isDictionary()) {
+				PdfDictionary parent = (PdfDictionary) parentObject;
 				// a parent is a page tree object and will have Kids
 
 				// recurse up the page tree
-				int sum_pages = GetPageNumber(parent_p, reader_p, cache);
+				int sumPages = GetPageNumber(parent, reader, cache);
 
-				PdfObject parent_kids_p = reader_p.getPdfObject(parent_p.get(PdfName.KIDS));
-				if (parent_kids_p != null && parent_kids_p.isArray()) {
+				PdfObject parentKids = reader.getPdfObject(parent.get(PdfName.KIDS));
+				if (parentKids != null && parentKids.isArray()) {
 					// Kids may be Pages or Page Tree Nodes
 
-					// iterate over *dict_p's parent's kids until we run into *dict_p
-					List<PdfObject> kids_p = ((PdfArray) parent_kids_p).getElements();
-					if (kids_p != null) {
-						for (PdfObject kids_ii : kids_p) {
+					// iterate over *dict's parent's kids until we run into *dict
+					List<PdfObject> kids = ((PdfArray) parentKids).getElements();
+					if (kids != null) {
+						for (PdfObject kidRef : kids) {
 
-							PdfObject kid_po = reader_p.getPdfObject(kids_ii);
-							if (kid_po != null && kid_po.isDictionary()) {
-								PdfDictionary kid_p = (PdfDictionary) kid_po;
+							PdfObject kidObject = reader.getPdfObject(kidRef);
+							if (kidObject != null && kidObject.isDictionary()) {
+								PdfDictionary kid = (PdfDictionary) kidObject;
 
 								// Translator note: comparing references
-								if (kid_p == dict_p) { // we have what we were looking for
-									ret_val = sum_pages;
+								if (kid == dict) { // we have what we were looking for
+									retVal = sumPages;
 								}
 
 								// is kid a page, or is kid a page tree object? add count to sum;
 								// PdfDictionary::isPage() and PdfDictionary::isPages()
 								// are not reliable, here
 
-								PdfObject kid_type_p = reader_p.getPdfObject(kid_p.get(PdfName.TYPE));
-								if (kid_type_p != null && kid_type_p.isName()) {
+								PdfObject kidType = reader.getPdfObject(kid.get(PdfName.TYPE));
+								if (kidType != null && kidType.isName()) {
 
-									if (kid_type_p.equals(PdfName.PAGE)) {
-										// *kid_p is a Page
+									if (kidType.equals(PdfName.PAGE)) {
+										// *kid is a Page
 
 										// store page number in our cache
-										cache.put(kid_p, sum_pages);
+										cache.put(kid, sumPages);
 
 										//
-										sum_pages += 1;
-									} else if (kid_type_p.equals(PdfName.PAGES)) {
-										// *kid_p is a Page Tree Node
+										sumPages += 1;
+									} else if (kidType.equals(PdfName.PAGES)) {
+										// *kid is a Page Tree Node
 
-										PdfObject count_p = reader_p.getPdfObject(kid_p.get(PdfName.COUNT));
-										if (count_p != null && count_p.isNumber()) {
+										PdfObject count = reader.getPdfObject(kid.get(PdfName.COUNT));
+										if (count != null && count.isNumber()) {
 
 											//
-											sum_pages += ((PdfNumber) count_p).intValue();
+											sumPages += ((PdfNumber) count).intValue();
 										} else { // error
 											System.err.println("pdftk Error in GetPageNumber(): invalid count;");
 										}
@@ -113,15 +113,15 @@ class Bookmarks {
 										System.err.println("pdftk Error in GetPageNumber(): unexpected kid type;");
 									}
 								} else { // error
-									System.err.println("pdftk Error in GetPageNumber(): invalid kid_type_p;");
+									System.err.println("pdftk Error in GetPageNumber(): invalid kidType;");
 								}
 							} else { // error
-								System.err.println("pdftk Error in GetPageNumber(): invalid kid_p;");
+								System.err.println("pdftk Error in GetPageNumber(): invalid kid;");
 							}
 						} // done iterating over kids
 
 					} else { // error
-						System.err.println("pdftk Error in GetPageNumber(): invalid kids_p;");
+						System.err.println("pdftk Error in GetPageNumber(): invalid kids;");
 					}
 				} else { // error
 					System.err.println("pdftk Error in GetPageNumber(): invalid kids array;");
@@ -130,376 +130,376 @@ class Bookmarks {
 				System.err.println("pdftk Error in GetPageNumber(): invalid parent;");
 			}
 		} else {
-			// *dict_p has no parent; end recursion
-			ret_val = 0;
-			cache.put(dict_p, ret_val);
+			// *dict has no parent; end recursion
+			retVal = 0;
+			cache.put(dict, retVal);
 		}
 
-		return ret_val;
+		return retVal;
 	}
 
-	static int ReadOutlines(ArrayList<PdfBookmark> bookmark_data, PdfDictionary outline_p, int level,
-			PdfReader reader_p, boolean utf8_b) {
+	static int ReadOutlines(ArrayList<PdfBookmark> bookmarkData, PdfDictionary outline, int level,
+			PdfReader reader, boolean utf8) {
 
-		int ret_val = 0;
+		int retVal = 0;
 		HashMap<PdfDictionary, Integer> cache = new HashMap<PdfDictionary, Integer>();
 
-		while (outline_p != null) {
+		while (outline != null) {
 
 			// load this with collected data, then add to vector
 			PdfBookmark bookmark = new PdfBookmark();
 
 			// the title
-			PdfObject title_p = reader_p.getPdfObject(outline_p.get(PdfName.TITLE));
-			if (title_p != null && title_p.isString()) {
-				bookmark.m_title = Report.OutputPdfString((PdfString) title_p, utf8_b);
+			PdfObject title = reader.getPdfObject(outline.get(PdfName.TITLE));
+			if (title != null && title.isString()) {
+				bookmark.title = Report.OutputPdfString((PdfString) title, utf8);
 			} else { // error
-				ret_val = 1;
+				retVal = 1;
 			}
 
 			// the level; 1-based to jive with HTML heading level concept
-			bookmark.m_level = level + 1;
+			bookmark.level = level + 1;
 
 			// page number, 1-based;
 			// a zero value indicates no page destination or an error
 			{
-				boolean fail_b = false;
+				boolean failed = false;
 
 				// the destination object may take be in a couple different places
 				// and may take a couple, different forms
 
-				PdfObject destination_p = null;
+				PdfObject destination = null;
 				{
-					if (outline_p.contains(PdfName.DEST)) {
-						destination_p = reader_p.getPdfObject(outline_p.get(PdfName.DEST));
-					} else if (outline_p.contains(PdfName.A)) {
+					if (outline.contains(PdfName.DEST)) {
+						destination = reader.getPdfObject(outline.get(PdfName.DEST));
+					} else if (outline.contains(PdfName.A)) {
 
-						PdfObject action_po = reader_p.getPdfObject(outline_p.get(PdfName.A));
-						if (action_po != null && action_po.isDictionary()) {
-							PdfDictionary action_p = (PdfDictionary) action_po;
+						PdfObject actionObject = reader.getPdfObject(outline.get(PdfName.A));
+						if (actionObject != null && actionObject.isDictionary()) {
+							PdfDictionary action = (PdfDictionary) actionObject;
 
-							PdfObject s_p = reader_p.getPdfObject(action_p.get(PdfName.S));
-							if (s_p != null && s_p.isName()) {
+							PdfObject actionSubtype = reader.getPdfObject(action.get(PdfName.S));
+							if (actionSubtype != null && actionSubtype.isName()) {
 
-								if (s_p.equals(PdfName.GOTO)) {
-									destination_p = reader_p.getPdfObject(action_p.get(PdfName.D));
+								if (actionSubtype.equals(PdfName.GOTO)) {
+									destination = reader.getPdfObject(action.get(PdfName.D));
 								} else { // immediate action is not a link in this document;
 									// not an error
-									// fail_b= true;
+									// failed= true;
 								}
 							} else { // error
-								fail_b = true;
+								failed = true;
 							}
 						} else { // error
-							fail_b = true;
+							failed = true;
 						}
 					} else { // unexpected
-						fail_b = true;
+						failed = true;
 					}
 				}
 
 				// destination is an array
 				// Named destinations handled by PdfReader::consolidateNamedDestinations
-				if (destination_p != null && destination_p.isArray()) {
+				if (destination != null && destination.isArray()) {
 
-					List<PdfObject> array_list_p = ((PdfArray) destination_p).getElements();
-					if (array_list_p != null && !array_list_p.isEmpty()) {
+					List<PdfObject> arrayList = ((PdfArray) destination).getElements();
+					if (arrayList != null && !arrayList.isEmpty()) {
 
-						PdfObject page_p = reader_p.getPdfObject(array_list_p.get(0));
-						if (page_p != null && page_p.isDictionary()) {
-							bookmark.m_page_num = GetPageNumber((PdfDictionary) page_p, reader_p, cache) + 1;
-						} else if (page_p != null && page_p.isNumber()) {
-							// page_p should always be a PdfDictionary (cf PDF Reference 1.7 Section 12.3.2.2)
+						PdfObject page = reader.getPdfObject(arrayList.get(0));
+						if (page != null && page.isDictionary()) {
+							bookmark.pageNum = GetPageNumber((PdfDictionary) page, reader, cache) + 1;
+						} else if (page != null && page.isNumber()) {
+							// page should always be a PdfDictionary (cf PDF Reference 1.7 Section 12.3.2.2)
 							// but seen PdfNumber in the wild (cf pdftk-java issue 123)
-							bookmark.m_page_num = ((PdfNumber) page_p).intValue() + 1;
+							bookmark.pageNum = ((PdfNumber) page).intValue() + 1;
 						} else { // error
-							fail_b = true;
+							failed = true;
 						}
 					} else { // error
-						fail_b = true;
+						failed = true;
 					}
 				} else { // error
-					fail_b = true;
+					failed = true;
 				}
 
-				if (fail_b) { // output our 'null page reference' code
-					bookmark.m_page_num = 0;
+				if (failed) { // output our 'null page reference' code
+					bookmark.pageNum = 0;
 				}
 			}
 
 			// add bookmark to collected data
-			if (0 < bookmark.m_level)
-				bookmark_data.add(bookmark);
+			if (0 < bookmark.level)
+				bookmarkData.add(bookmark);
 
 			// recurse into any children
-			if (outline_p.contains(PdfName.FIRST)) {
-				PdfObject child_p = reader_p.getPdfObject(outline_p.get(PdfName.FIRST));
-				if (child_p.isDictionary()) {
-					ret_val += ReadOutlines(bookmark_data, (PdfDictionary) child_p, level + 1, reader_p, utf8_b);
+			if (outline.contains(PdfName.FIRST)) {
+				PdfObject child = reader.getPdfObject(outline.get(PdfName.FIRST));
+				if (child.isDictionary()) {
+					retVal += ReadOutlines(bookmarkData, (PdfDictionary) child, level + 1, reader, utf8);
 				}
 			}
 
 			// iterate over siblings
-			if (outline_p.contains(PdfName.NEXT)) {
-				PdfObject sibling_p = reader_p.getPdfObject(outline_p.get(PdfName.NEXT));
-				if (sibling_p.isDictionary()) {
-					outline_p = (PdfDictionary) sibling_p;
+			if (outline.contains(PdfName.NEXT)) {
+				PdfObject sibling = reader.getPdfObject(outline.get(PdfName.NEXT));
+				if (sibling.isDictionary()) {
+					outline = (PdfDictionary) sibling;
 				} else // break out of loop
-					outline_p = null;
+					outline = null;
 			} else // break out of loop
-				outline_p = null;
+				outline = null;
 		}
 
-		return ret_val;
+		return retVal;
 	}
 
-	static void RemoveBookmarks(PdfReader reader_p, PdfDictionary bookmark_p) {
-		// call reader_p->removeUnusedObjects() afterward
-		if (bookmark_p.contains(PdfName.FIRST)) { // recurse
-			PdfObject first_p = reader_p.getPdfObject(bookmark_p.get(PdfName.FIRST));
-			if (first_p.isDictionary()) {
-				RemoveBookmarks(reader_p, (PdfDictionary) first_p);
+	static void RemoveBookmarks(PdfReader reader, PdfDictionary bookmark) {
+		// call reader->removeUnusedObjects() afterward
+		if (bookmark.contains(PdfName.FIRST)) { // recurse
+			PdfObject first = reader.getPdfObject(bookmark.get(PdfName.FIRST));
+			if (first.isDictionary()) {
+				RemoveBookmarks(reader, (PdfDictionary) first);
 			}
-			bookmark_p.remove(PdfName.FIRST);
+			bookmark.remove(PdfName.FIRST);
 		}
 
-		if (bookmark_p.contains(PdfName.NEXT)) { // recurse
-			PdfObject next_p = reader_p.getPdfObject(bookmark_p.get(PdfName.NEXT));
-			if (next_p.isDictionary()) {
-				RemoveBookmarks(reader_p, (PdfDictionary) next_p);
+		if (bookmark.contains(PdfName.NEXT)) { // recurse
+			PdfObject next = reader.getPdfObject(bookmark.get(PdfName.NEXT));
+			if (next.isDictionary()) {
+				RemoveBookmarks(reader, (PdfDictionary) next);
 			}
-			bookmark_p.remove(PdfName.NEXT);
+			bookmark.remove(PdfName.NEXT);
 		}
 
-		bookmark_p.remove(PdfName.PARENT);
-		bookmark_p.remove(PdfName.PREV);
-		bookmark_p.remove(PdfName.LAST);
+		bookmark.remove(PdfName.PARENT);
+		bookmark.remove(PdfName.PREV);
+		bookmark.remove(PdfName.LAST);
 	}
 
 	static class BuildBookmarksState {
-		PdfDictionary final_child_p;
-		PdfIndirectReference final_child_ref_p;
-		int num_bookmarks_total;
+		PdfDictionary finalChild;
+		PdfIndirectReference finalChildRef;
+		int numBookmarksTotal;
 	}
 
-	// Translator note: returns num_bookmarks_total
-	static int BuildBookmarks(PdfReader reader_p, ListIterator<PdfBookmark> it, PdfDictionary parent_p,
-			PRIndirectReference parent_ref_p, int parent_level, boolean utf8_b) {
-		int num_bookmarks_total = 0;
+	// Translator note: returns numBookmarksTotal
+	static int BuildBookmarks(PdfReader reader, ListIterator<PdfBookmark> it, PdfDictionary parent,
+			PRIndirectReference parentRef, int parentLevel, boolean utf8) {
+		int numBookmarksTotal = 0;
 
-		PdfDictionary bookmark_prev_p = null;
-		PRIndirectReference bookmark_first_ref_p = null;
-		PRIndirectReference bookmark_prev_ref_p = null;
-		int num_bookmarks = 0;
+		PdfDictionary bookmarkPrev = null;
+		PRIndirectReference bookmarkFirstRef = null;
+		PRIndirectReference bookmarkPrevRef = null;
+		int numBookmarks = 0;
 
-		PdfBookmark it_content = it.next();
+		PdfBookmark itContent = it.next();
 		it.previous();
-		if (parent_level + 1 < it_content.m_level) { // first child jumping levels
+		if (parentLevel + 1 < itContent.level) { // first child jumping levels
 
 			////
 			// add missing level
 
-			++num_bookmarks;
-			++num_bookmarks_total;
-			PdfDictionary bookmark_p = new PdfDictionary();
-			PRIndirectReference bookmark_ref_p = reader_p.addPdfObject(bookmark_p);
-			bookmark_first_ref_p = bookmark_ref_p;
+			++numBookmarks;
+			++numBookmarksTotal;
+			PdfDictionary bookmark = new PdfDictionary();
+			PRIndirectReference bookmarkRef = reader.addPdfObject(bookmark);
+			bookmarkFirstRef = bookmarkRef;
 
-			bookmark_p.put(PdfName.PARENT, (PdfObject) parent_ref_p);
+			bookmark.put(PdfName.PARENT, (PdfObject) parentRef);
 
-			PdfString title_p = new PdfString("");
-			bookmark_p.put(PdfName.TITLE, title_p);
+			PdfString title = new PdfString("");
+			bookmark.put(PdfName.TITLE, title);
 
-			bookmark_prev_p = bookmark_p;
-			bookmark_prev_ref_p = bookmark_ref_p;
+			bookmarkPrev = bookmark;
+			bookmarkPrevRef = bookmarkRef;
 
 			// recurse in loop
 		}
 
 		for (; it.hasNext(); it.next()) {
-			it_content = it.next();
+			itContent = it.next();
 			it.previous();
 
-			if (parent_level + 1 < it_content.m_level) { // encountered child; recurse
-				num_bookmarks_total += BuildBookmarks(reader_p, it, bookmark_prev_p, // parent
-						bookmark_prev_ref_p, parent_level + 1, utf8_b);
+			if (parentLevel + 1 < itContent.level) { // encountered child; recurse
+				numBookmarksTotal += BuildBookmarks(reader, it, bookmarkPrev, // parent
+						bookmarkPrevRef, parentLevel + 1, utf8);
 				it.previous();
 				continue;
-			} else if (it_content.m_level < parent_level + 1) {
+			} else if (itContent.level < parentLevel + 1) {
 				break; // no more children; add children to parent and return
 			}
 
 			////
 			// create child
 
-			++num_bookmarks;
-			++num_bookmarks_total;
-			PdfDictionary bookmark_p = new PdfDictionary();
-			PRIndirectReference bookmark_ref_p = reader_p.addPdfObject(bookmark_p);
-			if (bookmark_first_ref_p == null)
-				bookmark_first_ref_p = bookmark_ref_p;
+			++numBookmarks;
+			++numBookmarksTotal;
+			PdfDictionary bookmark = new PdfDictionary();
+			PRIndirectReference bookmarkRef = reader.addPdfObject(bookmark);
+			if (bookmarkFirstRef == null)
+				bookmarkFirstRef = bookmarkRef;
 
-			bookmark_p.put(PdfName.PARENT, (PdfObject) parent_ref_p);
+			bookmark.put(PdfName.PARENT, (PdfObject) parentRef);
 
-			if (bookmark_prev_ref_p != null) {
-				bookmark_p.put(PdfName.PREV, (PdfObject) bookmark_prev_ref_p);
-				bookmark_prev_p.put(PdfName.NEXT, (PdfObject) bookmark_ref_p);
+			if (bookmarkPrevRef != null) {
+				bookmark.put(PdfName.PREV, (PdfObject) bookmarkPrevRef);
+				bookmarkPrev.put(PdfName.NEXT, (PdfObject) bookmarkRef);
 			}
 
-			if (utf8_b) { // UTF-8 encoded input
-				bookmark_p.put(PdfName.TITLE, new PdfString(it_content.m_title /*
+			if (utf8) { // UTF-8 encoded input
+				bookmark.put(PdfName.TITLE, new PdfString(itContent.title /*
 																				 * , itext::PdfObject::TEXT_UNICODE
 																				 */));
 			} else { // XML entities input
-				String jvs = DataImport.XmlStringToJcharArray(it_content.m_title);
+				String jvs = DataImport.XmlStringToJcharArray(itContent.title);
 
-				bookmark_p.put(PdfName.TITLE, new PdfString(jvs /*
+				bookmark.put(PdfName.TITLE, new PdfString(jvs /*
 																 * , itext::PdfObject::TEXT_UNICODE
 																 */));
 			}
 
-			if (0 < it_content.m_page_num) { // destination
-				PdfDestination dest_p = new PdfDestination(PdfDestination.FIT);
-				PRIndirectReference page_ref_p = reader_p.getPageOrigRef(it_content.m_page_num);
-				if (page_ref_p != null) {
-					dest_p.addPage((PdfIndirectReference) page_ref_p);
+			if (0 < itContent.pageNum) { // destination
+				PdfDestination dest = new PdfDestination(PdfDestination.FIT);
+				PRIndirectReference pageRef = reader.getPageOrigRef(itContent.pageNum);
+				if (pageRef != null) {
+					dest.addPage((PdfIndirectReference) pageRef);
 				}
-				bookmark_p.put(PdfName.DEST, dest_p);
+				bookmark.put(PdfName.DEST, dest);
 			}
 
-			bookmark_prev_p = bookmark_p;
-			bookmark_prev_ref_p = bookmark_ref_p;
+			bookmarkPrev = bookmark;
+			bookmarkPrevRef = bookmarkRef;
 		}
 
-		if (bookmark_first_ref_p != null && bookmark_prev_ref_p != null) {
+		if (bookmarkFirstRef != null && bookmarkPrevRef != null) {
 			// pack these children into parent before returning
-			parent_p.put(PdfName.FIRST, (PdfObject) bookmark_first_ref_p);
-			parent_p.put(PdfName.LAST, (PdfObject) bookmark_prev_ref_p);
-			if (parent_level == 0) {
-				parent_p.put(PdfName.COUNT, new PdfNumber(num_bookmarks_total));
+			parent.put(PdfName.FIRST, (PdfObject) bookmarkFirstRef);
+			parent.put(PdfName.LAST, (PdfObject) bookmarkPrevRef);
+			if (parentLevel == 0) {
+				parent.put(PdfName.COUNT, new PdfNumber(numBookmarksTotal));
 			} else {
-				parent_p.put(PdfName.COUNT, new PdfNumber(num_bookmarks));
+				parent.put(PdfName.COUNT, new PdfNumber(numBookmarks));
 			}
 		}
 
-		return num_bookmarks_total;
+		return numBookmarksTotal;
 	}
 
 	// for use with writers, e.g. PdfCopy (esp. PdfCopy.setOutlines())
-	static void BuildBookmarks(PdfWriter writer_p, ListIterator<PdfBookmark> it, PdfDictionary parent_p,
-			PdfIndirectReference parent_ref_p, PdfDictionary after_child_p, PdfIndirectReference after_child_ref_p,
-			int parent_level, int page_num_offset, int level_offset, boolean utf8_b, BuildBookmarksState state)
+	static void BuildBookmarks(PdfWriter writer, ListIterator<PdfBookmark> it, PdfDictionary parent,
+			PdfIndirectReference parentRef, PdfDictionary afterChild, PdfIndirectReference afterChildRef,
+			int parentLevel, int pageNumOffset, int levelOffset, boolean utf8, BuildBookmarksState state)
 			throws IOException {
-		// when using after_child, caller must
-		// call writer_p->addToBody( after_child_p, after_child_ref_p ) upon return
-		PdfDictionary bookmark_prev_p = after_child_p;
-		PdfIndirectReference bookmark_prev_ref_p = after_child_ref_p;
+		// when using afterChild, caller must
+		// call writer->addToBody( afterChild, afterChildRef ) upon return
+		PdfDictionary bookmarkPrev = afterChild;
+		PdfIndirectReference bookmarkPrevRef = afterChildRef;
 
-		PdfIndirectReference bookmark_first_ref_p = null;
-		int num_bookmarks = 0;
+		PdfIndirectReference bookmarkFirstRef = null;
+		int numBookmarks = 0;
 
-		PdfBookmark it_content = it.next();
+		PdfBookmark itContent = it.next();
 		it.previous();
-		if (parent_level + 1 < it_content.m_level) { // first child jumping levels
+		if (parentLevel + 1 < itContent.level) { // first child jumping levels
 
 			////
 			// add missing level
 
-			++num_bookmarks;
-			++state.num_bookmarks_total;
-			PdfDictionary bookmark_p = new PdfDictionary();
-			PdfIndirectReference bookmark_ref_p = writer_p.getPdfIndirectReference();
-			bookmark_first_ref_p = bookmark_ref_p;
+			++numBookmarks;
+			++state.numBookmarksTotal;
+			PdfDictionary bookmark = new PdfDictionary();
+			PdfIndirectReference bookmarkRef = writer.getPdfIndirectReference();
+			bookmarkFirstRef = bookmarkRef;
 
-			bookmark_p.put(PdfName.PARENT, (PdfObject) parent_ref_p);
+			bookmark.put(PdfName.PARENT, (PdfObject) parentRef);
 
-			PdfString title_p = new PdfString("");
-			bookmark_p.put(PdfName.TITLE, title_p);
+			PdfString title = new PdfString("");
+			bookmark.put(PdfName.TITLE, title);
 
-			bookmark_prev_p = bookmark_p;
-			bookmark_prev_ref_p = bookmark_ref_p;
+			bookmarkPrev = bookmark;
+			bookmarkPrevRef = bookmarkRef;
 
 			// recurse in loop
 		}
 
 		for (; it.hasNext(); it.next()) {
-			it_content = it.next();
+			itContent = it.next();
 			it.previous();
 
-			if (parent_level + 1 < it_content.m_level) { // encountered child; recurse
-				BuildBookmarks(writer_p, it, bookmark_prev_p, // parent
-						bookmark_prev_ref_p, null, null, parent_level + 1, page_num_offset, level_offset, utf8_b,
+			if (parentLevel + 1 < itContent.level) { // encountered child; recurse
+				BuildBookmarks(writer, it, bookmarkPrev, // parent
+						bookmarkPrevRef, null, null, parentLevel + 1, pageNumOffset, levelOffset, utf8,
 						state);
 				it.previous();
 				continue;
-			} else if (it_content.m_level < parent_level + 1) {
+			} else if (itContent.level < parentLevel + 1) {
 				break; // no more children; add children to parent and return
 			}
 
 			////
 			// create child
 
-			++num_bookmarks;
-			++state.num_bookmarks_total;
-			PdfDictionary bookmark_p = new PdfDictionary();
-			PdfIndirectReference bookmark_ref_p = writer_p.getPdfIndirectReference();
-			if (bookmark_first_ref_p == null)
-				bookmark_first_ref_p = bookmark_ref_p;
+			++numBookmarks;
+			++state.numBookmarksTotal;
+			PdfDictionary bookmark = new PdfDictionary();
+			PdfIndirectReference bookmarkRef = writer.getPdfIndirectReference();
+			if (bookmarkFirstRef == null)
+				bookmarkFirstRef = bookmarkRef;
 
-			bookmark_p.put(PdfName.PARENT, (PdfObject) parent_ref_p);
+			bookmark.put(PdfName.PARENT, (PdfObject) parentRef);
 
-			if (bookmark_prev_ref_p != null) {
-				bookmark_p.put(PdfName.PREV, (PdfObject) bookmark_prev_ref_p);
-				bookmark_prev_p.put(PdfName.NEXT, (PdfObject) bookmark_ref_p);
+			if (bookmarkPrevRef != null) {
+				bookmark.put(PdfName.PREV, (PdfObject) bookmarkPrevRef);
+				bookmarkPrev.put(PdfName.NEXT, (PdfObject) bookmarkRef);
 			}
 
-			if (utf8_b) { // UTF-8 encoded input
-				bookmark_p.put(PdfName.TITLE, new PdfString(it_content.m_title /*
+			if (utf8) { // UTF-8 encoded input
+				bookmark.put(PdfName.TITLE, new PdfString(itContent.title /*
 																				 * , itext::PdfObject::TEXT_UNICODE
 																				 */));
 			} else { // XML entities input
-				String jvs = DataImport.XmlStringToJcharArray(it_content.m_title);
+				String jvs = DataImport.XmlStringToJcharArray(itContent.title);
 
-				bookmark_p.put(PdfName.TITLE, new PdfString(jvs /*
+				bookmark.put(PdfName.TITLE, new PdfString(jvs /*
 																 * , itext::PdfObject::TEXT_UNICODE
 																 */));
 			}
 
-			if (0 < it_content.m_page_num) { // destination
-				PdfDestination dest_p = new PdfDestination(PdfDestination.FIT);
-				PdfIndirectReference page_ref_p = writer_p.getPageReference(it_content.m_page_num + page_num_offset);
-				if (page_ref_p != null) {
-					dest_p.addPage((PdfIndirectReference) page_ref_p);
+			if (0 < itContent.pageNum) { // destination
+				PdfDestination dest = new PdfDestination(PdfDestination.FIT);
+				PdfIndirectReference pageRef = writer.getPageReference(itContent.pageNum + pageNumOffset);
+				if (pageRef != null) {
+					dest.addPage((PdfIndirectReference) pageRef);
 				}
-				bookmark_p.put(PdfName.DEST, dest_p);
+				bookmark.put(PdfName.DEST, dest);
 			}
 
 			// finished with prev; add to body
-			if (bookmark_prev_p != null)
-				writer_p.addToBody(bookmark_prev_p, bookmark_prev_ref_p);
+			if (bookmarkPrev != null)
+				writer.addToBody(bookmarkPrev, bookmarkPrevRef);
 
-			bookmark_prev_p = bookmark_p;
-			bookmark_prev_ref_p = bookmark_ref_p;
+			bookmarkPrev = bookmark;
+			bookmarkPrevRef = bookmarkRef;
 		}
 
 		// finished with prev; add to body (unless we're appending)
-		if (bookmark_prev_p != null && after_child_p == null)
-			writer_p.addToBody(bookmark_prev_p, bookmark_prev_ref_p);
+		if (bookmarkPrev != null && afterChild == null)
+			writer.addToBody(bookmarkPrev, bookmarkPrevRef);
 
-		if (bookmark_first_ref_p != null && bookmark_prev_ref_p != null) {
+		if (bookmarkFirstRef != null && bookmarkPrevRef != null) {
 			// pack these children into parent before returning
-			if (!parent_p.contains(PdfName.FIRST)) // in case we're appending
-				parent_p.put(PdfName.FIRST, (PdfObject) bookmark_first_ref_p);
-			parent_p.put(PdfName.LAST, (PdfObject) bookmark_prev_ref_p);
-			if (parent_level == 0) { // only for top-level "outlines" dict
-				parent_p.put(PdfName.COUNT, new PdfNumber(state.num_bookmarks_total));
+			if (!parent.contains(PdfName.FIRST)) // in case we're appending
+				parent.put(PdfName.FIRST, (PdfObject) bookmarkFirstRef);
+			parent.put(PdfName.LAST, (PdfObject) bookmarkPrevRef);
+			if (parentLevel == 0) { // only for top-level "outlines" dict
+				parent.put(PdfName.COUNT, new PdfNumber(state.numBookmarksTotal));
 			} else {
-				parent_p.put(PdfName.COUNT, new PdfNumber(num_bookmarks));
+				parent.put(PdfName.COUNT, new PdfNumber(numBookmarks));
 			}
 		}
 
 		// pass back to calling function so it can call BuildBookmarks serially
-		state.final_child_p = bookmark_prev_p;
-		state.final_child_ref_p = bookmark_prev_ref_p;
+		state.finalChild = bookmarkPrev;
+		state.finalChildRef = bookmarkPrevRef;
 	}
 }

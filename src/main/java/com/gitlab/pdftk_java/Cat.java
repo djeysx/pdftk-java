@@ -47,152 +47,152 @@ import com.gitlab.pdftk_java.pdf.PdfCopyWithFileId;
 class Cat {
 
 	TK_Session session;
-	String m_output_filename;
-	ArrayList<InputPdf> m_input_pdf;
-	ArrayList<ArrayList<PageRef>> m_page_seq;
-	boolean m_output_keep_first_id_b;
-	boolean m_output_keep_final_id_b;
+	String outputFilename;
+	ArrayList<InputPdf> inputPdf;
+	ArrayList<ArrayList<PageRef>> pageSeq;
+	boolean outputKeepFirstId;
+	boolean outputKeepFinalId;
 
 	Cat(TK_Session session) {
 		this.session = session;
-		m_output_filename = session.m_output_filename;
-		m_input_pdf = session.m_input_pdf;
-		m_page_seq = session.m_page_seq;
-		m_output_keep_first_id_b = session.m_output_keep_first_id_b;
-		m_output_keep_final_id_b = session.m_output_keep_final_id_b;
+		outputFilename = session.outputFilename;
+		inputPdf = session.inputPdf;
+		pageSeq = session.pageSeq;
+		outputKeepFirstId = session.outputKeepFirstId;
+		outputKeepFinalId = session.outputKeepFinalId;
 	}
 
-	static String GetPdfVersionString(PdfObject version_p) {
-		String version_cc = PdfWriter.VERSION_1_4; // default
+	static String GetPdfVersionString(PdfObject version) {
+		String versionCc = PdfWriter.VERSION_1_4; // default
 
-		if (version_p == null)
-			return version_cc;
+		if (version == null)
+			return versionCc;
 
-		if (!version_p.isName()) {
+		if (!version.isName()) {
 			try {
-				version_p = new PdfName(version_p.toString());
+				version = new PdfName(version.toString());
 			} catch (IllegalArgumentException e) { // name too long (> 127 chars)
-				return version_cc;
+				return versionCc;
 			}
 		}
 
-		if (version_p.equals(PdfWriter.PDF_VERSION_1_4))
-			version_cc = PdfWriter.VERSION_1_4;
-		else if (version_p.equals(PdfWriter.PDF_VERSION_1_5))
-			version_cc = PdfWriter.VERSION_1_5;
-		else if (version_p.equals(PdfWriter.PDF_VERSION_1_6))
-			version_cc = PdfWriter.VERSION_1_6;
-		else if (version_p.equals(PdfWriter.PDF_VERSION_1_7))
-			version_cc = PdfWriter.VERSION_1_7;
-		else if (version_p.equals(PdfWriter.PDF_VERSION_1_3))
-			version_cc = PdfWriter.VERSION_1_3;
-		else if (version_p.equals(PdfWriter.PDF_VERSION_1_2))
-			version_cc = PdfWriter.VERSION_1_2;
+		if (version.equals(PdfWriter.PDF_VERSION_1_4))
+			versionCc = PdfWriter.VERSION_1_4;
+		else if (version.equals(PdfWriter.PDF_VERSION_1_5))
+			versionCc = PdfWriter.VERSION_1_5;
+		else if (version.equals(PdfWriter.PDF_VERSION_1_6))
+			versionCc = PdfWriter.VERSION_1_6;
+		else if (version.equals(PdfWriter.PDF_VERSION_1_7))
+			versionCc = PdfWriter.VERSION_1_7;
+		else if (version.equals(PdfWriter.PDF_VERSION_1_3))
+			versionCc = PdfWriter.VERSION_1_3;
+		else if (version.equals(PdfWriter.PDF_VERSION_1_2))
+			versionCc = PdfWriter.VERSION_1_2;
 
-		return version_cc;
+		return versionCc;
 	}
 
-	ErrorCode create_output_page(PdfCopy writer_p, PageRef page_ref, int output_page_count) {
-		ErrorCode ret_val = ErrorCode.NO_ERROR;
+	ErrorCode createOutputPage(PdfCopy writer, PageRef pageRef, int outputPageCount) {
+		ErrorCode retVal = ErrorCode.NO_ERROR;
 
 		// get the reader associated with this page ref.
-		if (page_ref.m_input_pdf_index < m_input_pdf.size()) {
-			InputPdf page_pdf = m_input_pdf.get(page_ref.m_input_pdf_index);
+		if (pageRef.inputPdfIndex < inputPdf.size()) {
+			InputPdf pagePdf = inputPdf.get(pageRef.inputPdfIndex);
 
-			if (session.m_verbose_reporting_b) {
-				System.out.print("   Adding page " + page_ref.m_page_num + " X" + page_ref.m_page_rot + "X "); // DF
+			if (session.verboseReporting) {
+				System.out.print("   Adding page " + pageRef.pageNum + " X" + pageRef.pageRot + "X "); // DF
 																												// rotate
-				System.out.println(" from " + page_pdf.m_filename);
+				System.out.println(" from " + pagePdf.filename);
 			}
 
 			// take the first, associated reader and then disassociate
-			PdfReader input_reader_p = null;
-			for (InputPdf.PagesReader mt : page_pdf.m_readers) {
-				if (mt.first.contains(page_ref.m_page_num)) { // assoc. found
-					input_reader_p = mt.second;
-					mt.first.remove(page_ref.m_page_num); // remove this assoc.
+			PdfReader inputReader = null;
+			for (InputPdf.PagesReader mt : pagePdf.readers) {
+				if (mt.first.contains(pageRef.pageNum)) { // assoc. found
+					inputReader = mt.second;
+					mt.first.remove(pageRef.pageNum); // remove this assoc.
 					break;
 				}
 			}
 
-			if (input_reader_p != null) {
+			if (inputReader != null) {
 
 				//
-				if (session.m_output_uncompress_b) {
-					Filter.add_mark_to_page(input_reader_p, page_ref.m_page_num, output_page_count + 1);
-				} else if (session.m_output_compress_b) {
-					Filter.remove_mark_from_page(input_reader_p, page_ref.m_page_num);
+				if (session.outputUncompress) {
+					Filter.addMarkToPage(inputReader, pageRef.pageNum, outputPageCount + 1);
+				} else if (session.outputCompress) {
+					Filter.removeMarkFromPage(inputReader, pageRef.pageNum);
 				}
 
 				// DF rotate
-				session.apply_rotation_to_page(input_reader_p, page_ref.m_page_num, page_ref.m_page_rot.value,
-						page_ref.m_page_abs);
+				session.applyRotationToPage(inputReader, pageRef.pageNum, pageRef.pageRot.value,
+						pageRef.pageAbs);
 
 				//
 				try {
-					PdfImportedPage page_p = writer_p.getImportedPage(input_reader_p, page_ref.m_page_num);
+					PdfImportedPage page = writer.getImportedPage(inputReader, pageRef.pageNum);
 					try {
-						writer_p.addPage(page_p);
+						writer.addPage(page);
 					} catch (DocumentException e) {
 						System.err.print("Internal Error: addPage() failed for: ");
-						System.err.println(page_ref.m_page_num + " in file: " + page_pdf.m_filename);
-						ret_val = ErrorCode.BUG;
+						System.err.println(pageRef.pageNum + " in file: " + pagePdf.filename);
+						retVal = ErrorCode.BUG;
 					}
 				} catch (IOException e) { // error
 					System.err.print("Internal Error: getImportedPage() failed for: ");
-					System.err.println(page_ref.m_page_num + " in file: " + page_pdf.m_filename);
-					ret_val = ErrorCode.BUG;
+					System.err.println(pageRef.pageNum + " in file: " + pagePdf.filename);
+					retVal = ErrorCode.BUG;
 				}
 			} else { // error
 				System.err.print("Internal Error: no reader found for page: ");
-				System.err.println(page_ref.m_page_num + " in file: " + page_pdf.m_filename);
-				ret_val = ErrorCode.BUG;
+				System.err.println(pageRef.pageNum + " in file: " + pagePdf.filename);
+				retVal = ErrorCode.BUG;
 			}
 		} else { // error
-			System.err.println("Internal Error: Unable to find handle in m_input_pdf.");
-			ret_val = ErrorCode.BUG;
+			System.err.println("Internal Error: Unable to find handle in inputPdf.");
+			retVal = ErrorCode.BUG;
 		}
 
-		return ret_val;
+		return retVal;
 	}
 
 	// catenate pages or shuffle pages
-	ErrorCode create_output_cat() throws DocumentException, IOException {
-		Document output_doc_p = new Document();
+	ErrorCode createOutputCat() throws DocumentException, IOException {
+		Document outputDoc = new Document();
 
-		OutputStream ofs_p = Pdftk.get_output_stream(m_output_filename, session.m_ask_about_warnings_b);
+		OutputStream ofs = Pdftk.getOutputStream(outputFilename, session.askAboutWarnings);
 
-		if (ofs_p == null) { // file open error
+		if (ofs == null) { // file open error
 			return ErrorCode.ERROR;
 		}
-		PdfCopyWithFileId writer_p = new PdfCopyWithFileId(output_doc_p, ofs_p);
+		PdfCopyWithFileId writer = new PdfCopyWithFileId(outputDoc, ofs);
 
 		try {
-			return create_output_cat_body(writer_p, output_doc_p);
+			return createOutputCatBody(writer, outputDoc);
 		} finally {
-			output_doc_p.close();
-			writer_p.close();
+			outputDoc.close();
+			writer.close();
 		}
 	}
 
-	private ErrorCode create_output_cat_body(PdfCopyWithFileId writer_p, Document output_doc_p)
+	private ErrorCode createOutputCatBody(PdfCopyWithFileId writer, Document outputDoc)
 			throws DocumentException, IOException {
-		output_doc_p.addCreator(TK_Session.creator);
+		outputDoc.addCreator(TK_Session.CREATOR);
 
-		session.prepare_readers();
+		session.prepareReaders();
 		// update to suit any features that we add, e.g. encryption;
-		String max_version_cc = session.prepare_writer(writer_p);
+		String maxVersionCc = session.prepareWriter(writer);
 
 		// copy file ID?
-		if (m_output_keep_first_id_b || m_output_keep_final_id_b) {
-			PdfReader input_reader_p = m_output_keep_first_id_b ? m_input_pdf.get(0).m_readers.get(0).second
-					: m_input_pdf.get(m_input_pdf.size() - 1).m_readers.get(0).second;
+		if (outputKeepFirstId || outputKeepFinalId) {
+			PdfReader inputReader = outputKeepFirstId ? inputPdf.get(0).readers.get(0).second
+					: inputPdf.get(inputPdf.size() - 1).readers.get(0).second;
 
-			PdfDictionary trailer_p = input_reader_p.getTrailer();
+			PdfDictionary trailer = inputReader.getTrailer();
 
-			PdfObject file_id_p = input_reader_p.getPdfObject(trailer_p.get(PdfName.ID));
-			if (file_id_p != null && file_id_p.isArray()) {
-				writer_p.setFileID(file_id_p);
+			PdfObject fileId = inputReader.getPdfObject(trailer.get(PdfName.ID));
+			if (fileId != null && fileId.isArray()) {
+				writer.setFileID(fileId);
 			}
 		}
 
@@ -201,88 +201,88 @@ class Cat {
 		// only be added /after/ opening the document;
 		//
 		// collected extensions information; uses PdfName::hashCode() for key
-		HashMap<PdfName, PdfName> ext_base_versions = new HashMap<PdfName, PdfName>();
-		HashMap<PdfName, Integer> ext_levels = new HashMap<PdfName, Integer>();
-		for (InputPdf it : m_input_pdf) {
-			PdfReader reader_p = it.m_readers.get(0).second;
+		HashMap<PdfName, PdfName> extBaseVersions = new HashMap<PdfName, PdfName>();
+		HashMap<PdfName, Integer> extLevels = new HashMap<PdfName, Integer>();
+		for (InputPdf it : inputPdf) {
+			PdfReader reader = it.readers.get(0).second;
 
 			////
 			// PDF version number
 
 			// version in header
-			if (max_version_cc.compareTo(reader_p.getPdfVersion()) < 0)
-				max_version_cc = reader_p.getPdfVersion();
+			if (maxVersionCc.compareTo(reader.getPdfVersion()) < 0)
+				maxVersionCc = reader.getPdfVersion();
 
 			// version override in catalog; used only if greater than header version, per PDF
 			// spec;
-			PdfDictionary catalog_p = reader_p.getCatalog();
-			if (catalog_p.contains(PdfName.VERSION)) {
+			PdfDictionary catalog = reader.getCatalog();
+			if (catalog.contains(PdfName.VERSION)) {
 
-				PdfObject version_p = reader_p.getPdfObject(catalog_p.get(PdfName.VERSION));
-				String version_cc = GetPdfVersionString(version_p);
+				PdfObject version = reader.getPdfObject(catalog.get(PdfName.VERSION));
+				String versionCc = GetPdfVersionString(version);
 
-				if (max_version_cc.compareTo(version_cc) < 0)
-					max_version_cc = version_cc;
+				if (maxVersionCc.compareTo(versionCc) < 0)
+					maxVersionCc = versionCc;
 			}
 
 			////
 			// PDF extensions
 
-			if (catalog_p.contains(PdfName.EXTENSIONS)) {
-				PdfObject extensions_po = reader_p.getPdfObject(catalog_p.get(PdfName.EXTENSIONS));
-				if (extensions_po != null && extensions_po.isDictionary()) {
-					PdfDictionary extensions_p = (PdfDictionary) extensions_po;
+			if (catalog.contains(PdfName.EXTENSIONS)) {
+				PdfObject extensionsObject = reader.getPdfObject(catalog.get(PdfName.EXTENSIONS));
+				if (extensionsObject != null && extensionsObject.isDictionary()) {
+					PdfDictionary extensions = (PdfDictionary) extensionsObject;
 
 					// iterate over developers
-					Set<PdfName> keys_p = extensions_p.getKeys();
-					for (PdfName kit : keys_p) {
+					Set<PdfName> keys = extensions.getKeys();
+					for (PdfName kit : keys) {
 						// We need to be defensive about object types
 						// cf https://gitlab.com/pdftk-java/pdftk/-/issues/127
-						PdfName developer_p = kit;
+						PdfName developer = kit;
 
-						PdfObject dev_exts_po = reader_p.getPdfObject(extensions_p.get(developer_p));
-						if (dev_exts_po != null && dev_exts_po.isDictionary()) {
-							PdfDictionary dev_exts_p = (PdfDictionary) dev_exts_po;
+						PdfObject devExtsObject = reader.getPdfObject(extensions.get(developer));
+						if (devExtsObject != null && devExtsObject.isDictionary()) {
+							PdfDictionary devExts = (PdfDictionary) devExtsObject;
 
-							if (dev_exts_p.contains(PdfName.BASEVERSION)
-									&& dev_exts_p.contains(PdfName.EXTENSIONLEVEL)) {
+							if (devExts.contains(PdfName.BASEVERSION)
+									&& devExts.contains(PdfName.EXTENSIONLEVEL)) {
 								// use the greater base version or the greater extension level
 
-								PdfObject base_version_po = reader_p.getPdfObject(dev_exts_p.get(PdfName.BASEVERSION));
-								PdfName base_version_p = null;
-								if (base_version_po.isName()) {
-									base_version_p = (PdfName) base_version_po;
+								PdfObject baseVersionObject = reader.getPdfObject(devExts.get(PdfName.BASEVERSION));
+								PdfName baseVersion = null;
+								if (baseVersionObject.isName()) {
+									baseVersion = (PdfName) baseVersionObject;
 								} else {
 									try {
-										base_version_p = new PdfName(base_version_po.toString());
+										baseVersion = new PdfName(baseVersionObject.toString());
 									} catch (IllegalArgumentException e) { // name too long (> 127 chars)
 										continue;
 									}
 								}
 
-								PdfObject ext_level_po = reader_p.getPdfObject(dev_exts_p.get(PdfName.EXTENSIONLEVEL));
-								Integer ext_level_i = null;
-								if (ext_level_po.isNumber()) {
-									ext_level_i = ((PdfNumber) ext_level_po).intValue();
+								PdfObject extLevelObject = reader.getPdfObject(devExts.get(PdfName.EXTENSIONLEVEL));
+								Integer extLevelI = null;
+								if (extLevelObject.isNumber()) {
+									extLevelI = ((PdfNumber) extLevelObject).intValue();
 								} else {
 									try {
-										ext_level_i = Integer.valueOf(ext_level_po.toString());
+										extLevelI = Integer.valueOf(extLevelObject.toString());
 									} catch (NumberFormatException e) {
 										continue;
 									}
 								}
 
-								if (!ext_base_versions.containsKey(developer_p)
-										|| GetPdfVersionString(ext_base_versions.get(developer_p))
-												.compareTo(GetPdfVersionString(base_version_po)) < 0) {
+								if (!extBaseVersions.containsKey(developer)
+										|| GetPdfVersionString(extBaseVersions.get(developer))
+												.compareTo(GetPdfVersionString(baseVersionObject)) < 0) {
 									// new developer or greater base version
-									ext_base_versions.put(developer_p, base_version_p);
-									ext_levels.put(developer_p, ext_level_i);
-								} else if (GetPdfVersionString(ext_base_versions.get(developer_p))
-										.equals(GetPdfVersionString(base_version_po))
-										&& ext_levels.get(developer_p) < ext_level_i) {
+									extBaseVersions.put(developer, baseVersion);
+									extLevels.put(developer, extLevelI);
+								} else if (GetPdfVersionString(extBaseVersions.get(developer))
+										.equals(GetPdfVersionString(baseVersionObject))
+										&& extLevels.get(developer) < extLevelI) {
 									// greater extension level for current base version
-									ext_levels.put(developer_p, ext_level_i);
+									extLevels.put(developer, extLevelI);
 								}
 							}
 						}
@@ -291,55 +291,55 @@ class Cat {
 			}
 		}
 		// set the pdf version
-		writer_p.setPdfVersion(max_version_cc);
+		writer.setPdfVersion(maxVersionCc);
 
 		// open the doc
-		output_doc_p.open();
+		outputDoc.open();
 
 		// set any pdf version extensions we might have found
-		if (!ext_base_versions.isEmpty()) {
-			PdfDictionary extensions_dict_p = new PdfDictionary();
-			for (Map.Entry<PdfName, PdfName> it : ext_base_versions.entrySet()) {
-				PdfDictionary ext_dict_p = new PdfDictionary();
-				ext_dict_p.put(PdfName.BASEVERSION, it.getValue());
-				ext_dict_p.put(PdfName.EXTENSIONLEVEL, new PdfNumber(ext_levels.get(it.getKey())));
+		if (!extBaseVersions.isEmpty()) {
+			PdfDictionary extensionsDict = new PdfDictionary();
+			for (Map.Entry<PdfName, PdfName> it : extBaseVersions.entrySet()) {
+				PdfDictionary extDict = new PdfDictionary();
+				extDict.put(PdfName.BASEVERSION, it.getValue());
+				extDict.put(PdfName.EXTENSIONLEVEL, new PdfNumber(extLevels.get(it.getKey())));
 
-				extensions_dict_p.put(it.getKey(), ext_dict_p);
+				extensionsDict.put(it.getKey(), extDict);
 			}
 
-			writer_p.getExtraCatalog().put(PdfName.EXTENSIONS, extensions_dict_p);
+			writer.getExtraCatalog().put(PdfName.EXTENSIONS, extensionsDict);
 		}
 
-		if (session.m_operation == Keyword.shuffle_k) {
-			int max_seq_length = 0;
-			for (ArrayList<PageRef> jt : m_page_seq) {
-				max_seq_length = Math.max(max_seq_length, jt.size());
+		if (session.operation == Keyword.SHUFFLE) {
+			int maxSeqLength = 0;
+			for (ArrayList<PageRef> jt : pageSeq) {
+				maxSeqLength = Math.max(maxSeqLength, jt.size());
 			}
 
-			int output_page_count = 0;
+			int outputPageCount = 0;
 			// iterate over ranges
-			for (int ii = 0; ii < max_seq_length; ++ii) {
+			for (int ii = 0; ii < maxSeqLength; ++ii) {
 				// iterate over ranges
-				for (ArrayList<PageRef> jt : m_page_seq) {
+				for (ArrayList<PageRef> jt : pageSeq) {
 					if (ii < jt.size()) {
-						ErrorCode ret_val = create_output_page(writer_p, jt.get(ii), output_page_count);
-						if (ret_val != ErrorCode.NO_ERROR)
-							return ret_val;
-						++output_page_count;
+						ErrorCode retVal = createOutputPage(writer, jt.get(ii), outputPageCount);
+						if (retVal != ErrorCode.NO_ERROR)
+							return retVal;
+						++outputPageCount;
 					}
 				}
 			}
-		} else { // cat_k
+		} else { // CAT
 
-			int output_page_count = 0;
+			int outputPageCount = 0;
 			// iterate over page ranges
-			for (ArrayList<PageRef> jt : m_page_seq) {
+			for (ArrayList<PageRef> jt : pageSeq) {
 				// iterate over pages in page range
 				for (PageRef it : jt) {
-					ErrorCode ret_val = create_output_page(writer_p, it, output_page_count);
-					if (ret_val != ErrorCode.NO_ERROR)
-						return ret_val;
-					++output_page_count;
+					ErrorCode retVal = createOutputPage(writer, it, outputPageCount);
+					if (retVal != ErrorCode.NO_ERROR)
+						return retVal;
+					++outputPageCount;
 				}
 			}
 
@@ -350,72 +350,72 @@ class Cat {
 			// input PDFs, esp if they don't have bookmarks -- TODO
 			// but then, it would be nice to allow the user to specify
 			// a label -- using the PDF filename is unattractive;
-			if (session.m_cat_full_pdfs_b) { // add bookmark info
+			if (session.catFullPdfs) { // add bookmark info
 				// cerr << "cat full pdfs!" << endl; // debug
 
-				PdfDictionary output_outlines_p = new PdfDictionary(PdfName.OUTLINES);
-				PdfIndirectReference output_outlines_ref_p = writer_p.getPdfIndirectReference();
+				PdfDictionary outputOutlines = new PdfDictionary(PdfName.OUTLINES);
+				PdfIndirectReference outputOutlinesRef = writer.getPdfIndirectReference();
 
-				PdfDictionary after_child_p = null;
-				PdfIndirectReference after_child_ref_p = null;
+				PdfDictionary afterChild = null;
+				PdfIndirectReference afterChildRef = null;
 
-				int page_count = 1;
-				int num_bookmarks_total = 0;
+				int pageCount = 1;
+				int numBookmarksTotal = 0;
 				/*
 				 * used for adding doc bookmarks itext::PdfDictionary* prev_p= 0; itext::PdfIndirectReference*
 				 * prev_ref_p= 0;
 				 */
-				// iterate over page ranges; each full PDF has one page seq in m_page_seq;
-				// using m_page_seq instead of m_input_pdf, so the doc order is right
-				for (ArrayList<PageRef> jt : m_page_seq) {
-					PdfReader reader_p = m_input_pdf.get(jt.get(0).m_input_pdf_index).m_readers.get(0).second;
-					long reader_page_count = m_input_pdf.get(jt.get(0).m_input_pdf_index).m_num_pages;
+				// iterate over page ranges; each full PDF has one page seq in pageSeq;
+				// using pageSeq instead of inputPdf, so the doc order is right
+				for (ArrayList<PageRef> jt : pageSeq) {
+					PdfReader reader = inputPdf.get(jt.get(0).inputPdfIndex).readers.get(0).second;
+					long readerPageCount = inputPdf.get(jt.get(0).inputPdfIndex).numPages;
 
 					/*
 					 * used for adding doc bookmarks itext::PdfDictionary* item_p= new itext::PdfDictionary();
-					 * itext::PdfIndirectReference* item_ref_p= writer_p->getPdfIndirectReference();
+					 * itext::PdfIndirectReference* item_ref_p= writer->getPdfIndirectReference();
 					 * 
 					 * item_p->put( itext::PdfName::PARENT, outlines_ref_p ); item_p->put( itext::PdfName::TITLE, new
-					 * itext::PdfString( JvNewStringUTF( (*it).m_filename.c_str() ) ) );
+					 * itext::PdfString( JvNewStringUTF( (*it).filename.c_str() ) ) );
 					 * 
 					 * // wire into linked list if( prev_p ) { prev_p->put( itext::PdfName::NEXT, item_ref_p );
 					 * item_p->put( itext::PdfName::PREV, prev_ref_p ); } else { // first item; wire into outlines dict
-					 * output_outlines_p->put( itext::PdfName::FIRST, item_ref_p ); }
+					 * outputOutlines->put( itext::PdfName::FIRST, item_ref_p ); }
 					 * 
 					 * // the destination itext::PdfDestination* dest_p= new
 					 * itext::PdfDestination(itext::PdfDestination::FIT); itext::PdfIndirectReference* page_ref_p=
-					 * writer_p->getPageReference( page_count ); if( page_ref_p ) { dest_p->addPage( page_ref_p ); }
+					 * writer->getPageReference( pageCount ); if( page_ref_p ) { dest_p->addPage( page_ref_p ); }
 					 * item_p->put( itext::PdfName::DEST, dest_p );
 					 */
 
 					// pdf bookmarks -> children
 					{
-						PdfDictionary catalog_p = reader_p.getCatalog();
-						PdfObject outlines_p = reader_p.getPdfObject(catalog_p.get(PdfName.OUTLINES));
-						if (outlines_p != null && outlines_p.isDictionary()) {
+						PdfDictionary catalog = reader.getCatalog();
+						PdfObject outlines = reader.getPdfObject(catalog.get(PdfName.OUTLINES));
+						if (outlines != null && outlines.isDictionary()) {
 
-							PdfObject top_outline_p = reader_p
-									.getPdfObject(((PdfDictionary) outlines_p).get(PdfName.FIRST));
-							if (top_outline_p != null && top_outline_p.isDictionary()) {
+							PdfObject topOutline = reader
+									.getPdfObject(((PdfDictionary) outlines).get(PdfName.FIRST));
+							if (topOutline != null && topOutline.isDictionary()) {
 
-								ArrayList<PdfBookmark> bookmark_data = new ArrayList<PdfBookmark>();
-								int rr = Bookmarks.ReadOutlines(bookmark_data, (PdfDictionary) top_outline_p, 0,
-										reader_p, true);
-								if (rr == 0 && !bookmark_data.isEmpty()) {
+								ArrayList<PdfBookmark> bookmarkData = new ArrayList<PdfBookmark>();
+								int rr = Bookmarks.ReadOutlines(bookmarkData, (PdfDictionary) topOutline, 0,
+										reader, true);
+								if (rr == 0 && !bookmarkData.isEmpty()) {
 
 									// passed in by reference, so must use variable:
 									Bookmarks.BuildBookmarksState state = new Bookmarks.BuildBookmarksState();
-									state.final_child_p = after_child_p;
-									state.final_child_ref_p = after_child_ref_p;
-									state.num_bookmarks_total = num_bookmarks_total;
-									Bookmarks.BuildBookmarks(writer_p, bookmark_data.listIterator(),
+									state.finalChild = afterChild;
+									state.finalChildRef = afterChildRef;
+									state.numBookmarksTotal = numBookmarksTotal;
+									Bookmarks.BuildBookmarks(writer, bookmarkData.listIterator(),
 											// item_p, item_ref_p, // used for adding doc bookmarks
-											output_outlines_p, output_outlines_ref_p, after_child_p, after_child_ref_p,
-											0, page_count - 1, // page offset is 0-based
+											outputOutlines, outputOutlinesRef, afterChild, afterChildRef,
+											0, pageCount - 1, // page offset is 0-based
 											0, true, state);
-									after_child_p = state.final_child_p;
-									after_child_ref_p = state.final_child_ref_p;
-									num_bookmarks_total = state.num_bookmarks_total;
+									afterChild = state.finalChild;
+									afterChildRef = state.finalChildRef;
+									numBookmarksTotal = state.numBookmarksTotal;
 								}
 								/*
 								 * else if( rr!= 0 ) cerr << "ReadOutlines error" << endl; // debug else cerr <<
@@ -430,29 +430,29 @@ class Cat {
 
 					/*
 					 * used for adding doc bookmarks // finished with prev; add to body if( prev_p )
-					 * writer_p->addToBody( prev_p, prev_ref_p );
+					 * writer->addToBody( prev_p, prev_ref_p );
 					 * 
 					 * prev_p= item_p; prev_ref_p= item_ref_p;
 					 */
 
-					page_count += reader_page_count;
+					pageCount += readerPageCount;
 				}
 				/*
 				 * used for adding doc bookmarks if( prev_p ) { // wire into outlines dict // finished with prev; add to
-				 * body writer_p->addToBody( prev_p, prev_ref_p );
+				 * body writer->addToBody( prev_p, prev_ref_p );
 				 * 
-				 * output_outlines_p->put( itext::PdfName::LAST, prev_ref_p ); output_outlines_p->put(
-				 * itext::PdfName::COUNT, new itext::PdfNumber( (jint)m_input_pdf.size() ) ); }
+				 * outputOutlines->put( itext::PdfName::LAST, prev_ref_p ); outputOutlines->put(
+				 * itext::PdfName::COUNT, new itext::PdfNumber( (jint)inputPdf.size() ) ); }
 				 */
 
-				if (num_bookmarks_total != 0) { // we encountered bookmarks
+				if (numBookmarksTotal != 0) { // we encountered bookmarks
 
 					// necessary for serial appending to outlines
-					if (after_child_p != null && after_child_ref_p != null)
-						writer_p.addToBody(after_child_p, after_child_ref_p);
+					if (afterChild != null && afterChildRef != null)
+						writer.addToBody(afterChild, afterChildRef);
 
-					writer_p.addToBody(output_outlines_p, output_outlines_ref_p);
-					writer_p.getExtraCatalog().put(PdfName.OUTLINES, output_outlines_ref_p);
+					writer.addToBody(outputOutlines, outputOutlinesRef);
+					writer.getExtraCatalog().put(PdfName.OUTLINES, outputOutlinesRef);
 				}
 			}
 		}

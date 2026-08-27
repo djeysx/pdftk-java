@@ -26,53 +26,53 @@ package com.gitlab.pdftk_java;
 import java.util.ArrayList;
 
 class PdfData {
-	ArrayList<PdfInfo> m_info = new ArrayList<PdfInfo>();
-	ArrayList<PdfBookmark> m_bookmarks = new ArrayList<PdfBookmark>();
-	ArrayList<PdfPageLabel> m_pagelabels = new ArrayList<PdfPageLabel>();
-	ArrayList<PdfPageMedia> m_pagemedia = new ArrayList<PdfPageMedia>();
+	ArrayList<PdfInfo> info = new ArrayList<PdfInfo>();
+	ArrayList<PdfBookmark> bookmarks = new ArrayList<PdfBookmark>();
+	ArrayList<PdfPageLabel> pageLabels = new ArrayList<PdfPageLabel>();
+	ArrayList<PdfPageMedia> pageMedia = new ArrayList<PdfPageMedia>();
 
 	static final String PREFIX = "PdfID";
 	static final String ID_0_LABEL = "PdfID0:";
 	static final String ID_1_LABEL = "PdfID1:";
 	static final String NUM_PAGES_LABEL = "NumberOfPages:";
 
-	int m_num_pages = -1;
+	int numPages = -1;
 
-	String m_id_0 = null;
-	String m_id_1 = null;
+	String id0 = null;
+	String id1 = null;
 
 	public String toString() {
 		StringBuilder ss = new StringBuilder();
-		for (PdfInfo vit : m_info) {
+		for (PdfInfo vit : info) {
 			ss.append(vit);
 		}
-		ss.append(ID_0_LABEL + " " + m_id_0 + System.lineSeparator());
-		ss.append(ID_1_LABEL + " " + m_id_1 + System.lineSeparator());
-		ss.append(NUM_PAGES_LABEL + " " + m_num_pages + System.lineSeparator());
-		for (PdfBookmark vit : m_bookmarks) {
+		ss.append(ID_0_LABEL + " " + id0 + System.lineSeparator());
+		ss.append(ID_1_LABEL + " " + id1 + System.lineSeparator());
+		ss.append(NUM_PAGES_LABEL + " " + numPages + System.lineSeparator());
+		for (PdfBookmark vit : bookmarks) {
 			ss.append(vit);
 		}
 		return ss.toString();
 	}
 
 	boolean loadNumPages(String buff) {
-		LoadableInt loader = new LoadableInt(m_num_pages);
+		LoadableInt loader = new LoadableInt(numPages);
 		boolean success = loader.LoadInt(buff, NUM_PAGES_LABEL);
-		m_num_pages = loader.ii;
+		numPages = loader.ii;
 		return success;
 	}
 
 	boolean loadID0(String buff) {
-		LoadableString loader = new LoadableString(m_id_0);
+		LoadableString loader = new LoadableString(id0);
 		boolean success = loader.LoadString(buff, ID_0_LABEL);
-		m_id_0 = loader.ss;
+		id0 = loader.ss;
 		return success;
 	}
 
 	boolean loadID1(String buff) {
-		LoadableString loader = new LoadableString(m_id_1);
+		LoadableString loader = new LoadableString(id1);
 		boolean success = loader.LoadString(buff, ID_1_LABEL);
-		m_id_1 = loader.ss;
+		id1 = loader.ss;
 		return success;
 	}
 }

@@ -30,29 +30,29 @@ class PdfInfo {
 	static final String KEY_LABEL = "InfoKey:";
 	static final String VALUE_LABEL = "InfoValue:";
 
-	String m_key = null;
-	String m_value = null;
+	String key = null;
+	String value = null;
 
 	boolean valid() {
-		return (m_key != null && m_value != null);
+		return (key != null && value != null);
 	}
 
 	public String toString() {
-		return BEGIN_MARK + System.lineSeparator() + KEY_LABEL + " " + m_key + System.lineSeparator() + VALUE_LABEL
-				+ " " + m_value + System.lineSeparator();
+		return BEGIN_MARK + System.lineSeparator() + KEY_LABEL + " " + key + System.lineSeparator() + VALUE_LABEL
+				+ " " + value + System.lineSeparator();
 	}
 
 	boolean loadKey(String buff) {
-		LoadableString loader = new LoadableString(m_key);
+		LoadableString loader = new LoadableString(key);
 		boolean success = loader.LoadString(buff, KEY_LABEL);
-		m_key = loader.ss;
+		key = loader.ss;
 		return success;
 	}
 
 	boolean loadValue(String buff) {
-		LoadableString loader = new LoadableString(m_value);
+		LoadableString loader = new LoadableString(value);
 		boolean success = loader.LoadString(buff, VALUE_LABEL);
-		m_value = loader.ss;
+		value = loader.ss;
 		return success;
 	}
 }

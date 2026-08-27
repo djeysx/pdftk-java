@@ -63,8 +63,8 @@ public class Pdftk {
 		System.setProperty("java.awt.headless", "true");
 	}
 
-	static String prompt_for_password(String pass_name, String pass_app) {
-		System.out.println("Please enter the " + pass_name + " password to use on " + pass_app + ".");
+	static String promptForPassword(String passName, String passApp) {
+		System.out.println("Please enter the " + passName + " password to use on " + passApp + ".");
 		System.out.println("   It can be empty, or have a maximum of 32 characters:");
 		Scanner s = new Scanner(System.in);
 		String password = s.nextLine();
@@ -77,7 +77,7 @@ public class Pdftk {
 	}
 
 	static boolean firstWarnArgIsPawword = true;
-	static void warn_if_argument_is_password(String password) {
+	static void warnIfArgumentIsPassword(String password) {
 		if (firstWarnArgIsPawword && !password.isEmpty() && !password.equals("PROMPT")) {
 			firstWarnArgIsPawword = false;
 			System.err.println("Warning: Using a password on the command line interface can be insecure.");
@@ -85,7 +85,7 @@ public class Pdftk {
 		}
 	}
 
-	static String prompt_for_filename(String message) {
+	static String promptForFilename(String message) {
 		// input could be multibyte, so try working
 		// with bytes instead of formatted input features
 
@@ -95,45 +95,45 @@ public class Pdftk {
 		return s.nextLine();
 	}
 
-	static boolean confirm_overwrite(String filename) {
+	static boolean confirmOverwrite(String filename) {
 		System.out.println("Warning: the output file: " + filename + " already exists.  Overwrite? (y/n)");
 		Scanner s = new Scanner(System.in);
 		String buff = s.nextLine();
 		return buff.startsWith("y") || buff.startsWith("Y");
 	}
 
-	static OutputStream get_output_stream(String output_filename, boolean ask_about_warnings_b) {
-		if (output_filename.isEmpty() || output_filename.equals("PROMPT")) {
-			output_filename = prompt_for_filename("Please enter a name for the output:");
+	static OutputStream getOutputStream(String outputFilename, boolean askAboutWarnings) {
+		if (outputFilename.isEmpty() || outputFilename.equals("PROMPT")) {
+			outputFilename = promptForFilename("Please enter a name for the output:");
 			// recurse; try again
-			return get_output_stream(output_filename, ask_about_warnings_b);
+			return getOutputStream(outputFilename, askAboutWarnings);
 		}
-		if (output_filename.equals("-")) { // stdout
+		if (outputFilename.equals("-")) { // stdout
 			return System.out;
 		}
 
-		return get_output_stream_file(output_filename, ask_about_warnings_b, true);
+		return getOutputStreamFile(outputFilename, askAboutWarnings, true);
 	}
 
-	static OutputStream get_output_stream_file(String output_filename, boolean check_overwrite, boolean required) {
+	static OutputStream getOutputStreamFile(String outputFilename, boolean checkOverwrite, boolean required) {
 		try {
-			Path p = FileSystems.getDefault().getPath(output_filename);
-			if (check_overwrite) {
+			Path p = FileSystems.getDefault().getPath(outputFilename);
+			if (checkOverwrite) {
 				return Files.newOutputStream(p, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW);
 			} else {
 				return Files.newOutputStream(p);
 			}
 		} catch (FileAlreadyExistsException e) {
-			if (!confirm_overwrite(output_filename)) {
+			if (!confirmOverwrite(outputFilename)) {
 				if (required) {
-					return get_output_stream("PROMPT", check_overwrite);
+					return getOutputStream("PROMPT", checkOverwrite);
 				} else {
-					System.err.println("   Skipping: " + output_filename);
+					System.err.println("   Skipping: " + outputFilename);
 				}
 			}
 		} catch (IOException | InvalidPathException e) {
 			System.err.println("Error: Failed to open output file: ");
-			System.err.println("   " + output_filename);
+			System.err.println("   " + outputFilename);
 			if (required) {
 				System.err.println("   No output created.");
 			} else {
@@ -143,83 +143,83 @@ public class Pdftk {
 		return null;
 	}
 
-	static PrintStream get_print_stream(String output_filename, boolean output_utf8_b) throws IOException {
-		Charset encoding = (output_utf8_b ? StandardCharsets.UTF_8 : StandardCharsets.US_ASCII);
-		if (output_filename.isEmpty() || output_filename.equals("-")) {
+	static PrintStream getPrintStream(String outputFilename, boolean outputUtf8) throws IOException {
+		Charset encoding = (outputUtf8 ? StandardCharsets.UTF_8 : StandardCharsets.US_ASCII);
+		if (outputFilename.isEmpty() || outputFilename.equals("-")) {
 			return new PrintStream(System.out, true, encoding.name());
 		} else {
-			return new PrintStream(output_filename, encoding.name());
+			return new PrintStream(outputFilename, encoding.name());
 		}
 	}
 
 	public static void main(String[] args) {
-		System.exit(main_noexit(args));
+		System.exit(mainNoExit(args));
 	}
 
-	public static int main_noexit(String[] args) {
-		boolean help_b = false;
-		boolean version_b = false;
-		boolean synopsis_b = (args.length == 0);
-		ErrorCode ret_val = ErrorCode.NO_ERROR; // default: no error
+	public static int mainNoExit(String[] args) {
+		boolean help = false;
+		boolean version = false;
+		boolean synopsis = (args.length == 0);
+		ErrorCode retVal = ErrorCode.NO_ERROR; // default: no error
 
 		for (String argv : args) {
-			version_b = version_b || (argv.equals("--version")) || (argv.equals("-version"));
-			help_b = help_b || (argv.equals("--help")) || (argv.equals("-help")) || (argv.equals("-h"));
+			version = version || (argv.equals("--version")) || (argv.equals("-version"));
+			help = help || (argv.equals("--help")) || (argv.equals("-help")) || (argv.equals("-h"));
 		}
 
-		if (help_b) {
-			describe_full();
-		} else if (version_b) {
-			describe_header();
-		} else if (synopsis_b) {
-			describe_synopsis();
+		if (help) {
+			describeFull();
+		} else if (version) {
+			describeHeader();
+		} else if (synopsis) {
+			describeSynopsis();
 		} else {
 			try {
 				TK_Session session = new TK_Session();
 				session.parse(args);
 
-				session.dump_session_data();
+				session.dumpSessionData();
 
-				if (session.is_valid()) {
-					// create_output() prints necessary error messages
-					ret_val = session.create_output();
-					if (ret_val == ErrorCode.ERROR) {
+				if (session.isValid()) {
+					// createOutput() prints necessary error messages
+					retVal = session.createOutput();
+					if (retVal == ErrorCode.ERROR) {
 						System.err.println("   No output created.");
-					} else if (ret_val == ErrorCode.PARTIAL) {
+					} else if (retVal == ErrorCode.PARTIAL) {
 						System.err.println("   Not all outputs created.");
-						ret_val = ErrorCode.ERROR;
+						retVal = ErrorCode.ERROR;
 					}
 				} else { // error
 					System.err.println("Done.  Input errors, so no output created.");
-					ret_val = ErrorCode.ERROR;
+					retVal = ErrorCode.ERROR;
 				}
 			}
 			// A ClassCastException here usually means one input PDF has an object of the
 			// wrong type somewhere (e.g. a direct object where an indirect reference is
 			// expected) -- i.e. it doesn't conform to the PDF standard.
-			catch (java.lang.ClassCastException c_p) {
+			catch (java.lang.ClassCastException classCastException) {
 				System.err.println("Error: One input PDF seems to not conform to the PDF standard.");
 				System.err.println("Please report this bug to the program which produced the PDF.");
 				System.err.println();
 				System.err.println("Java Exception:");
-				c_p.printStackTrace();
-				ret_val = ErrorCode.ERROR;
+				classCastException.printStackTrace();
+				retVal = ErrorCode.ERROR;
 			} catch (NoClassDefFoundError error) {
-				describe_missing_library(error);
-				ret_val = ErrorCode.ERROR;
-			} catch (java.lang.Throwable t_p) {
+				describeMissingLibrary(error);
+				retVal = ErrorCode.ERROR;
+			} catch (java.lang.Throwable throwable) {
 				System.err.println("Unhandled Java Exception in main():");
-				t_p.printStackTrace();
-				ret_val = ErrorCode.BUG;
+				throwable.printStackTrace();
+				retVal = ErrorCode.BUG;
 			}
 		}
-		if (ret_val == ErrorCode.BUG) {
-			describe_bug_report();
+		if (retVal == ErrorCode.BUG) {
+			describeBugReport();
 		}
-		return ret_val.code;
+		return retVal.code;
 	}
 
-	static void describe_header() {
+	static void describeHeader() {
 		System.out.println("pdftk port to java " + PDFTK_VER + " a Handy Tool for Manipulating PDF Documents");
 		System.out.println("Copyright (c) 2026 Jerome Genetay - https://gitlab.com/djeysx/pdftk-java");
 		System.out.println("Copyright (c) 2017-2023 Marc Vinyals - https://gitlab.com/pdftk-java/pdftk");
@@ -230,37 +230,37 @@ public class Pdftk {
 		System.out.println("NO warranty, not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.");
 	}
 
-	static void describe_resource(String resource) {
+	static void describeResource(String resource) {
 		try (InputStream inputStream = Pdftk.class.getResourceAsStream("/" + resource)) {
 			inputStream.transferTo(System.out);
 		} catch (IOException e) {
 			e.printStackTrace();
-			describe_bug_report();
+			describeBugReport();
 		}
 	}
 
-	static void describe_synopsis() {
-		describe_resource("resources/synopsis.txt");
+	static void describeSynopsis() {
+		describeResource("resources/synopsis.txt");
 	}
 
-	static void describe_full() {
-		describe_header();
+	static void describeFull() {
+		describeHeader();
 		System.out.println();
 
-		describe_synopsis();
+		describeSynopsis();
 		System.out.println();
 
-		describe_resource("resources/description.txt");
+		describeResource("resources/description.txt");
 	}
 
-	static void describe_bug_report() {
+	static void describeBugReport() {
 		System.err.println("There was a problem with pdftk-java. Please report it at");
 		System.err.println("https://gitlab.com/pdftk-java/pdftk/issues");
 		System.err.println("including the message above, the version of pdftk-java (" + PDFTK_VER
 				+ "), and if possible steps to reproduce the error.");
 	}
 
-	static void describe_missing_library(Throwable error) {
+	static void describeMissingLibrary(Throwable error) {
 		System.err.println("Error: could not load a required library for this operation.");
 		System.err.println(error);
 		System.err.println("Make sure that bcprov and commons-lang3 are installed and included in the");

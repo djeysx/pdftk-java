@@ -31,18 +31,18 @@ import java.util.regex.Pattern;
 import org.openpdf.text.Rectangle;
 
 class LoadableRectangle {
-	static final NumberFormat c_format = NumberFormat.getInstance(Locale.ROOT);
+	static final NumberFormat NUMBER_FORMAT = NumberFormat.getInstance(Locale.ROOT);
 
 	static {
-		c_format.setGroupingUsed(false);
+		NUMBER_FORMAT.setGroupingUsed(false);
 	}
 
 	Rectangle rr = null;
 
-	static Rectangle BufferFloats(String buff, int buff_ii) {
+	static Rectangle BufferFloats(String buff, int buffIndex) {
 		final String FLOATRE = "(-?\\d*\\.?\\d+)";
 		Pattern p = Pattern.compile("\\s?" + FLOATRE + "\\s" + FLOATRE + "\\s" + FLOATRE + "\\s" + FLOATRE + ".*");
-		Matcher m = p.matcher(buff.substring(buff_ii));
+		Matcher m = p.matcher(buff.substring(buffIndex));
 		if (m.matches()) {
 			return new Rectangle(Float.parseFloat(m.group(1)), Float.parseFloat(m.group(2)),
 					Float.parseFloat(m.group(3)), Float.parseFloat(m.group(4)));
@@ -52,13 +52,13 @@ class LoadableRectangle {
 	}
 
 	boolean LoadRectangle(String buff, String label) {
-		int label_len = label.length();
+		int labelLen = label.length();
 		if (buff.startsWith(label)) {
 			if (rr == null) {
-				rr = BufferFloats(buff, label_len);
+				rr = BufferFloats(buff, labelLen);
 			} else { // warning
 				System.err.println("pdftk Warning: " + label + " (" + position() + ") not empty when reading new "
-						+ label + " (" + position(BufferFloats(buff, label_len)) + ") -- skipping newer item");
+						+ label + " (" + position(BufferFloats(buff, labelLen)) + ") -- skipping newer item");
 			}
 			return rr != null;
 		}
@@ -81,8 +81,8 @@ class LoadableRectangle {
 	static String position(Rectangle r) {
 		if (r == null)
 			return "";
-		return c_format.format(r.getLeft()) + " " + c_format.format(r.getBottom()) + " " + c_format.format(r.getRight())
-				+ " " + c_format.format(r.getTop());
+		return NUMBER_FORMAT.format(r.getLeft()) + " " + NUMBER_FORMAT.format(r.getBottom()) + " " + NUMBER_FORMAT.format(r.getRight())
+				+ " " + NUMBER_FORMAT.format(r.getTop());
 	}
 
 	String dimensions() {
@@ -92,6 +92,6 @@ class LoadableRectangle {
 	static String dimensions(Rectangle r) {
 		if (r == null)
 			return "";
-		return c_format.format(r.getRight() - r.getLeft()) + " " + c_format.format(r.getTop() - r.getBottom());
+		return NUMBER_FORMAT.format(r.getRight() - r.getLeft()) + " " + NUMBER_FORMAT.format(r.getTop() - r.getBottom());
 	}
 }

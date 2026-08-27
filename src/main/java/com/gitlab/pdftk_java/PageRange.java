@@ -28,71 +28,71 @@ import java.util.regex.Pattern;
 
 class PageRange {
 	int beg, end;
-	final int m_num_pages;
-	final String m_argv;
+	final int numPages;
+	final String argv;
 
-	PageRange(int num_pages, String argv) {
-		m_num_pages = num_pages;
-		m_argv = argv;
+	PageRange(int numPages, String argv) {
+		this.numPages = numPages;
+		this.argv = argv;
 	}
 
-	int parse_bound(String bound) {
+	int parseBound(String bound) {
 		if (bound.equals("end"))
-			return m_num_pages;
+			return numPages;
 		return Integer.parseInt(bound);
 	}
 
-	void out_of_range_error(String where) {
+	void outOfRangeError(String where) {
 		System.err.println("Error: Range " + where + " page number exceeds size of PDF");
-		System.err.println("   here: " + m_argv);
-		System.err.println("   input PDF has: " + m_num_pages + " pages.");
+		System.err.println("   here: " + argv);
+		System.err.println("   input PDF has: " + numPages + " pages.");
 		System.err.println("   Exiting.");
 	}
 
 	boolean parse(StringBuilder unparsed) {
-		String page_regex = "(r?)(end|[0-9]*)";
-		Pattern range_regex = Pattern.compile(page_regex + "(-" + page_regex + ")?");
-		Matcher m = range_regex.matcher(unparsed.toString());
+		String pageRegex = "(r?)(end|[0-9]*)";
+		Pattern rangeRegex = Pattern.compile(pageRegex + "(-" + pageRegex + ")?");
+		Matcher m = rangeRegex.matcher(unparsed.toString());
 		m.lookingAt();
 		unparsed.delete(m.start(), m.end());
-		String pre_reverse = m.group(1);
-		String pre_range = m.group(2);
+		String preReverseMarker = m.group(1);
+		String preRange = m.group(2);
 		String hyphen = m.group(3);
-		String post_reverse = m.group(4);
-		String post_range = m.group(5);
-		return parse(pre_reverse, pre_range, post_reverse, post_range);
+		String postReverseMarker = m.group(4);
+		String postRange = m.group(5);
+		return parse(preReverseMarker, preRange, postReverseMarker, postRange);
 	}
 
-	boolean parse(String pre_reverse, String pre_range, String post_reverse, String post_range) {
+	boolean parse(String preReverseMarker, String preRange, String postReverseMarker, String postRange) {
 
 		beg = 0; // default value
-		if (!pre_range.isEmpty()) {
-			beg = parse_bound(pre_range);
+		if (!preRange.isEmpty()) {
+			beg = parseBound(preRange);
 
-			if (m_num_pages < beg) {
+			if (numPages < beg) {
 				// error: page number out of range
-				out_of_range_error("start");
+				outOfRangeError("start");
 				return false;
 			}
 
-			boolean pre_reverse_b = (!pre_reverse.isEmpty()); // single lc 'r' before page range
-			if (pre_reverse_b) // above test ensures good value here
-				beg = m_num_pages - beg + 1;
+			boolean preReverse = (!preReverseMarker.isEmpty()); // single lc 'r' before page range
+			if (preReverse) // above test ensures good value here
+				beg = numPages - beg + 1;
 		}
 
 		end = beg; // default value
-		if (post_range != null && !post_range.isEmpty()) {
-			end = parse_bound(post_range);
+		if (postRange != null && !postRange.isEmpty()) {
+			end = parseBound(postRange);
 
-			if (m_num_pages < end) {
+			if (numPages < end) {
 				// error: page number out of range
-				out_of_range_error("end");
+				outOfRangeError("end");
 				return false;
 			}
 
-			boolean post_reverse_b = (!post_reverse.isEmpty()); // single lc 'r' before page range
-			if (post_reverse_b) // above test ensures good value here
-				end = m_num_pages - end + 1;
+			boolean postReverse = (!postReverseMarker.isEmpty()); // single lc 'r' before page range
+			if (postReverse) // above test ensures good value here
+				end = numPages - end + 1;
 		}
 
 		return true;

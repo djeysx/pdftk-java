@@ -46,7 +46,7 @@ import java.io.ByteArrayOutputStream;
 class Passwords {
 
 	// unicode 0x100 - 0x1FF
-	static final int[] unicode_latin_extended_windows_map = {
+	static final int[] UNICODE_LATIN_EXTENDED_WINDOWS_MAP = {
 			// latin extended a
 			'A', // U+0100 Ā Latin Capital Letter A with macron
 			'a', // U+0101 ā Latin Small Letter A with macron
@@ -323,11 +323,11 @@ class Passwords {
 	 * 
 	 * TRANSLATOR NOTES: Returns a byte array; null if input uses invalid characters.
 	 */
-	static byte[] utf8_password_to_pdfdoc(String ss_, boolean encrypt_b) {
+	static byte[] utf8PasswordToPdfdoc(String ss, boolean encrypt) {
 
-		ByteArrayOutputStream bb = new ByteArrayOutputStream(ss_.length());
+		ByteArrayOutputStream bb = new ByteArrayOutputStream(ss.length());
 
-		for (int data : ss_.codePoints().toArray()) {
+		for (int data : ss.codePoints().toArray()) {
 
 			// our greatest valid point is 0x2122, so anything beyond the BMP is out of range
 			if (data > 0xFFFF) {
@@ -364,7 +364,7 @@ class Passwords {
 					data = 0235;
 					break;
 				default:
-					if (encrypt_b) { // data point out of bounds
+					if (encrypt) { // data point out of bounds
 						return null;
 					} else {
 						// password is being used to decrypt, so test for more mappings to PDFDocEncoding;
@@ -372,7 +372,7 @@ class Passwords {
 						if (0x100 <= data && data <= 0x1FF) {
 							// use our latin extended windows map; these points are accepted by Acrobat/Reader
 							// but are mapped to single-byte alternatives in a platform-dependent way
-							data = unicode_latin_extended_windows_map[data - 0x100];
+							data = UNICODE_LATIN_EXTENDED_WINDOWS_MAP[data - 0x100];
 						} else {
 							// in practice, Acorbat/Reader won't allow these characters to be input for V4
 							// security and earlier;

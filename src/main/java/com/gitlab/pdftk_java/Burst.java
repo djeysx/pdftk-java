@@ -42,123 +42,123 @@ import com.gitlab.pdftk_java.pdf.PdfCopyWithFileId;
 class Burst {
 
 	TK_Session session;
-	String m_output_filename;
-	InputPdf m_input_pdf;
-	boolean m_output_utf8_b;
+	String outputFilename;
+	InputPdf inputPdf;
+	boolean outputUtf8;
 
 	Burst(TK_Session session) {
 		this.session = session;
-		m_output_filename = session.m_output_filename;
+		outputFilename = session.outputFilename;
 		// grab the first reader, since there's only one
-		m_input_pdf = session.m_input_pdf.get(0);
-		m_output_utf8_b = session.m_output_utf8_b;
+		inputPdf = session.inputPdf.get(0);
+		outputUtf8 = session.outputUtf8;
 	}
 
 	// burst input into pages
-	ErrorCode create_output_burst() throws DocumentException, IOException {
-		ErrorCode ret_val = ErrorCode.NO_ERROR;
+	ErrorCode createOutputBurst() throws DocumentException, IOException {
+		ErrorCode retVal = ErrorCode.NO_ERROR;
 
-		PdfReader input_reader_p = m_input_pdf.m_readers.get(0).second;
-		int input_num_pages = m_input_pdf.m_num_pages;
+		PdfReader inputReader = inputPdf.readers.get(0).second;
+		int inputNumPages = inputPdf.numPages;
 
-		if (m_output_filename.equals("PROMPT")) {
-			m_output_filename = Pdftk
-					.prompt_for_filename("Please enter a filename pattern for the PDF pages (e.g. pg_%04d.pdf):");
+		if (outputFilename.equals("PROMPT")) {
+			outputFilename = Pdftk
+					.promptForFilename("Please enter a filename pattern for the PDF pages (e.g. pg_%04d.pdf):");
 		}
 		try {
-			String s1 = String.format(m_output_filename, 1);
-			String s2 = String.format(m_output_filename, 2);
+			String s1 = String.format(outputFilename, 1);
+			String s2 = String.format(outputFilename, 2);
 			if (s1.equals(s2)) {
-				m_output_filename += "pg_%04d.pdf";
-				String.format(m_output_filename, 1);
+				outputFilename += "pg_%04d.pdf";
+				String.format(outputFilename, 1);
 			}
 		} catch (IllegalFormatException e) {
 			System.err.println("Error: Invalid output pattern:");
-			System.err.println("   " + m_output_filename);
+			System.err.println("   " + outputFilename);
 			return ErrorCode.ERROR;
 		}
 
 		// locate the input PDF Info dictionary that holds metadata
-		PdfDictionary input_info_p = null;
+		PdfDictionary inputInfo = null;
 		{
-			PdfDictionary input_trailer_p = input_reader_p.getTrailer();
-			if (input_trailer_p != null) {
-				PdfObject input_info_po = input_reader_p.getPdfObject(input_trailer_p.get(PdfName.INFO));
-				if (input_info_po != null && input_info_po.isDictionary()) {
+			PdfDictionary inputTrailer = inputReader.getTrailer();
+			if (inputTrailer != null) {
+				PdfObject inputInfoObject = inputReader.getPdfObject(inputTrailer.get(PdfName.INFO));
+				if (inputInfoObject != null && inputInfoObject.isDictionary()) {
 					// success
-					input_info_p = (PdfDictionary) input_info_po;
+					inputInfo = (PdfDictionary) inputInfoObject;
 				}
 			}
 		}
 
-		for (int ii = 0; ii < input_num_pages; ++ii) {
+		for (int ii = 0; ii < inputNumPages; ++ii) {
 
 			// the filename
-			String output_filename_p = String.format(m_output_filename, ii + 1);
-			OutputStream ofs_p = Pdftk.get_output_stream_file(output_filename_p, false, false);
-			if (ofs_p == null) {
-				ret_val = ErrorCode.PARTIAL;
+			String pageOutputFilename = String.format(outputFilename, ii + 1);
+			OutputStream outputStream = Pdftk.getOutputStreamFile(pageOutputFilename, false, false);
+			if (outputStream == null) {
+				retVal = ErrorCode.PARTIAL;
 				continue;
 			}
 
-			Document output_doc_p = new Document();
-			PdfCopyWithFileId writer_p = new PdfCopyWithFileId(output_doc_p, ofs_p);
+			Document outputDoc = new Document();
+			PdfCopyWithFileId writer = new PdfCopyWithFileId(outputDoc, outputStream);
 
 			try {
-				session.prepare_readers();
-				session.prepare_writer(writer_p);
+				session.prepareReaders();
+				session.prepareWriter(writer);
 
-				output_doc_p.addCreator(TK_Session.creator);
+				outputDoc.addCreator(TK_Session.CREATOR);
 
-				output_doc_p.open(); // must open writer before copying (possibly) indirect object
+				outputDoc.open(); // must open writer before copying (possibly) indirect object
 				// Call setFromReader() after open(),
 				// otherwise topPageParent is not properly set.
 				// See https://gitlab.com/pdftk-java/pdftk/issues/18
-				writer_p.setFromReaderPublic(input_reader_p);
+				writer.setFromReaderPublic(inputReader);
 
 				{ // copy the Info dictionary metadata
-					if (input_info_p != null) {
-						PdfDictionary writer_info_p = writer_p.getInfo();
-						if (writer_info_p != null) {
-							PdfDictionary info_copy_p = writer_p.copyDictionaryPublic(input_info_p);
-							if (info_copy_p != null) {
-								writer_info_p.putAll(info_copy_p);
+					if (inputInfo != null) {
+						PdfDictionary writerInfo = writer.getInfo();
+						if (writerInfo != null) {
+							PdfDictionary infoCopy = writer.copyDictionaryPublic(inputInfo);
+							if (infoCopy != null) {
+								writerInfo.putAll(infoCopy);
 							}
 						}
 					}
-					byte[] input_reader_xmp_p = input_reader_p.getMetadata();
-					if (input_reader_xmp_p != null) {
-						writer_p.setXmpMetadata(input_reader_xmp_p);
+					byte[] inputReaderXmp = inputReader.getMetadata();
+					if (inputReaderXmp != null) {
+						writer.setXmpMetadata(inputReaderXmp);
 					}
 				}
 
-				PdfImportedPage page_p = writer_p.getImportedPage(input_reader_p, ii + 1);
-				writer_p.addPage(page_p);
+				PdfImportedPage page = writer.getImportedPage(inputReader, ii + 1);
+				writer.addPage(page);
 			} finally {
-				output_doc_p.close();
-				writer_p.close();
+				outputDoc.close();
+				writer.close();
 			}
 		}
 
 		////
 		// dump document data
 
-		String doc_data_fn = "doc_data.txt";
-		int loc = m_output_filename.lastIndexOf(File.separatorChar);
+		String docDataFn = "doc_data.txt";
+		int loc = outputFilename.lastIndexOf(File.separatorChar);
 		if (loc >= 0) {
-			doc_data_fn = m_output_filename.substring(0, loc) + File.separatorChar + doc_data_fn;
+			docDataFn = outputFilename.substring(0, loc) + File.separatorChar + docDataFn;
 		}
 		try {
-			PrintStream ofs = Pdftk.get_print_stream(doc_data_fn, m_output_utf8_b);
+			PrintStream ofs = Pdftk.getPrintStream(docDataFn, outputUtf8);
 			try {
-				Report.ReportOnPdf(ofs, input_reader_p, m_output_utf8_b);
+				Report.ReportOnPdf(ofs, inputReader, outputUtf8);
 			} finally {
 				ofs.close();
 			}
 		} catch (IOException e) { // error
 			System.err.println("Error: unable to open file for output: doc_data.txt");
-			ret_val = ErrorCode.PARTIAL;
+			retVal = ErrorCode.PARTIAL;
 		}
-		return ret_val;
+		return retVal;
 	}
 }

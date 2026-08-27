@@ -28,16 +28,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 enum Keyword {
-	none_k,
+	NONE,
 
 	// the operations
-	cat_k, // combine pages from input PDFs into a single output
-	shuffle_k, // like cat, but interleaves pages from input ranges
-	burst_k, // split a single, input PDF into individual pages
-	barcode_burst_k, // barcode_burst project
-	filter_k, // apply 'filters' to a single, input PDF based on output args
-	dump_data_k, // no PDF output
-	dump_data_utf8_k, dump_data_fields_k, dump_data_fields_utf8_k, dump_data_annots_k, generate_fdf_k, unpack_files_k, // unpack
+	CAT, // combine pages from input PDFs into a single output
+	SHUFFLE, // like cat, but interleaves pages from input ranges
+	BURST, // split a single, input PDF into individual pages
+	BARCODE_BURST, // barcode_burst project
+	FILTER, // apply 'filters' to a single, input PDF based on output args
+	DUMP_DATA, // no PDF output
+	DUMP_DATA_UTF8, DUMP_DATA_FIELDS, DUMP_DATA_FIELDS_UTF8, DUMP_DATA_ANNOTS, GENERATE_FDF, UNPACK_FILES, // unpack
 																														// files
 																														// from
 																														// input;
@@ -47,46 +47,46 @@ enum Keyword {
 
 	// these are treated the same as operations,
 	// but they are processed using the filter operation
-	fill_form_k, // read FDF file and fill PDF form fields
-	attach_file_k, // attach files to output
-	update_info_k, update_info_utf8_k, // if info isn't utf-8, it is encoded using xml entities
-	// update_xmp_k,
-	background_k, // promoted from output option to operation in pdftk 1.10
-	multibackground_k, // feature added by Bernhard R. Link <brlink@debian.org>, Johann Felix Soden
+	FILL_FORM, // read FDF file and fill PDF form fields
+	ATTACH_FILE, // attach files to output
+	UPDATE_INFO, UPDATE_INFO_UTF8, // if info isn't utf-8, it is encoded using xml entities
+	// UPDATE_XMP,
+	BACKGROUND, // promoted from output option to operation in pdftk 1.10
+	MULTIBACKGROUND, // feature added by Bernhard R. Link <brlink@debian.org>, Johann Felix Soden
 	// <johfel@gmx.de>
-	stamp_k, multistamp_k, // feature added by Bernhard R. Link <brlink@debian.org>, Johann Felix Soden
+	STAMP, MULTISTAMP, // feature added by Bernhard R. Link <brlink@debian.org>, Johann Felix Soden
 	// <johfel@gmx.de>
-	rotate_k, // rotate given pages as directed
+	ROTATE, // rotate given pages as directed
 
 	// optional attach_file arguments
-	attach_file_to_page_k, attach_file_relation_k,
+	ATTACH_FILE_TO_PAGE, ATTACH_FILE_RELATION,
 
 	// cat page range keywords
-	even_k, odd_k, range_minus_k,
+	EVEN, ODD, RANGE_MINUS,
 
-	output_k,
+	OUTPUT,
 
 	// encryption & decryption
-	input_pw_k, owner_pw_k, user_pw_k, user_perms_k,
+	INPUT_PW, OWNER_PW, USER_PW, USER_PERMS,
 
 	// output arg.s, only
-	encrypt_40bit_k, encrypt_128bit_k, encrypt_aes128_k,
+	ENCRYPT_40BIT, ENCRYPT_128BIT, ENCRYPT_AES128,
 
 	// user permissions
-	perm_printing_k, perm_modify_contents_k, perm_copy_contents_k, perm_modify_annotations_k, perm_fillin_k,
-	perm_screen_readers_k, perm_assembly_k, perm_degraded_printing_k, perm_all_k,
+	PERM_PRINTING, PERM_MODIFY_CONTENTS, PERM_COPY_CONTENTS, PERM_MODIFY_ANNOTATIONS, PERM_FILLIN,
+	PERM_SCREEN_READERS, PERM_ASSEMBLY, PERM_DEGRADED_PRINTING, PERM_ALL,
 
 	// filters
-	filt_uncompress_k, filt_compress_k,
+	FILT_UNCOMPRESS, FILT_COMPRESS,
 
 	// forms
-	flatten_k, need_appearances_k, drop_xfa_k, drop_xmp_k, keep_first_id_k, keep_final_id_k, replacement_font_k,
+	FLATTEN, NEED_APPEARANCES, DROP_XFA, DROP_XMP, KEEP_FIRST_ID, KEEP_FINAL_ID, REPLACEMENT_FONT,
 
 	// pdftk options
-	verbose_k, dont_ask_k, do_ask_k,
+	VERBOSE, DONT_ASK, DO_ASK,
 
 	// page rotation
-	rot_north_k, rot_east_k, rot_south_k, rot_west_k, rot_left_k, rot_right_k, rot_upside_down_k;
+	ROT_NORTH, ROT_EAST, ROT_SOUTH, ROT_WEST, ROT_LEFT, ROT_RIGHT, ROT_UPSIDE_DOWN;
 
 	private static final Map<String, Keyword> BY_ENUM_NAME = buildByEnumName();
 
@@ -96,138 +96,138 @@ enum Keyword {
 		return map;
 	}
 
-	static Keyword is_keyword(String ss) {
+	static Keyword isKeyword(String ss) {
 		ss = ss.toLowerCase();
 
-		Keyword k = BY_ENUM_NAME.get(ss + "_k");
+		Keyword k = BY_ENUM_NAME.get(ss.toUpperCase());
 		if (k != null) {
 			return k;
 		}
 
 		// operations
 		if (ss.equals("dumpdata") || ss.equals("data_dump") || ss.equals("datadump")) {
-			return Keyword.dump_data_k;
+			return Keyword.DUMP_DATA;
 		} else if (ss.equals("fdfgen") || ss.equals("fdfdump") || ss.equals("dump_data_fields_fdf")) {
-			return Keyword.generate_fdf_k;
+			return Keyword.GENERATE_FDF;
 		} else if (ss.equals("fillform")) {
-			return Keyword.fill_form_k;
+			return Keyword.FILL_FORM;
 		} else if (ss.equals("attach_files") || ss.equals("attachfile")) {
-			return Keyword.attach_file_k;
+			return Keyword.ATTACH_FILE;
 		} else if (ss.equals("unpack_file") || ss.equals("unpackfiles")) {
-			return Keyword.unpack_files_k;
+			return Keyword.UNPACK_FILES;
 		} else if (ss.equals("updateinfo")) {
-			return Keyword.update_info_k;
+			return Keyword.UPDATE_INFO;
 		} else if (ss.equals("updateinfoutf8")) {
-			return Keyword.update_info_utf8_k;
+			return Keyword.UPDATE_INFO_UTF8;
 		}
 		/*
 		 * requires more testing and work else if( strcmp( ss_copy, "update_xmp" ) || strcmp( ss_copy, "updatexmp" ) ) {
-		 * return update_xmp_k; }
+		 * return UPDATE_XMP; }
 		 */
 
 		// cat range keywords
 		else if (ss.startsWith("even")) { // note: strncmp
-			return Keyword.even_k;
+			return Keyword.EVEN;
 		} else if (ss.startsWith("odd")) { // note: strncmp
-			return Keyword.odd_k;
+			return Keyword.ODD;
 		}
 
 		// file attachment option
 		else if (ss.equals("to_page") || ss.equals("topage")) {
-			return Keyword.attach_file_to_page_k;
+			return Keyword.ATTACH_FILE_TO_PAGE;
 		} else if (ss.equals("relation")) {
-			return Keyword.attach_file_relation_k;
+			return Keyword.ATTACH_FILE_RELATION;
 		}
 
 		// encryption & decryption; depends on context
 		else if (ss.equals("ownerpw")) {
-			return Keyword.owner_pw_k;
+			return Keyword.OWNER_PW;
 		} else if (ss.equals("userpw")) {
-			return Keyword.user_pw_k;
+			return Keyword.USER_PW;
 		} else if (ss.equals("inputpw")) {
-			return Keyword.input_pw_k;
+			return Keyword.INPUT_PW;
 		} else if (ss.equals("allow")) {
-			return Keyword.user_perms_k;
+			return Keyword.USER_PERMS;
 		}
 
 		// expect these only in output section
 		else if (ss.equals("encrypt_40bits") || ss.equals("encrypt40bit") || ss.equals("encrypt40bits")
 				|| ss.equals("encrypt40_bit") || ss.equals("encrypt40_bits") || ss.equals("encrypt_40_bit")
 				|| ss.equals("encrypt_40_bits")) {
-			return Keyword.encrypt_40bit_k;
+			return Keyword.ENCRYPT_40BIT;
 		} else if (ss.equals("encrypt_128bits") || ss.equals("encrypt128bit") || ss.equals("encrypt128bits")
 				|| ss.equals("encrypt128_bit") || ss.equals("encrypt128_bits") || ss.equals("encrypt_128_bit")
 				|| ss.equals("encrypt_128_bits")) {
-			return Keyword.encrypt_128bit_k;
+			return Keyword.ENCRYPT_128BIT;
 		}
 
-		// user permissions; must follow user_perms_k;
+		// user permissions; must follow USER_PERMS;
 		else if (ss.equals("printing")) {
-			return Keyword.perm_printing_k;
+			return Keyword.PERM_PRINTING;
 		} else if (ss.equals("modifycontents")) {
-			return Keyword.perm_modify_contents_k;
+			return Keyword.PERM_MODIFY_CONTENTS;
 		} else if (ss.equals("copycontents")) {
-			return Keyword.perm_copy_contents_k;
+			return Keyword.PERM_COPY_CONTENTS;
 		} else if (ss.equals("modifyannotations")) {
-			return Keyword.perm_modify_annotations_k;
+			return Keyword.PERM_MODIFY_ANNOTATIONS;
 		} else if (ss.equals("fillin")) {
-			return Keyword.perm_fillin_k;
+			return Keyword.PERM_FILLIN;
 		} else if (ss.equals("screenreaders")) {
-			return Keyword.perm_screen_readers_k;
+			return Keyword.PERM_SCREEN_READERS;
 		} else if (ss.equals("assembly")) {
-			return Keyword.perm_assembly_k;
+			return Keyword.PERM_ASSEMBLY;
 		} else if (ss.equals("degradedprinting")) {
-			return Keyword.perm_degraded_printing_k;
+			return Keyword.PERM_DEGRADED_PRINTING;
 		} else if (ss.equals("allfeatures")) {
-			return Keyword.perm_all_k;
+			return Keyword.PERM_ALL;
 		}
 
 		// pdftk keywords
 		else if (ss.equals("uncompress")) {
-			return Keyword.filt_uncompress_k;
+			return Keyword.FILT_UNCOMPRESS;
 		} else if (ss.equals("compress")) {
-			return Keyword.filt_compress_k;
+			return Keyword.FILT_COMPRESS;
 		} else if (ss.equals("dontask")) {
-			return Keyword.dont_ask_k;
+			return Keyword.DONT_ASK;
 		}
 
 		// more cat range keywords
 		else if (ss.equals("north")) {
-			return Keyword.rot_north_k;
+			return Keyword.ROT_NORTH;
 		} else if (ss.equals("south")) {
-			return Keyword.rot_south_k;
+			return Keyword.ROT_SOUTH;
 		} else if (ss.equals("east")) {
-			return Keyword.rot_east_k;
+			return Keyword.ROT_EAST;
 		} else if (ss.equals("west")) {
-			return Keyword.rot_west_k;
+			return Keyword.ROT_WEST;
 		} else if (ss.equals("left")) {
-			return Keyword.rot_left_k;
+			return Keyword.ROT_LEFT;
 		} else if (ss.equals("right")) {
-			return Keyword.rot_right_k;
+			return Keyword.ROT_RIGHT;
 		} else if (ss.equals("down")) {
-			return Keyword.rot_upside_down_k;
+			return Keyword.ROT_UPSIDE_DOWN;
 		} else if (ss.equals("~")) {
-			return Keyword.range_minus_k;
+			return Keyword.RANGE_MINUS;
 		}
 
-		return Keyword.none_k;
+		return Keyword.NONE;
 	}
 
-	static Keyword consume_keyword(StringBuilder ssb) {
+	static Keyword consumeKeyword(StringBuilder ssb) {
 		String ss = ssb.toString().toLowerCase();
 		// cat range keywords
 		if (ss.startsWith("even")) { // note: strncmp
 			ssb.delete(0, 4);
-			return Keyword.even_k;
+			return Keyword.EVEN;
 		} else if (ss.startsWith("odd")) { // note: strncmp
 			ssb.delete(0, 3);
-			return Keyword.odd_k;
+			return Keyword.ODD;
 		} else if (ss.startsWith("~")) {
 			ssb.delete(0, 1);
-			return Keyword.range_minus_k;
+			return Keyword.RANGE_MINUS;
 		} else {
 			ssb.setLength(0);
-			return is_keyword(ss);
+			return isKeyword(ss);
 		}
 	}
 }

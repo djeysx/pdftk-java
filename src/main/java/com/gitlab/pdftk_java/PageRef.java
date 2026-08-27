@@ -24,22 +24,22 @@
 package com.gitlab.pdftk_java;
 
 class PageRef {
-	int m_input_pdf_index;
-	int m_page_num; // 1-based
-	PageRotate m_page_rot; // DF rotation
-	boolean m_page_abs; // DF absolute / relative rotation
+	int inputPdfIndex;
+	int pageNum; // 1-based
+	PageRotate pageRot; // DF rotation
+	boolean pageAbs; // DF absolute / relative rotation
 
-	PageRef(int input_pdf_index, int page_num) {
-		m_input_pdf_index = input_pdf_index;
-		m_page_num = page_num;
-		m_page_rot = PageRotate.NORTH;
-		m_page_abs = false;
+	PageRef(int inputPdfIndex, int pageNum) {
+		this.inputPdfIndex = inputPdfIndex;
+		this.pageNum = pageNum;
+		this.pageRot = PageRotate.NORTH;
+		this.pageAbs = false;
 	}
 
-	PageRef(int input_pdf_index, int page_num, PageRotate page_rot, boolean page_abs) {
-		m_input_pdf_index = input_pdf_index;
-		m_page_num = page_num;
-		m_page_rot = page_rot;
-		m_page_abs = page_abs;
+	PageRef(int inputPdfIndex, int pageNum, PageRotate pageRot, boolean pageAbs) {
+		this.inputPdfIndex = inputPdfIndex;
+		this.pageNum = pageNum;
+		this.pageRot = pageRot;
+		this.pageAbs = pageAbs;
 	}
 }

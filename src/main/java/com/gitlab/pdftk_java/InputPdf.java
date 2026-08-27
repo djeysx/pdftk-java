@@ -32,13 +32,13 @@ import org.openpdf.text.exceptions.InvalidPdfException;
 import org.openpdf.text.pdf.PdfReader;
 
 class InputPdf {
-	String m_filename = "";
-	String m_password = "";
-	boolean m_authorized_b = true;
-	byte[] m_buffer = null; // Copy input to memory if reading from stdin.
+	String filename = "";
+	String password = "";
+	boolean authorized = true;
+	byte[] buffer = null; // Copy input to memory if reading from stdin.
 
-	String m_role = "input";
-	String m_role_determined = "an input";
+	String role = "input";
+	String roleDetermined = "an input";
 
 	// keep track of which pages get output under which readers,
 	// because one reader mayn't output the same page twice;
@@ -51,50 +51,51 @@ class InputPdf {
 		}
 	}
 
-	ArrayList<PagesReader> m_readers = new ArrayList<PagesReader>();
+	ArrayList<PagesReader> readers = new ArrayList<PagesReader>();
 
-	int m_num_pages = 0;
+	int numPages = 0;
 
-	InputPdf.PagesReader add_reader(boolean keep_artifacts_b, boolean ask_about_warnings_b) {
-		boolean open_success_b = true;
+	InputPdf.PagesReader addReader(boolean keepArtifacts, boolean askAboutWarnings) {
+		boolean openSuccess = true;
 		InputPdf.PagesReader pr = null;
 
 		// No point on asking for a password after we read all of stdin.
-		if (m_filename.equals("-"))
-			ask_about_warnings_b = false;
+		if (filename.equals("-"))
+			askAboutWarnings = false;
 
 		try {
 			PdfReader reader = null;
-			if (m_filename.equals("PROMPT")) {
-				m_filename = Pdftk.prompt_for_filename("Please enter a filename for " + m_role_determined + " PDF:");
+			if (filename.equals("PROMPT")) {
+				filename = Pdftk.promptForFilename("Please enter a filename for " + roleDetermined + " PDF:");
 			}
-			if (m_password.isEmpty()) {
-				if (m_filename.equals("-")) {
-					if (m_buffer == null)
-						m_buffer = System.in.readAllBytes();
-					reader = new PdfReader(m_buffer);
+			if (password.isEmpty()) {
+				if (filename.equals("-")) {
+					if (buffer == null)
+						buffer = System.in.readAllBytes();
+					reader = new PdfReader(buffer);
 				} else {
-					reader = new PdfReader(m_filename);
+					reader = new PdfReader(filename);
 				}
 			} else {
-				if (m_password.equals("PROMPT")) {
-					m_password = Pdftk.prompt_for_password("open", "the " + m_role + " PDF:\n   " + m_filename);
+				if (password.equals("PROMPT")) {
+					password = Pdftk.promptForPassword("open", "the " + role + " PDF:\n   " + filename);
 				}
 
-				byte[] password = Passwords.utf8_password_to_pdfdoc(m_password, false); // allow user to enter greatest
-																						// selection of chars
+				byte[] passwordBytes = Passwords.utf8PasswordToPdfdoc(password, false); // allow user to enter
+																								// greatest selection
+																								// of chars
 
-				if (password != null) {
-					if (m_filename.equals("-")) {
-						if (m_buffer == null)
-							m_buffer = System.in.readAllBytes();
-						reader = new PdfReader(m_buffer, password);
+				if (passwordBytes != null) {
+					if (filename.equals("-")) {
+						if (buffer == null)
+							buffer = System.in.readAllBytes();
+						reader = new PdfReader(buffer, passwordBytes);
 					} else {
-						reader = new PdfReader(m_filename, password);
+						reader = new PdfReader(filename, passwordBytes);
 					}
 				} else { // bad password
-					System.err.println("Error: Password used to decrypt " + m_role + " PDF:");
-					System.err.println("   " + m_filename);
+					System.err.println("Error: Password used to decrypt " + role + " PDF:");
+					System.err.println("   " + filename);
 					System.err.println("   includes invalid characters.");
 					return null; // <--- return
 				}
@@ -105,7 +106,7 @@ class InputPdf {
 				return null; // <--- return
 			}
 
-			if (!keep_artifacts_b) {
+			if (!keepArtifacts) {
 				// generally useful operations
 				reader.consolidateNamedDestinations();
 				reader.removeUnusedObjects();
@@ -113,77 +114,77 @@ class InputPdf {
 				// font names
 			}
 
-			m_num_pages = reader.getNumberOfPages();
+			numPages = reader.getNumberOfPages();
 
 			// keep tally of which pages have been laid claim to in this reader;
 			// when creating the final PDF, this tally will be decremented
 			pr = new InputPdf.PagesReader(reader);
-			m_readers.add(pr);
+			readers.add(pr);
 
-			m_authorized_b = true; // instead of: ( !reader->encrypted || reader->ownerPasswordUsed );
+			authorized = true; // instead of: ( !reader->encrypted || reader->ownerPasswordUsed );
 
-			if (open_success_b && reader.isEncrypted() && !reader.isOwnerPasswordUsed()) {
-				System.err.println("WARNING: The creator of the " + m_role + " PDF:");
-				System.err.println("   " + m_filename);
+			if (openSuccess && reader.isEncrypted() && !reader.isOwnerPasswordUsed()) {
+				System.err.println("WARNING: The creator of the " + role + " PDF:");
+				System.err.println("   " + filename);
 				System.err.println("   has set an owner password (which is not required to handle this PDF).");
 				System.err.println("   You did not supply this password. Please respect any copyright.");
 			}
 
-			if (!m_authorized_b) {
-				open_success_b = false;
+			if (!authorized) {
+				openSuccess = false;
 			}
-		} catch (BadPasswordException bpe_p) {
-			m_authorized_b = false;
-			open_success_b = false;
-		} catch (InvalidPdfException ipe_p) {
-			System.err.println("Error: Invalid PDF: " + ipe_p.getMessage());
-			open_success_b = false;
-		} catch (IOException ioe_p) { // file open error
+		} catch (BadPasswordException bpe) {
+			authorized = false;
+			openSuccess = false;
+		} catch (InvalidPdfException ipe) {
+			System.err.println("Error: Invalid PDF: " + ipe.getMessage());
+			openSuccess = false;
+		} catch (IOException ioe) { // file open error
 			// OpenPDF has no dedicated exception type for a missing file: it reports it as
 			// a plain IOException whose message contains this substring
 			// (org.openpdf.text.pdf.RandomAccessFileOrArray).
-			String message = ioe_p.getMessage();
+			String message = ioe.getMessage();
 			if (message != null && message.indexOf("not found as file or resource") != -1) {
 				System.err.println("Error: Unable to find file.");
 			} else { // unexpected error
 				System.err.println("Error: Unexpected Exception in open_reader()");
-				ioe_p.printStackTrace(); // debug
+				ioe.printStackTrace(); // debug
 			}
-			open_success_b = false;
+			openSuccess = false;
 		} catch (StackOverflowError e) { // malformed PDF with circular references
-			open_success_b = false;
-			System.err.println("Error: Failed to read PDF (possibly circular page tree): " + m_filename);
+			openSuccess = false;
+			System.err.println("Error: Failed to read PDF (possibly circular page tree): " + filename);
 		}
 
-		if (!m_authorized_b && ask_about_warnings_b) {
+		if (!authorized && askAboutWarnings) {
 			// prompt for a new password
-			if (m_password.isEmpty()) {
-				System.err.println("The password for the " + m_role + " PDF:");
-				System.err.println("   " + m_filename);
+			if (password.isEmpty()) {
+				System.err.println("The password for the " + role + " PDF:");
+				System.err.println("   " + filename);
 				System.err.println("   is missing.  This PDF is encrypted, and you must supply the");
 				System.err.println("   owner or the user password to open it. To quit, enter a blank");
 				System.err.println("   password at the next prompt.");
 			} else {
-				System.err.println("The password you supplied for the " + m_role + " PDF:");
-				System.err.println("   " + m_filename);
+				System.err.println("The password you supplied for the " + role + " PDF:");
+				System.err.println("   " + filename);
 				System.err.println("   did not work.  This PDF is encrypted, and you must supply the");
 				System.err.println("   owner or the user password to open it. To quit, enter a blank");
 				System.err.println("   password at the next prompt.");
 			}
 
-			m_password = Pdftk.prompt_for_password("open", "the " + m_role + " PDF:\n   " + m_filename);
-			if (!m_password.isEmpty()) { // reset flags try again
-				m_authorized_b = true;
-				return (add_reader(keep_artifacts_b, ask_about_warnings_b)); // <--- recurse, return
+			password = Pdftk.promptForPassword("open", "the " + role + " PDF:\n   " + filename);
+			if (!password.isEmpty()) { // reset flags try again
+				authorized = true;
+				return (addReader(keepArtifacts, askAboutWarnings)); // <--- recurse, return
 			}
 		}
 
 		// report
-		if (!open_success_b) { // file open error
-			System.err.println("Error: Failed to open " + m_role + " PDF file: ");
-			System.err.println("   " + m_filename);
-			if (!m_authorized_b) {
-				if (m_password.isEmpty()) {
+		if (!openSuccess) { // file open error
+			System.err.println("Error: Failed to open " + role + " PDF file: ");
+			System.err.println("   " + filename);
+			if (!authorized) {
+				if (password.isEmpty()) {
 					System.err.println("   OWNER OR USER PASSWORD REQUIRED, but not given");
 				} else {
 					System.err.println("   OWNER OR USER PASSWORD REQUIRED, but incorrect");
@@ -191,6 +192,6 @@ class InputPdf {
 			}
 		}
 
-		return open_success_b ? pr : null;
+		return openSuccess ? pr : null;
 	}
 }

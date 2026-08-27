@@ -28,23 +28,23 @@ import java.util.Set;
 class LoadableString {
 	String ss = null;
 
-	static String BufferString(String buff, int buff_ii) {
-		// while( buff[buff_ii] && isspace(buff[buff_ii]) ) { ++buff_ii; }
-		if (buff_ii >= buff.length())
+	static String BufferString(String buff, int buffIndex) {
+		// while( buff[buffIndex] && isspace(buff[buffIndex]) ) { ++buffIndex; }
+		if (buffIndex >= buff.length())
 			return "";
-		if (Character.isWhitespace(buff.charAt(buff_ii))) // one or no spaces before data
-			++buff_ii;
-		return (buff.substring(buff_ii));
+		if (Character.isWhitespace(buff.charAt(buffIndex))) // one or no spaces before data
+			++buffIndex;
+		return (buff.substring(buffIndex));
 	}
 
 	boolean LoadString(String buff, String label) {
-		int label_len = label.length();
+		int labelLen = label.length();
 		if (buff.startsWith(label)) {
 			if (ss == null) {
-				ss = BufferString(buff, label_len);
+				ss = BufferString(buff, labelLen);
 			} else { // warning
 				System.err.println("pdftk Warning: " + label + " (" + ss + ") already loaded when reading new " + label
-						+ " (" + BufferString(buff, label_len) + ") -- skipping newer item");
+						+ " (" + BufferString(buff, labelLen) + ") -- skipping newer item");
 			}
 			return true;
 		}
