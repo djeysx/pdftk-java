@@ -83,7 +83,7 @@ class Burst {
 		{
 			PdfDictionary inputTrailer = inputReader.getTrailer();
 			if (inputTrailer != null) {
-				PdfObject inputInfoObject = inputReader.getPdfObject(inputTrailer.get(PdfName.INFO));
+				PdfObject inputInfoObject = PdfReader.getPdfObject(inputTrailer.get(PdfName.INFO));
 				if (inputInfoObject != null && inputInfoObject.isDictionary()) {
 					// success
 					inputInfo = (PdfDictionary) inputInfoObject;

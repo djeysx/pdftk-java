@@ -1396,6 +1396,8 @@ class TK_Session {
 				System.err.println("Error: Only one input PDF file may be used for the " + operation + " operation");
 				return ErrorCode.ERROR;
 			}
+		default:
+			break;
 		}
 
 		// NoClassDefFoundError / other unexpected Throwables are handled by the single

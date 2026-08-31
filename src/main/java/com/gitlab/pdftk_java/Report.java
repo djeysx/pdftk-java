@@ -153,7 +153,7 @@ class Report {
 		void addOptions(PdfReader reader, PdfArray opts, boolean utf8) {
 			List<PdfObject> optsElements = opts.getElements();
 			for (PdfObject optRef : optsElements) {
-				PdfObject opt = reader.getPdfObject(optRef);
+				PdfObject opt = PdfReader.getPdfObject(optRef);
 				if (opt == null)
 					continue;
 				if (opt.isString()) {
@@ -177,7 +177,7 @@ class Report {
 
 		void addApStates(PdfReader reader, PdfDictionary ap, PdfName stateName, boolean utf8) {
 			if (ap.contains(stateName)) {
-				PdfObject normalAppearance = reader.getPdfObject(ap.get(stateName));
+				PdfObject normalAppearance = PdfReader.getPdfObject(ap.get(stateName));
 				if (normalAppearance != null && normalAppearance.isDictionary()) {
 					Set<PdfName> normalAppearanceKeys = ((PdfDictionary) normalAppearance).getKeys();
 					for (PdfName key : normalAppearanceKeys) {
@@ -268,13 +268,13 @@ class Report {
 		if (kids != null) {
 			for (PdfObject kidRef : kids) {
 
-				PdfObject kidObject = reader.getPdfObject(kidRef);
+				PdfObject kidObject = PdfReader.getPdfObject(kidRef);
 				if (kidObject != null && kidObject.isDictionary()) {
 					PdfDictionary kid = (PdfDictionary) kidObject;
 
 					// field type
 					if (kid.contains(PdfName.FT)) {
-						PdfObject ft = reader.getPdfObject(kid.get(PdfName.FT));
+						PdfObject ft = PdfReader.getPdfObject(kid.get(PdfName.FT));
 						if (ft != null && ft.isName()) {
 
 							if (ft.equals(PdfName.BTN)) { // button
@@ -293,7 +293,7 @@ class Report {
 
 					// field name; special inheritance rule: prepend parent name
 					if (kid.contains(PdfName.T)) {
-						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.T));
+						PdfObject pdfs = PdfReader.getPdfObject(kid.get(PdfName.T));
 						if (pdfs != null && pdfs.isString()) {
 							if (!accState.fieldName.isEmpty()) {
 								accState.fieldName = accState.fieldName + ".";
@@ -304,7 +304,7 @@ class Report {
 
 					// field alt. name
 					if (kid.contains(PdfName.TU)) {
-						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.TU));
+						PdfObject pdfs = PdfReader.getPdfObject(kid.get(PdfName.TU));
 						if (pdfs != null && pdfs.isString()) {
 							accState.fieldNameAlt = OutputPdfString((PdfString) pdfs, utf8);
 						}
@@ -314,7 +314,7 @@ class Report {
 
 					// field flags; inheritable
 					if (kid.contains(PdfName.FF)) {
-						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.FF));
+						PdfObject pdfs = PdfReader.getPdfObject(kid.get(PdfName.FF));
 						if (pdfs != null && pdfs.isNumber()) {
 							accState.fieldFlags = ((PdfNumber) pdfs).intValue();
 						}
@@ -322,7 +322,7 @@ class Report {
 
 					// field value; inheritable; may be string or name
 					if (kid.contains(PdfName.V)) {
-						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.V));
+						PdfObject pdfs = PdfReader.getPdfObject(kid.get(PdfName.V));
 						if (pdfs == null)
 							continue;
 
@@ -334,7 +334,7 @@ class Report {
 							// multiple selections
 							List<PdfObject> selectedValues = ((PdfArray) pdfs).getElements();
 							for (PdfObject selectedValueRef : selectedValues) {
-								PdfObject resolvedElement = reader.getPdfObject(selectedValueRef);
+								PdfObject resolvedElement = PdfReader.getPdfObject(selectedValueRef);
 								String maybeOutput2 = OutputPdfStringOrName(resolvedElement, utf8);
 								if (maybeOutput2 != null) {
 									accState.fieldValues.add(maybeOutput2);
@@ -345,7 +345,7 @@ class Report {
 
 					// default value; inheritable
 					if (kid.contains(PdfName.DV)) {
-						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.DV));
+						PdfObject pdfs = PdfReader.getPdfObject(kid.get(PdfName.DV));
 						String maybeOutput = OutputPdfStringOrName(pdfs, utf8);
 						if (maybeOutput != null) {
 							accState.defaultValue = maybeOutput;
@@ -354,7 +354,7 @@ class Report {
 
 					// quadding; inheritable
 					if (kid.contains(PdfName.Q)) {
-						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.Q));
+						PdfObject pdfs = PdfReader.getPdfObject(kid.get(PdfName.Q));
 						if (pdfs != null && pdfs.isNumber()) {
 							accState.quadding = ((PdfNumber) pdfs).intValue();
 						}
@@ -362,7 +362,7 @@ class Report {
 
 					// default style
 					if (kid.contains(PdfName.DS)) {
-						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.DS));
+						PdfObject pdfs = PdfReader.getPdfObject(kid.get(PdfName.DS));
 						if (pdfs != null && pdfs.isString()) {
 							accState.defaultStyle = OutputPdfString((PdfString) pdfs, utf8);
 						}
@@ -372,7 +372,7 @@ class Report {
 
 					// rich text value; may be a string or a stream
 					if (kid.contains(PdfName.RV)) {
-						PdfObject pdfo = reader.getPdfObject(kid.get(PdfName.RV));
+						PdfObject pdfo = PdfReader.getPdfObject(kid.get(PdfName.RV));
 						if (pdfo != null && pdfo.isString()) { // string
 							String nameOss = OutputPdfString((PdfString) pdfo, utf8);
 							accState.richTextValue = nameOss.getBytes(StandardCharsets.UTF_8);
@@ -385,7 +385,7 @@ class Report {
 
 					// maximum length; inheritable
 					if (kid.contains(PdfName.MAXLEN)) {
-						PdfObject pdfs = reader.getPdfObject(kid.get(PdfName.MAXLEN));
+						PdfObject pdfs = PdfReader.getPdfObject(kid.get(PdfName.MAXLEN));
 						if (pdfs != null && pdfs.isNumber()) {
 							accState.maxLen = ((PdfNumber) pdfs).intValue();
 						}
@@ -393,7 +393,7 @@ class Report {
 
 					// list-box / combo-box possible states
 					if (kid.contains(PdfName.OPT)) {
-						PdfObject kidOpts = reader.getPdfObject(kid.get(PdfName.OPT));
+						PdfObject kidOpts = PdfReader.getPdfObject(kid.get(PdfName.OPT));
 						if (kidOpts != null && kidOpts.isArray()) {
 							accState.haveOptionList = true;
 							accState.addOptions(reader, (PdfArray) kidOpts, utf8);
@@ -402,7 +402,7 @@ class Report {
 
 					// available states
 					if (kid.contains(PdfName.AP)) {
-						PdfObject apObject = reader.getPdfObject(kid.get(PdfName.AP));
+						PdfObject apObject = PdfReader.getPdfObject(kid.get(PdfName.AP));
 						if (apObject != null && apObject.isDictionary()) {
 							PdfDictionary ap = (PdfDictionary) apObject;
 
@@ -415,7 +415,7 @@ class Report {
 					}
 
 					if (kid.contains(PdfName.KIDS)) { // recurse
-						PdfObject kidKids = reader.getPdfObject(kid.get(PdfName.KIDS));
+						PdfObject kidKids = PdfReader.getPdfObject(kid.get(PdfName.KIDS));
 						if (kidKids != null && kidKids.isArray()) {
 
 							boolean kidsHaveNames = ReportAcroFormFields(ofs, (PdfArray) kidKids, accState,
@@ -456,10 +456,10 @@ class Report {
 		PdfDictionary catalog = reader.getCatalog();
 		if (catalog != null && catalog.isDictionary()) {
 
-			PdfObject acroForm = reader.getPdfObject(catalog.get(PdfName.ACROFORM));
+			PdfObject acroForm = PdfReader.getPdfObject(catalog.get(PdfName.ACROFORM));
 			if (acroForm != null && acroForm.isDictionary()) {
 
-				PdfObject fields = reader.getPdfObject(((PdfDictionary) acroForm).get(PdfName.FIELDS));
+				PdfObject fields = PdfReader.getPdfObject(((PdfDictionary) acroForm).get(PdfName.FIELDS));
 				if (fields != null && fields.isArray()) {
 
 					// enter recursion
@@ -475,7 +475,7 @@ class Report {
 	static void ReportAction(PrintStream ofs, PdfReader reader, PdfDictionary action, boolean utf8,
 			String prefix) {
 		if (action.contains(PdfName.S)) {
-			PdfObject actionSubtype = reader.getPdfObject(action.get(PdfName.S));
+			PdfObject actionSubtype = PdfReader.getPdfObject(action.get(PdfName.S));
 
 			// URI action
 			if (actionSubtype.equals(PdfName.URI)) {
@@ -483,7 +483,7 @@ class Report {
 
 				// report URI
 				if (action.contains(PdfName.URI)) {
-					PdfObject uri = reader.getPdfObject(action.get(PdfName.URI));
+					PdfObject uri = PdfReader.getPdfObject(action.get(PdfName.URI));
 					if (uri != null && uri.isString()) {
 
 						ofs.println(prefix + "ActionURI: " + OutputPdfString((PdfString) uri, utf8));
@@ -492,7 +492,7 @@ class Report {
 
 				// report IsMap
 				if (action.contains(PdfName.ISMAP)) {
-					PdfObject ismap = reader.getPdfObject(action.get(PdfName.ISMAP));
+					PdfObject ismap = PdfReader.getPdfObject(action.get(PdfName.ISMAP));
 					if (ismap != null && ismap.isBoolean() && ((PdfBoolean) ismap).booleanValue()) {
 						ofs.println(prefix + "ActionIsMap: true");
 					} else {
@@ -504,13 +504,13 @@ class Report {
 
 		// subsequent actions? can be a single action or an array
 		if (action.contains(PdfName.NEXT)) {
-			PdfObject next = reader.getPdfObject(action.get(PdfName.NEXT));
+			PdfObject next = PdfReader.getPdfObject(action.get(PdfName.NEXT));
 			if (next != null && next.isDictionary()) {
 				ReportAction(ofs, reader, (PdfDictionary) next, utf8, prefix);
 			} else if (next != null && next.isArray()) {
 				List<PdfObject> actions = ((PdfArray) next).getElements();
 				for (PdfObject ii : actions) {
-					PdfObject nextAction = reader.getPdfObject(ii);
+					PdfObject nextAction = PdfReader.getPdfObject(ii);
 					if (nextAction != null && nextAction.isDictionary())
 						ReportAction(ofs, reader, (PdfDictionary) nextAction, utf8, prefix); // recurse
 				}
@@ -528,7 +528,7 @@ class Report {
 		// report things common to all annots
 
 		// subtype
-		PdfObject subtype = reader.getPdfObject(annot.get(PdfName.SUBTYPE));
+		PdfObject subtype = PdfReader.getPdfObject(annot.get(PdfName.SUBTYPE));
 		if (subtype != null && subtype.isName()) {
 			ofs.println("AnnotSubtype: " + OutputPdfName((PdfName) subtype, utf8));
 		}
@@ -538,13 +538,13 @@ class Report {
 
 		// get raw rect from annot
 		float[] rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-		PdfObject rectObject = reader.getPdfObject(annot.get(PdfName.RECT));
+		PdfObject rectObject = PdfReader.getPdfObject(annot.get(PdfName.RECT));
 		if (rectObject != null && rectObject.isArray()) {
 			List<PdfObject> rectElements = ((PdfArray) rectObject).getElements();
 			if (rectElements.size() == 4) {
 
 				for (int ii = 0; ii < 4; ++ii) {
-					PdfObject coord = reader.getPdfObject(rectElements.get(ii));
+					PdfObject coord = PdfReader.getPdfObject(rectElements.get(ii));
 					if (coord != null && coord.isNumber()) {
 						rect[ii] = (float) ((PdfNumber) coord).floatValue();
 					} else {
@@ -608,7 +608,7 @@ class Report {
 
 	static ArrayList<PdfDictionary> getAnnots(PdfReader reader, PdfDictionary page) {
 		ArrayList<PdfDictionary> ret = new ArrayList<PdfDictionary>();
-		PdfObject annots = reader.getPdfObject(page.get(PdfName.ANNOTS));
+		PdfObject annots = PdfReader.getPdfObject(page.get(PdfName.ANNOTS));
 		if (annots == null || !annots.isArray())
 			return ret;
 
@@ -616,12 +616,12 @@ class Report {
 
 		for (PdfObject jj : annotsElements) {
 
-			PdfObject annotObject = reader.getPdfObject(jj);
+			PdfObject annotObject = PdfReader.getPdfObject(jj);
 			if (annotObject == null || !annotObject.isDictionary())
 				continue;
 
 			PdfDictionary annot = (PdfDictionary) annotObject;
-			PdfObject type = reader.getPdfObject(annot.get(PdfName.TYPE));
+			PdfObject type = PdfReader.getPdfObject(annot.get(PdfName.TYPE));
 			if (!PdfName.ANNOT.equals(type))
 				continue;
 
@@ -641,10 +641,10 @@ class Report {
 		ofs.println("NumberOfPages: " + (int) reader.getNumberOfPages());
 
 		// document base url
-		PdfObject uri = reader.getPdfObject(reader.getCatalog().get(PdfName.URI));
+		PdfObject uri = PdfReader.getPdfObject(reader.getCatalog().get(PdfName.URI));
 		if (uri != null && uri.isDictionary()) {
 
-			PdfObject base = reader.getPdfObject(((PdfDictionary) uri).get(new PdfName("Base")));
+			PdfObject base = PdfReader.getPdfObject(((PdfDictionary) uri).get(new PdfName("Base")));
 			if (base != null && base.isString()) {
 				ofs.println("PdfUriBase: " + OutputPdfString((PdfString) base, utf8));
 			}
@@ -659,7 +659,7 @@ class Report {
 
 			// iterate over annotations
 			for (PdfDictionary annot : annots) {
-				PdfObject subtype = reader.getPdfObject(annot.get(PdfName.SUBTYPE));
+				PdfObject subtype = PdfReader.getPdfObject(annot.get(PdfName.SUBTYPE));
 
 				ofs.println("---"); // delim
 				ReportAnnot(ofs, reader, ii, page, annot, utf8); // base annot items
@@ -669,7 +669,7 @@ class Report {
 				if (subtype.equals(PdfName.LINK)) {
 					// link-specific items
 					if (annot.contains(PdfName.A)) { // action
-						PdfObject action = reader.getPdfObject(annot.get(PdfName.A));
+						PdfObject action = PdfReader.getPdfObject(annot.get(PdfName.A));
 						if (action != null && action.isDictionary()) {
 
 							ReportAction(ofs, reader, (PdfDictionary) action, utf8, "Annot");
@@ -700,7 +700,7 @@ class Report {
 
 				int keyLen = key.getBytes().length - 1; // minus one for init. slash
 
-				PdfObject value = reader.getPdfObject(info.get(key));
+				PdfObject value = PdfReader.getPdfObject(info.get(key));
 
 				// don't output empty keys or values
 				if (0 < keyLen && value.isString() && 0 < ((PdfString) value).toUnicodeString().length()) { // ouput
@@ -726,7 +726,7 @@ class Report {
 	// else if *numtreeNode has Kids, recurse
 	// output 1-based page numbers; that's what we do for bookmarks
 	{
-		PdfObject nums = reader.getPdfObject(numtreeNode.get(PdfName.NUMS));
+		PdfObject nums = PdfReader.getPdfObject(numtreeNode.get(PdfName.NUMS));
 		if (nums != null && nums.isArray()) {
 			// report page numbers
 
@@ -742,14 +742,14 @@ class Report {
 			for (Iterator<PdfObject> labelsIterator = labels.iterator(); labelsIterator.hasNext();) {
 
 				// label index
-				PdfObject index = reader.getPdfObject(labelsIterator.next());
+				PdfObject index = PdfReader.getPdfObject(labelsIterator.next());
 				if (!labelsIterator.hasNext()) {
 					dangling.o = index;
 					return;
 				}
 
 				// label dictionary
-				PdfObject labelObject = reader.getPdfObject(labelsIterator.next());
+				PdfObject labelObject = PdfReader.getPdfObject(labelsIterator.next());
 
 				if (index != null && index.isNumber() && labelObject != null && labelObject.isDictionary()) {
 					PdfDictionary label = (PdfDictionary) labelObject;
@@ -759,7 +759,7 @@ class Report {
 					pagelabel.newIndex = ((PdfNumber) index).intValue() + 1;
 
 					{ // PageLabelStart
-						PdfObject start = reader.getPdfObject(label.get(PdfName.ST));
+						PdfObject start = PdfReader.getPdfObject(label.get(PdfName.ST));
 						if (start != null && start.isNumber()) {
 							pagelabel.start = ((PdfNumber) start).intValue();
 						} else {
@@ -768,14 +768,14 @@ class Report {
 					}
 
 					{ // PageLabelPrefix
-						PdfObject prefix = reader.getPdfObject(label.get(PdfName.P));
+						PdfObject prefix = PdfReader.getPdfObject(label.get(PdfName.P));
 						if (prefix != null && prefix.isString()) {
 							pagelabel.prefix = OutputPdfString((PdfString) prefix, utf8);
 						}
 					}
 
 					{ // PageLabelNumStyle
-						PdfObject style = reader.getPdfObject(label.get(PdfName.S));
+						PdfObject style = PdfReader.getPdfObject(label.get(PdfName.S));
 						if (style != null && style.isName()) {
 							pagelabel.numStyle = PdfPageLabel.NumberingStyle.fromPdfName.getOrDefault(style,
 									PdfPageLabel.NumberingStyle.ERROR).representation;
@@ -791,14 +791,14 @@ class Report {
 				}
 			}
 		} else { // try recursing
-			PdfObject kids = reader.getPdfObject(numtreeNode.get(PdfName.KIDS));
+			PdfObject kids = PdfReader.getPdfObject(numtreeNode.get(PdfName.KIDS));
 			if (kids != null && kids.isArray()) {
 
 				dangling = new DanglingObject();
 				List<PdfObject> kidsElements = ((PdfArray) kids).getElements();
 				for (PdfObject kidRef : kidsElements) {
 
-					PdfObject kid = reader.getPdfObject(kidRef);
+					PdfObject kid = PdfReader.getPdfObject(kidRef);
 					if (kid != null && kid.isDictionary()) {
 						// recurse
 						ReportPageLabels(ofs, (PdfDictionary) kid, reader, utf8, dangling);
@@ -840,7 +840,7 @@ class Report {
 			if (trailer != null) {
 
 				{ // metadata
-					PdfObject info = reader.getPdfObject(trailer.get(PdfName.INFO));
+					PdfObject info = PdfReader.getPdfObject(trailer.get(PdfName.INFO));
 					if (info != null && info.isDictionary()) {
 
 						ReportInfo(ofs, reader, (PdfDictionary) info, utf8);
@@ -850,7 +850,7 @@ class Report {
 				}
 
 				{ // pdf ID; optional
-					PdfObject id = reader.getPdfObject(trailer.get(PdfName.ID));
+					PdfObject id = PdfReader.getPdfObject(trailer.get(PdfName.ID));
 					if (id != null && id.isArray()) {
 
 						List<PdfObject> idElements = ((PdfArray) id).getElements();
@@ -858,7 +858,7 @@ class Report {
 						for (int ii = 0; ii < idElements.size(); ++ii) {
 							ofs.print("PdfID" + ii + ": ");
 
-							PdfObject idSs = reader.getPdfObject(idElements.get(ii));
+							PdfObject idSs = PdfReader.getPdfObject(idElements.get(ii));
 							if (idSs != null && idSs.isString()) {
 
 								byte[] bb = ((PdfString) idSs).getBytes();
@@ -900,10 +900,10 @@ class Report {
 				ofs.println("NumberOfPages: " + numPages);
 
 				// outlines; optional
-				PdfObject outlines = reader.getPdfObject(((PdfDictionary) catalog).get(PdfName.OUTLINES));
+				PdfObject outlines = PdfReader.getPdfObject(((PdfDictionary) catalog).get(PdfName.OUTLINES));
 				if (outlines != null && outlines.isDictionary()) {
 
-					PdfObject topOutline = reader.getPdfObject(((PdfDictionary) outlines).get(PdfName.FIRST));
+					PdfObject topOutline = PdfReader.getPdfObject(((PdfDictionary) outlines).get(PdfName.FIRST));
 					if (topOutline != null && topOutline.isDictionary()) {
 
 						ReportOutlines(ofs, (PdfDictionary) topOutline, reader, utf8);
@@ -924,7 +924,7 @@ class Report {
 			PdfDictionary catalog = reader.getCatalog();
 			if (catalog != null) {
 
-				PdfObject pagelabels = reader.getPdfObject(catalog.get(PdfName.PAGELABELS));
+				PdfObject pagelabels = PdfReader.getPdfObject(catalog.get(PdfName.PAGELABELS));
 				if (pagelabels != null && pagelabels.isDictionary()) {
 
 					ReportPageLabels(ofs, (PdfDictionary) pagelabels, reader, utf8, null);

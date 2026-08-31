@@ -30,6 +30,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Map;
 
 import org.openpdf.text.DocumentException;
 import org.openpdf.text.FontFactory;
@@ -221,7 +222,7 @@ class Filter {
 			PdfDictionary catalog = inputReader.getCatalog();
 			if (catalog != null && catalog.isDictionary()) {
 
-				PdfObject acroForm = inputReader.getPdfObject(catalog.get(PdfName.ACROFORM));
+				PdfObject acroForm = PdfReader.getPdfObject(catalog.get(PdfName.ACROFORM));
 				if (acroForm != null && acroForm.isDictionary()) {
 
 					((PdfDictionary) acroForm).remove(PdfName.XFA);
@@ -279,7 +280,7 @@ class Filter {
 			if (!pageSeq.isEmpty()) {
 				for (ArrayList<PageRef> jt : pageSeq) {
 					for (PageRef kt : jt) {
-						session.applyRotationToPage(inputReader, kt.pageNum, kt.pageRot.value,
+						TK_Session.applyRotationToPage(inputReader, kt.pageNum, kt.pageRot.value,
 								kt.pageAbs);
 					}
 				}
@@ -339,7 +340,7 @@ class Filter {
 			if (outputNeedAppearances) {
 				PdfDictionary catalog = inputReader.getCatalog();
 				if (catalog != null && catalog.isDictionary()) {
-					PdfObject acroForm = inputReader.getPdfObject(catalog.get(PdfName.ACROFORM));
+					PdfObject acroForm = PdfReader.getPdfObject(catalog.get(PdfName.ACROFORM));
 					if (acroForm != null && acroForm.isDictionary()) {
 						((PdfDictionary) acroForm).put(PdfName.NEEDAPPEARANCES, PdfBoolean.PDFTRUE);
 					}
@@ -358,7 +359,7 @@ class Filter {
 				PdfImportedPage markPage = null;
 				Rectangle markPageSize = null;
 				int markPageRotation = 0;
-				ArrayList<PdfDictionary> markAnnots = new ArrayList();
+				ArrayList<PdfDictionary> markAnnots = new ArrayList<>();
 
 				// iterate over document's pages, adding mark_page as
 				// a layer above (stamp) or below (watermark) the page content;
@@ -462,8 +463,7 @@ class Filter {
 
 			// done; write output
 			if (moreInfo.dict != null) {
-				@SuppressWarnings("unchecked")
-				java.util.Map<String, String> infoMap = (java.util.Map<String, String>) moreInfo.dict;
+				Map<String, String> infoMap = moreInfo.dict;
 				writer.setInfoDictionary(infoMap);
 			}
 		} finally {

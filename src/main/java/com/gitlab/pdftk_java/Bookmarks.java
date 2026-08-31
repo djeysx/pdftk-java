@@ -57,7 +57,7 @@ class Bookmarks {
 		int retVal = 0;
 
 		if (dict != null && dict.contains(PdfName.PARENT)) {
-			PdfObject parentObject = reader.getPdfObject(dict.get(PdfName.PARENT));
+			PdfObject parentObject = PdfReader.getPdfObject(dict.get(PdfName.PARENT));
 			if (parentObject != null && parentObject.isDictionary()) {
 				PdfDictionary parent = (PdfDictionary) parentObject;
 				// a parent is a page tree object and will have Kids
@@ -65,7 +65,7 @@ class Bookmarks {
 				// recurse up the page tree
 				int sumPages = GetPageNumber(parent, reader, cache);
 
-				PdfObject parentKids = reader.getPdfObject(parent.get(PdfName.KIDS));
+				PdfObject parentKids = PdfReader.getPdfObject(parent.get(PdfName.KIDS));
 				if (parentKids != null && parentKids.isArray()) {
 					// Kids may be Pages or Page Tree Nodes
 
@@ -74,7 +74,7 @@ class Bookmarks {
 					if (kids != null) {
 						for (PdfObject kidRef : kids) {
 
-							PdfObject kidObject = reader.getPdfObject(kidRef);
+							PdfObject kidObject = PdfReader.getPdfObject(kidRef);
 							if (kidObject != null && kidObject.isDictionary()) {
 								PdfDictionary kid = (PdfDictionary) kidObject;
 
@@ -87,7 +87,7 @@ class Bookmarks {
 								// PdfDictionary::isPage() and PdfDictionary::isPages()
 								// are not reliable, here
 
-								PdfObject kidType = reader.getPdfObject(kid.get(PdfName.TYPE));
+								PdfObject kidType = PdfReader.getPdfObject(kid.get(PdfName.TYPE));
 								if (kidType != null && kidType.isName()) {
 
 									if (kidType.equals(PdfName.PAGE)) {
@@ -101,7 +101,7 @@ class Bookmarks {
 									} else if (kidType.equals(PdfName.PAGES)) {
 										// *kid is a Page Tree Node
 
-										PdfObject count = reader.getPdfObject(kid.get(PdfName.COUNT));
+										PdfObject count = PdfReader.getPdfObject(kid.get(PdfName.COUNT));
 										if (count != null && count.isNumber()) {
 
 											//
@@ -150,7 +150,7 @@ class Bookmarks {
 			PdfBookmark bookmark = new PdfBookmark();
 
 			// the title
-			PdfObject title = reader.getPdfObject(outline.get(PdfName.TITLE));
+			PdfObject title = PdfReader.getPdfObject(outline.get(PdfName.TITLE));
 			if (title != null && title.isString()) {
 				bookmark.title = Report.OutputPdfString((PdfString) title, utf8);
 			} else { // error
@@ -171,18 +171,18 @@ class Bookmarks {
 				PdfObject destination = null;
 				{
 					if (outline.contains(PdfName.DEST)) {
-						destination = reader.getPdfObject(outline.get(PdfName.DEST));
+						destination = PdfReader.getPdfObject(outline.get(PdfName.DEST));
 					} else if (outline.contains(PdfName.A)) {
 
-						PdfObject actionObject = reader.getPdfObject(outline.get(PdfName.A));
+						PdfObject actionObject = PdfReader.getPdfObject(outline.get(PdfName.A));
 						if (actionObject != null && actionObject.isDictionary()) {
 							PdfDictionary action = (PdfDictionary) actionObject;
 
-							PdfObject actionSubtype = reader.getPdfObject(action.get(PdfName.S));
+							PdfObject actionSubtype = PdfReader.getPdfObject(action.get(PdfName.S));
 							if (actionSubtype != null && actionSubtype.isName()) {
 
 								if (actionSubtype.equals(PdfName.GOTO)) {
-									destination = reader.getPdfObject(action.get(PdfName.D));
+									destination = PdfReader.getPdfObject(action.get(PdfName.D));
 								} else { // immediate action is not a link in this document;
 									// not an error
 									// failed= true;
@@ -205,7 +205,7 @@ class Bookmarks {
 					List<PdfObject> arrayList = ((PdfArray) destination).getElements();
 					if (arrayList != null && !arrayList.isEmpty()) {
 
-						PdfObject page = reader.getPdfObject(arrayList.get(0));
+						PdfObject page = PdfReader.getPdfObject(arrayList.get(0));
 						if (page != null && page.isDictionary()) {
 							bookmark.pageNum = GetPageNumber((PdfDictionary) page, reader, cache) + 1;
 						} else if (page != null && page.isNumber()) {
@@ -233,7 +233,7 @@ class Bookmarks {
 
 			// recurse into any children
 			if (outline.contains(PdfName.FIRST)) {
-				PdfObject child = reader.getPdfObject(outline.get(PdfName.FIRST));
+				PdfObject child = PdfReader.getPdfObject(outline.get(PdfName.FIRST));
 				if (child.isDictionary()) {
 					retVal += ReadOutlines(bookmarkData, (PdfDictionary) child, level + 1, reader, utf8);
 				}
@@ -241,7 +241,7 @@ class Bookmarks {
 
 			// iterate over siblings
 			if (outline.contains(PdfName.NEXT)) {
-				PdfObject sibling = reader.getPdfObject(outline.get(PdfName.NEXT));
+				PdfObject sibling = PdfReader.getPdfObject(outline.get(PdfName.NEXT));
 				if (sibling.isDictionary()) {
 					outline = (PdfDictionary) sibling;
 				} else // break out of loop
@@ -256,7 +256,7 @@ class Bookmarks {
 	static void RemoveBookmarks(PdfReader reader, PdfDictionary bookmark) {
 		// call reader->removeUnusedObjects() afterward
 		if (bookmark.contains(PdfName.FIRST)) { // recurse
-			PdfObject first = reader.getPdfObject(bookmark.get(PdfName.FIRST));
+			PdfObject first = PdfReader.getPdfObject(bookmark.get(PdfName.FIRST));
 			if (first.isDictionary()) {
 				RemoveBookmarks(reader, (PdfDictionary) first);
 			}
@@ -264,7 +264,7 @@ class Bookmarks {
 		}
 
 		if (bookmark.contains(PdfName.NEXT)) { // recurse
-			PdfObject next = reader.getPdfObject(bookmark.get(PdfName.NEXT));
+			PdfObject next = PdfReader.getPdfObject(bookmark.get(PdfName.NEXT));
 			if (next.isDictionary()) {
 				RemoveBookmarks(reader, (PdfDictionary) next);
 			}

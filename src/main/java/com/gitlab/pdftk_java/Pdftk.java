@@ -66,6 +66,8 @@ public class Pdftk {
 	static String promptForPassword(String passName, String passApp) {
 		System.out.println("Please enter the " + passName + " password to use on " + passApp + ".");
 		System.out.println("   It can be empty, or have a maximum of 32 characters:");
+		// System.in is process-wide and outlives this call; never close a Scanner wrapping it.
+		@SuppressWarnings("resource")
 		Scanner s = new Scanner(System.in);
 		String password = s.nextLine();
 		if (32 < password.length()) { // too long; trim
@@ -91,12 +93,14 @@ public class Pdftk {
 
 		System.out.println(message);
 
+		@SuppressWarnings("resource")
 		Scanner s = new Scanner(System.in);
 		return s.nextLine();
 	}
 
 	static boolean confirmOverwrite(String filename) {
 		System.out.println("Warning: the output file: " + filename + " already exists.  Overwrite? (y/n)");
+		@SuppressWarnings("resource")
 		Scanner s = new Scanner(System.in);
 		String buff = s.nextLine();
 		return buff.startsWith("y") || buff.startsWith("Y");

@@ -23,7 +23,6 @@
 
 package com.gitlab.pdftk_java;
 
-import java.io.FilterInputStream;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -42,178 +41,173 @@ class DataImport {
 
 	static PdfData LoadDataFile(InputStream inputStream) {
 		PdfData pdfData = new PdfData();
-		InputStream protectedIn = new FilterInputStream(inputStream) {
-			@Override
-			public void close() {
-				// ne rien faire — empêche la fermeture du flux sous-jacent
+		// inputStream appartient à l'appelant (peut être System.in) ; ne pas le fermer ici.
+		@SuppressWarnings("resource")
+		Scanner ifs = new Scanner(inputStream);
+
+		String buff = "";
+
+		String buffPrev = "";
+		int buffPrevLen = 0;
+
+		PdfInfo info = new PdfInfo();
+		boolean hasInfo = false;
+
+		PdfBookmark bookmark = new PdfBookmark();
+		boolean hasBookmark = false;
+
+		PdfPageLabel pagelabel = new PdfPageLabel();
+		boolean hasPagelabel = false;
+
+		PdfPageMedia pagemedia = new PdfPageMedia();
+		boolean hasPagemedia = false;
+
+		boolean eof = !ifs.hasNextLine();
+
+		while (!eof) {
+			eof = !ifs.hasNextLine();
+			if (eof)
+				buff = "";
+			else
+				buff = ifs.nextLine();
+
+			if (eof || buff.startsWith(PdfInfo.BEGIN_MARK) || buff.startsWith(PdfBookmark.BEGIN_MARK)
+					|| buff.startsWith(PdfPageLabel.BEGIN_MARK) || buff.startsWith(PdfPageMedia.BEGIN_MARK)
+					|| !buffPrev.isEmpty() && !buff.startsWith(buffPrev)) { // start of a new record or end of
+																				// file
+				// pack data and reset
+
+				if (hasInfo) {
+					if (info.valid()) {
+						pdfData.info.add(info);
+					} else { // warning
+						System.err.println("pdftk Warning: data info record not valid -- skipped; data:");
+						System.err.print(info);
+					}
+				} else if (hasBookmark) {
+					if (bookmark.valid()) {
+						pdfData.bookmarks.add(bookmark);
+					} else { // warning
+						System.err.println("pdftk Warning: data bookmark record not valid -- skipped; data:");
+						System.err.print(bookmark);
+					}
+				} else if (hasPagelabel) {
+					if (pagelabel.valid()) {
+						pdfData.pageLabels.add(pagelabel);
+					} else { // warning
+						System.err.println("pdftk Warning: page label record not valid -- skipped; data:");
+						System.err.print(pagelabel);
+					}
+				} else if (hasPagemedia) {
+					if (pagemedia.valid()) {
+						pdfData.pageMedia.add(pagemedia);
+					} else { // warning
+						System.err.println("pdftk Warning: page media record not valid -- skipped; data:");
+						System.err.print(pagemedia);
+					}
+				}
+
+				// reset
+				buffPrev = "";
+				buffPrevLen = 0;
+				//
+				info = new PdfInfo();
+				hasInfo = false;
+				//
+				bookmark = new PdfBookmark();
+				hasBookmark = false;
+				//
+				pagelabel = new PdfPageLabel();
+				hasPagelabel = false;
+				//
+				pagemedia = new PdfPageMedia();
+				hasPagemedia = false;
 			}
-		};
-		try (Scanner ifs = new Scanner(protectedIn)) {
 
-			String buff = "";
+			// whitespace or comment; skip
+			if (buff.isEmpty() || buff.startsWith("#")) {
+				continue;
+			}
 
-			String buffPrev = "";
-			int buffPrevLen = 0;
+			// info record
+			else if (buff.startsWith(PdfInfo.PREFIX)) {
+				buffPrevLen = PdfInfo.PREFIX.length();
+				hasInfo = true;
 
-			PdfInfo info = new PdfInfo();
-			boolean hasInfo = false;
-
-			PdfBookmark bookmark = new PdfBookmark();
-			boolean hasBookmark = false;
-
-			PdfPageLabel pagelabel = new PdfPageLabel();
-			boolean hasPagelabel = false;
-
-			PdfPageMedia pagemedia = new PdfPageMedia();
-			boolean hasPagemedia = false;
-
-			boolean eof = !ifs.hasNextLine();
-
-			while (!eof) {
-				eof = !ifs.hasNextLine();
-				if (eof)
-					buff = "";
-				else
-					buff = ifs.nextLine();
-
-				if (eof || buff.startsWith(PdfInfo.BEGIN_MARK) || buff.startsWith(PdfBookmark.BEGIN_MARK)
-						|| buff.startsWith(PdfPageLabel.BEGIN_MARK) || buff.startsWith(PdfPageMedia.BEGIN_MARK)
-						|| !buffPrev.isEmpty() && !buff.startsWith(buffPrev)) { // start of a new record or end of
-																					// file
-					// pack data and reset
-
-					if (hasInfo) {
-						if (info.valid()) {
-							pdfData.info.add(info);
-						} else { // warning
-							System.err.println("pdftk Warning: data info record not valid -- skipped; data:");
-							System.err.print(info);
-						}
-					} else if (hasBookmark) {
-						if (bookmark.valid()) {
-							pdfData.bookmarks.add(bookmark);
-						} else { // warning
-							System.err.println("pdftk Warning: data bookmark record not valid -- skipped; data:");
-							System.err.print(bookmark);
-						}
-					} else if (hasPagelabel) {
-						if (pagelabel.valid()) {
-							pdfData.pageLabels.add(pagelabel);
-						} else { // warning
-							System.err.println("pdftk Warning: page label record not valid -- skipped; data:");
-							System.err.print(pagelabel);
-						}
-					} else if (hasPagemedia) {
-						if (pagemedia.valid()) {
-							pdfData.pageMedia.add(pagemedia);
-						} else { // warning
-							System.err.println("pdftk Warning: page media record not valid -- skipped; data:");
-							System.err.print(pagemedia);
-						}
-					}
-
-					// reset
-					buffPrev = "";
-					buffPrevLen = 0;
-					//
-					info = new PdfInfo();
-					hasInfo = false;
-					//
-					bookmark = new PdfBookmark();
-					hasBookmark = false;
-					//
-					pagelabel = new PdfPageLabel();
-					hasPagelabel = false;
-					//
-					pagemedia = new PdfPageMedia();
-					hasPagemedia = false;
-				}
-
-				// whitespace or comment; skip
-				if (buff.isEmpty() || buff.startsWith("#")) {
-					continue;
-				}
-
-				// info record
-				else if (buff.startsWith(PdfInfo.PREFIX)) {
-					buffPrevLen = PdfInfo.PREFIX.length();
-					hasInfo = true;
-
-					if (buff.startsWith(PdfInfo.BEGIN_MARK) || info.loadKey(buff) || info.loadValue(buff)) {
-						// success
-					} else { // warning
-						System.err.println("pdftk Warning: unexpected Info case in LoadDataFile(); continuing");
-					}
-				}
-
-				// bookmark record
-				else if (buff.startsWith(PdfBookmark.PREFIX)) {
-					buffPrevLen = PdfBookmark.PREFIX.length();
-					hasBookmark = true;
-
-					if (buff.startsWith(PdfBookmark.BEGIN_MARK) || bookmark.loadTitle(buff) || bookmark.loadLevel(buff)
-							|| bookmark.loadPageNum(buff)) {
-						// success
-					} else { // warning
-						System.err.println("pdftk Warning: unexpected Bookmark case in LoadDataFile(); continuing");
-					}
-				}
-
-				// page label record
-				else if (buff.startsWith(PdfPageLabel.PREFIX)) {
-					buffPrevLen = PdfPageLabel.PREFIX.length();
-					hasPagelabel = true;
-
-					if (buff.startsWith(PdfPageLabel.BEGIN_MARK) || pagelabel.loadNewIndex(buff)
-							|| pagelabel.loadStart(buff) || pagelabel.loadPrefix(buff)
-							|| pagelabel.loadNumStyle(buff)) {
-						// success
-					} else { // warning
-						System.err.println("pdftk Warning: unexpected PageLabel case in LoadDataFile(); continuing");
-					}
-				}
-
-				// page media record
-				else if (buff.startsWith(PdfPageMedia.PREFIX)) {
-					buffPrevLen = PdfPageMedia.PREFIX.length();
-					hasPagemedia = true;
-
-					if (buff.startsWith(PdfPageMedia.BEGIN_MARK) || pagemedia.loadNumber(buff)
-							|| pagemedia.loadRotation(buff) || pagemedia.loadRect(buff)
-							|| pagemedia.loadDimensions(buff) || pagemedia.loadCrop(buff)) {
-						// success
-					} else { // warning
-						System.err.println("pdftk Warning: unexpected PageMedia case in LoadDataFile(); continuing");
-					}
-				}
-
-				// pdf id
-				else if (buff.startsWith(PdfData.PREFIX)) {
-					buffPrevLen = 0; // not a record
-
-					if (pdfData.loadID0(buff) || pdfData.loadID1(buff)) {
-						// success
-					} else { // warning
-						System.err.println("pdftk Warning: unexpected PdfID case in LoadDataFile(); continuing");
-					}
-				}
-
-				// number of pages
-				else if (pdfData.loadNumPages(buff)) {
-					buffPrevLen = 0; // not a record
+				if (buff.startsWith(PdfInfo.BEGIN_MARK) || info.loadKey(buff) || info.loadValue(buff)) {
+					// success
 				} else { // warning
-					System.err.println("pdftk Warning: unexpected case 1 in LoadDataFile(); continuing");
+					System.err.println("pdftk Warning: unexpected Info case in LoadDataFile(); continuing");
 				}
-
-				buffPrev = buff.substring(0, buffPrevLen);
 			}
 
-			if (buffPrevLen != 0) { // warning; some incomplete record hasn't been packed
-				System.err.println("pdftk Warning in LoadDataFile(): incomplete record;");
+			// bookmark record
+			else if (buff.startsWith(PdfBookmark.PREFIX)) {
+				buffPrevLen = PdfBookmark.PREFIX.length();
+				hasBookmark = true;
+
+				if (buff.startsWith(PdfBookmark.BEGIN_MARK) || bookmark.loadTitle(buff) || bookmark.loadLevel(buff)
+						|| bookmark.loadPageNum(buff)) {
+					// success
+				} else { // warning
+					System.err.println("pdftk Warning: unexpected Bookmark case in LoadDataFile(); continuing");
+				}
 			}
 
-			return pdfData;
+			// page label record
+			else if (buff.startsWith(PdfPageLabel.PREFIX)) {
+				buffPrevLen = PdfPageLabel.PREFIX.length();
+				hasPagelabel = true;
+
+				if (buff.startsWith(PdfPageLabel.BEGIN_MARK) || pagelabel.loadNewIndex(buff)
+						|| pagelabel.loadStart(buff) || pagelabel.loadPrefix(buff)
+						|| pagelabel.loadNumStyle(buff)) {
+					// success
+				} else { // warning
+					System.err.println("pdftk Warning: unexpected PageLabel case in LoadDataFile(); continuing");
+				}
+			}
+
+			// page media record
+			else if (buff.startsWith(PdfPageMedia.PREFIX)) {
+				buffPrevLen = PdfPageMedia.PREFIX.length();
+				hasPagemedia = true;
+
+				if (buff.startsWith(PdfPageMedia.BEGIN_MARK) || pagemedia.loadNumber(buff)
+						|| pagemedia.loadRotation(buff) || pagemedia.loadRect(buff)
+						|| pagemedia.loadDimensions(buff) || pagemedia.loadCrop(buff)) {
+					// success
+				} else { // warning
+					System.err.println("pdftk Warning: unexpected PageMedia case in LoadDataFile(); continuing");
+				}
+			}
+
+			// pdf id
+			else if (buff.startsWith(PdfData.PREFIX)) {
+				buffPrevLen = 0; // not a record
+
+				if (pdfData.loadID0(buff) || pdfData.loadID1(buff)) {
+					// success
+				} else { // warning
+					System.err.println("pdftk Warning: unexpected PdfID case in LoadDataFile(); continuing");
+				}
+			}
+
+			// number of pages
+			else if (pdfData.loadNumPages(buff)) {
+				buffPrevLen = 0; // not a record
+			} else { // warning
+				System.err.println("pdftk Warning: unexpected case 1 in LoadDataFile(); continuing");
+			}
+
+			buffPrev = buff.substring(0, buffPrevLen);
 		}
+
+		if (buffPrevLen != 0) { // warning; some incomplete record hasn't been packed
+			System.err.println("pdftk Warning in LoadDataFile(): incomplete record;");
+		}
+
+		return pdfData;
 	}
 
 	static PdfArray toPdfArray(Rectangle r) {
@@ -239,7 +233,7 @@ class DataImport {
 		PdfDictionary trailer = reader.getTrailer();
 		if (trailer != null) {
 
-			PdfObject rootObject = reader.getPdfObject(trailer.get(PdfName.ROOT));
+			PdfObject rootObject = PdfReader.getPdfObject(trailer.get(PdfName.ROOT));
 			if (rootObject != null && rootObject.isDictionary()) {
 				PdfDictionary root = (PdfDictionary) rootObject;
 
@@ -257,7 +251,7 @@ class DataImport {
 
 						if (root.contains(PdfName.OUTLINES)) {
 							// erase old bookmarks
-							PdfObject oldOutlines = reader.getPdfObject(root.get(PdfName.OUTLINES));
+							PdfObject oldOutlines = PdfReader.getPdfObject(root.get(PdfName.OUTLINES));
 							if (oldOutlines != null && oldOutlines.isDictionary()) {
 								Bookmarks.RemoveBookmarks(reader, (PdfDictionary) oldOutlines);
 							}

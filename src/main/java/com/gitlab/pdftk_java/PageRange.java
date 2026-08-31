@@ -57,7 +57,7 @@ class PageRange {
 		unparsed.delete(m.start(), m.end());
 		String preReverseMarker = m.group(1);
 		String preRange = m.group(2);
-		String hyphen = m.group(3);
+//		String hyphen = m.group(3);
 		String postReverseMarker = m.group(4);
 		String postRange = m.group(5);
 		return parse(preReverseMarker, preRange, postReverseMarker, postRange);

@@ -88,15 +88,15 @@ class Attachments {
 
 	static void unpackFile(PdfReader inputReader, PdfDictionary filespec, String outputPathname,
 			boolean askAboutWarnings) {
-		PdfObject type = inputReader.getPdfObject(filespec.get(PdfName.TYPE));
+		PdfObject type = PdfReader.getPdfObject(filespec.get(PdfName.TYPE));
 		if (type != null && (type.equals(PdfName.FILESPEC) || type.equals(PdfName.F))) {
-			PdfObject ef = inputReader.getPdfObject(filespec.get(PdfName.EF));
+			PdfObject ef = PdfReader.getPdfObject(filespec.get(PdfName.EF));
 			if (ef != null && ef.isDictionary()) {
 
 				// UF introduced in PDF 1.7
-				PdfObject fnObject = inputReader.getPdfObject(filespec.get(PdfName.UF));
+				PdfObject fnObject = PdfReader.getPdfObject(filespec.get(PdfName.UF));
 				if (fnObject == null) { // try the F key
-					fnObject = inputReader.getPdfObject(filespec.get(PdfName.F));
+					fnObject = PdfReader.getPdfObject(filespec.get(PdfName.F));
 				}
 
 				if (fnObject != null && fnObject.isString()) {
@@ -113,11 +113,11 @@ class Attachments {
 					}
 
 					// assuming that F key is used to store the data, and not DOS, Mac, or Unix
-					PdfObject fileStream = inputReader.getPdfObject(((PdfDictionary) ef).get(PdfName.F));
+					PdfObject fileStream = PdfReader.getPdfObject(((PdfDictionary) ef).get(PdfName.F));
 					if (fileStream != null && fileStream.isStream()) {
 
 						try {
-							byte[] bytes = inputReader.getStreamBytes((PRStream) fileStream);
+							byte[] bytes = PdfReader.getStreamBytes((PRStream) fileStream);
 							OutputStream os = Pdftk.getOutputStreamFile(fn, askAboutWarnings, false);
 							if (os != null) {
 								try (os) {
@@ -143,6 +143,7 @@ class Attachments {
 				System.out.println("   The first page is 1.  The final page is \"end\".");
 				System.out.println("   To attach files at the document level, just press Enter.");
 
+				@SuppressWarnings("resource")
 				Scanner s = new Scanner(System.in);
 				String buff = s.nextLine();
 				if (buff.isEmpty()) { // attach to document
@@ -178,7 +179,7 @@ class Attachments {
 						float cornerTop = cropBox.getTop() - margin;
 						float cornerLeft = cropBox.getLeft() + margin;
 
-						PdfObject annotsObject = inputReader.getPdfObject(page.get(PdfName.ANNOTS));
+						PdfObject annotsObject = PdfReader.getPdfObject(page.get(PdfName.ANNOTS));
 						boolean annotsNew = false;
 						if (annotsObject == null) { // create Annots array
 							annotsObject = new PdfArray();
@@ -189,9 +190,9 @@ class Attachments {
 							PdfArray annots = (PdfArray) annotsObject;
 							List<PdfObject> annotsArray = annots.getElements();
 							for (PdfObject ii : annotsArray) {
-								PdfObject annot = inputReader.getPdfObject(ii);
+								PdfObject annot = PdfReader.getPdfObject(ii);
 								if (annot != null && annot.isDictionary()) {
-									PdfObject annotBbox = inputReader
+									PdfObject annotBbox = PdfReader
 											.getPdfObject(((PdfDictionary) annot).get(PdfName.RECT));
 									if (annotBbox != null && annotBbox.isArray()) {
 										List<PdfObject> bboxArray = ((PdfArray) annotBbox).getElements();
@@ -250,9 +251,9 @@ class Attachments {
 				if (catalog != null && catalog.isDictionary()) {
 
 					// the Names dict
-					PdfObject namesObject = inputReader.getPdfObject(catalog.get(PdfName.NAMES));
+					PdfObject namesObject = PdfReader.getPdfObject(catalog.get(PdfName.NAMES));
 					boolean namesNew = false;
-					PdfObject afObject = inputReader.getPdfObject(catalog.get(new PdfName("AF")));
+					PdfObject afObject = PdfReader.getPdfObject(catalog.get(new PdfName("AF")));
 					boolean afNew = false;
 					if (namesObject == null) { // create Names dict
 						namesObject = new PdfDictionary();
@@ -267,7 +268,7 @@ class Attachments {
 						PdfArray af = (PdfArray) afObject;
 
 						// the EmbeddedFiles name tree (ref. 1.5, sec. 3.8.5), which is a dict at top
-						PdfObject embFilesTree = inputReader.getPdfObject(names.get(PdfName.EMBEDDEDFILES));
+						PdfObject embFilesTree = PdfReader.getPdfObject(names.get(PdfName.EMBEDDEDFILES));
 						HashMap<String, PdfObject> embFilesMap = null;
 						boolean embFilesTreeIsNew = false;
 						if (embFilesTree != null) { // read current name tree of attachments into a map
@@ -363,11 +364,11 @@ class Attachments {
 			if (catalog != null && catalog.isDictionary()) {
 
 				// the Names dict
-				PdfObject names = inputReader.getPdfObject(catalog.get(PdfName.NAMES));
+				PdfObject names = PdfReader.getPdfObject(catalog.get(PdfName.NAMES));
 				if (names != null && names.isDictionary()) {
 
 					// the EmbeddedFiles name tree (ref. 1.5, sec. 3.8.5), which is a dict at top
-					PdfObject embFilesTree = inputReader
+					PdfObject embFilesTree = PdfReader
 							.getPdfObject(((PdfDictionary) names).get(PdfName.EMBEDDEDFILES));
 					HashMap<String, PdfObject> embFilesMap = null;
 					if (embFilesTree != null && embFilesTree.isDictionary()) {
@@ -375,7 +376,7 @@ class Attachments {
 						embFilesMap = PdfNameTree.readTree((PdfDictionary) embFilesTree);
 
 						for (PdfObject value : embFilesMap.values()) {
-							PdfObject filespec = inputReader.getPdfObject(value);
+							PdfObject filespec = PdfReader.getPdfObject(value);
 							if (filespec != null && filespec.isDictionary()) {
 
 								unpackFile(inputReader, (PdfDictionary) filespec, outputPathname,
@@ -394,19 +395,19 @@ class Attachments {
 				PdfDictionary page = inputReader.getPageN(ii);
 				if (page != null && page.isDictionary()) {
 
-					PdfObject annots = inputReader.getPdfObject(page.get(PdfName.ANNOTS));
+					PdfObject annots = PdfReader.getPdfObject(page.get(PdfName.ANNOTS));
 					if (annots != null && annots.isArray()) {
 
 						List<PdfObject> annotsArray = ((PdfArray) annots).getElements();
 						for (PdfObject jj : annotsArray) {
-							PdfObject annotObject = inputReader.getPdfObject(jj);
+							PdfObject annotObject = PdfReader.getPdfObject(jj);
 							if (annotObject != null && annotObject.isDictionary()) {
 								PdfDictionary annot = (PdfDictionary) annotObject;
 
-								PdfObject subtype = inputReader.getPdfObject(annot.get(PdfName.SUBTYPE));
+								PdfObject subtype = PdfReader.getPdfObject(annot.get(PdfName.SUBTYPE));
 								if (subtype != null && subtype.equals(PdfName.FILEATTACHMENT)) {
 
-									PdfObject filespec = inputReader.getPdfObject(annot.get(PdfName.FS));
+									PdfObject filespec = PdfReader.getPdfObject(annot.get(PdfName.FS));
 									if (filespec != null && filespec.isDictionary()) {
 
 										unpackFile(inputReader, (PdfDictionary) filespec, outputPathname,

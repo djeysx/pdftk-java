@@ -125,7 +125,7 @@ class Cat {
 				}
 
 				// DF rotate
-				session.applyRotationToPage(inputReader, pageRef.pageNum, pageRef.pageRot.value,
+				TK_Session.applyRotationToPage(inputReader, pageRef.pageNum, pageRef.pageRot.value,
 						pageRef.pageAbs);
 
 				//
@@ -190,7 +190,7 @@ class Cat {
 
 			PdfDictionary trailer = inputReader.getTrailer();
 
-			PdfObject fileId = inputReader.getPdfObject(trailer.get(PdfName.ID));
+			PdfObject fileId = PdfReader.getPdfObject(trailer.get(PdfName.ID));
 			if (fileId != null && fileId.isArray()) {
 				writer.setFileID(fileId);
 			}
@@ -218,7 +218,7 @@ class Cat {
 			PdfDictionary catalog = reader.getCatalog();
 			if (catalog.contains(PdfName.VERSION)) {
 
-				PdfObject version = reader.getPdfObject(catalog.get(PdfName.VERSION));
+				PdfObject version = PdfReader.getPdfObject(catalog.get(PdfName.VERSION));
 				String versionCc = GetPdfVersionString(version);
 
 				if (maxVersionCc.compareTo(versionCc) < 0)
@@ -229,7 +229,7 @@ class Cat {
 			// PDF extensions
 
 			if (catalog.contains(PdfName.EXTENSIONS)) {
-				PdfObject extensionsObject = reader.getPdfObject(catalog.get(PdfName.EXTENSIONS));
+				PdfObject extensionsObject = PdfReader.getPdfObject(catalog.get(PdfName.EXTENSIONS));
 				if (extensionsObject != null && extensionsObject.isDictionary()) {
 					PdfDictionary extensions = (PdfDictionary) extensionsObject;
 
@@ -240,7 +240,7 @@ class Cat {
 						// cf https://gitlab.com/pdftk-java/pdftk/-/issues/127
 						PdfName developer = kit;
 
-						PdfObject devExtsObject = reader.getPdfObject(extensions.get(developer));
+						PdfObject devExtsObject = PdfReader.getPdfObject(extensions.get(developer));
 						if (devExtsObject != null && devExtsObject.isDictionary()) {
 							PdfDictionary devExts = (PdfDictionary) devExtsObject;
 
@@ -248,7 +248,7 @@ class Cat {
 									&& devExts.contains(PdfName.EXTENSIONLEVEL)) {
 								// use the greater base version or the greater extension level
 
-								PdfObject baseVersionObject = reader.getPdfObject(devExts.get(PdfName.BASEVERSION));
+								PdfObject baseVersionObject = PdfReader.getPdfObject(devExts.get(PdfName.BASEVERSION));
 								PdfName baseVersion = null;
 								if (baseVersionObject.isName()) {
 									baseVersion = (PdfName) baseVersionObject;
@@ -260,7 +260,7 @@ class Cat {
 									}
 								}
 
-								PdfObject extLevelObject = reader.getPdfObject(devExts.get(PdfName.EXTENSIONLEVEL));
+								PdfObject extLevelObject = PdfReader.getPdfObject(devExts.get(PdfName.EXTENSIONLEVEL));
 								Integer extLevelI = null;
 								if (extLevelObject.isNumber()) {
 									extLevelI = ((PdfNumber) extLevelObject).intValue();
@@ -391,10 +391,10 @@ class Cat {
 					// pdf bookmarks -> children
 					{
 						PdfDictionary catalog = reader.getCatalog();
-						PdfObject outlines = reader.getPdfObject(catalog.get(PdfName.OUTLINES));
+						PdfObject outlines = PdfReader.getPdfObject(catalog.get(PdfName.OUTLINES));
 						if (outlines != null && outlines.isDictionary()) {
 
-							PdfObject topOutline = reader
+							PdfObject topOutline = PdfReader
 									.getPdfObject(((PdfDictionary) outlines).get(PdfName.FIRST));
 							if (topOutline != null && topOutline.isDictionary()) {
 

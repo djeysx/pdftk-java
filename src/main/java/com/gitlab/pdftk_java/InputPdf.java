@@ -101,10 +101,10 @@ class InputPdf {
 				}
 			}
 
-			if (reader == null) {
-				System.err.println("Error: Unexpected null from open_reader()");
-				return null; // <--- return
-			}
+//			if (reader == null) {
+//				System.err.println("Error: Unexpected null from open_reader()");
+//				return null; // <--- return
+//			}
 
 			if (!keepArtifacts) {
 				// generally useful operations
