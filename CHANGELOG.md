@@ -2,6 +2,7 @@
 
 ### Added
  - Based on openPdf
+ - AES-256 output encryption (`encrypt_aes256`)
  
 ### Changed
  - Build with java 21

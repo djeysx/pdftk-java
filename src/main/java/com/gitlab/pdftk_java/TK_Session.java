@@ -27,6 +27,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -132,7 +133,8 @@ class TK_Session {
 		NONE(PdfWriter.ENCRYPTION_NONE, PdfWriter.VERSION_1_2), // 1.1 probably okay, here
 		RC4_40(PdfWriter.STANDARD_ENCRYPTION_40, PdfWriter.VERSION_1_3), // 1.1 probably okay, here
 		RC4_128(PdfWriter.STANDARD_ENCRYPTION_128, PdfWriter.VERSION_1_4),
-		AES128(PdfWriter.ENCRYPTION_AES_128, PdfWriter.VERSION_1_6);
+		AES128(PdfWriter.ENCRYPTION_AES_128, PdfWriter.VERSION_1_6),
+		AES256(PdfWriter.ENCRYPTION_AES_256_V3, PdfWriter.VERSION_2_0);
 
 		final int value;
 		final String pdfVersion;
@@ -1221,13 +1223,16 @@ class TK_Session {
 				System.out.println("   Encryption strength not given. Defaulting to: AES 128 bits.");
 				break;
 			case RC4_40:
-				System.out.println("   Given output encryption strength: AES 40 bits");
+				System.out.println("   Given output encryption strength: RC4 40 bits");
 				break;
 			case RC4_128:
 				System.out.println("   Given output encryption strength: RC4 128 bits");
 				break;
 			case AES128:
 				System.out.println("   Given output encryption strength: AES 128 bits");
+				break;
+			case AES256:
+				System.out.println("   Given output encryption strength: AES 256 bits");
 			}
 
 			System.out.println();
@@ -1343,6 +1348,16 @@ class TK_Session {
 		}
 	}
 
+	// Encodes an output PDF password. AES-256 uses raw UTF-8 bytes (which can
+	// represent any character); the older handlers use PDFDocEncoding, in which
+	// case a null return signals an unrepresentable character.
+	static byte[] encodeOutputPassword(String pw, boolean utf8) {
+		if (utf8) {
+			return pw.getBytes(StandardCharsets.UTF_8);
+		}
+		return Passwords.utf8PasswordToPdfdoc(pw, true);
+	}
+
 	ErrorCode createOutput() throws DocumentException, IOException {
 		if (!isValid())
 			return ErrorCode.ERROR;
@@ -1366,8 +1381,12 @@ class TK_Session {
 			outputUserPw = Pdftk.promptForPassword("user", "the output PDF");
 		}
 
+		// AES-256 (PDF 2.0, security handler revision 6 / V5) expects UTF-8 encoded
+		// passwords, unlike the older handlers which use PDFDocEncoding.
+		boolean passwordUsesUtf8 = outputEncryptionStrength == EncryptionStrength.AES256;
+
 		if (!outputOwnerPw.isEmpty()) {
-			outputOwnerPwPdfdoc = Passwords.utf8PasswordToPdfdoc(outputOwnerPw, true);
+			outputOwnerPwPdfdoc = encodeOutputPassword(outputOwnerPw, passwordUsesUtf8);
 			if (outputOwnerPwPdfdoc == null) { // error
 				System.err.println("Error: Owner password used to encrypt output PDF includes");
 				System.err.println("   invalid characters.");
@@ -1376,7 +1395,7 @@ class TK_Session {
 		}
 
 		if (!outputUserPw.isEmpty()) {
-			outputUserPwPdfdoc = Passwords.utf8PasswordToPdfdoc(outputUserPw, true);
+			outputUserPwPdfdoc = encodeOutputPassword(outputUserPw, passwordUsesUtf8);
 			if (outputUserPwPdfdoc == null) { // error
 				System.err.println("Error: User password used to encrypt output PDF includes");
 				System.err.println("   invalid characters.");
@@ -1547,6 +1566,9 @@ class TK_Session {
 			break;
 		case ENCRYPT_AES128:
 			outputEncryptionStrength = EncryptionStrength.AES128;
+			break;
+		case ENCRYPT_AES256:
+			outputEncryptionStrength = EncryptionStrength.AES256;
 			break;
 		case FILT_UNCOMPRESS:
 			outputUncompress = true;

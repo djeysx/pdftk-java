@@ -347,11 +347,14 @@ OPTIONS
               you can use output to control the resulting PDF page filenames
               (described above).
 
-       [encrypt_40bit | encrypt_128bit | encrypt_aes128]
+       [encrypt_40bit | encrypt_128bit | encrypt_aes128 | encrypt_aes256]
               If an output PDF user or owner password is given, the output PDF
-              encryption algorithm defaults to AES-128. The weaker RC4 40-bit
-              and RC4 128-bit algorithms can be chosen by specifying
-              encrypt_40bit or encrypt_128bit (discouraged).
+              encryption algorithm defaults to AES-128. The stronger AES-256
+              algorithm (PDF 2.0, security handler revision 6) can be selected
+              with encrypt_aes256; note that older PDF readers may not support
+              it. The weaker RC4 40-bit and RC4 128-bit algorithms can be
+              chosen by specifying encrypt_40bit or encrypt_128bit
+              (discouraged).
 
        [allow <permissions>]
               Permissions are applied to the output PDF only if an encryption
@@ -498,6 +501,9 @@ EXAMPLES
        Apply RCA 40-bit encryption to output, revoking all permissions (the
        default). Set the owner PW to 'foopass'.
          pdftk 1.pdf 2.pdf cat output 3.pdf encrypt_40bit owner_pw foopass
+
+       Encrypt a PDF using AES-256 (PDF 2.0), setting the owner PW to 'foopass'
+         pdftk 1.pdf output 1.256.pdf encrypt_aes256 owner_pw foopass
 
        Join two files, one of which requires the password 'foopass'. The out-
        put is not encrypted.

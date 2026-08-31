@@ -70,7 +70,7 @@ enum Keyword {
 	INPUT_PW, OWNER_PW, USER_PW, USER_PERMS,
 
 	// output arg.s, only
-	ENCRYPT_40BIT, ENCRYPT_128BIT, ENCRYPT_AES128,
+	ENCRYPT_40BIT, ENCRYPT_128BIT, ENCRYPT_AES128, ENCRYPT_AES256,
 
 	// user permissions
 	PERM_PRINTING, PERM_MODIFY_CONTENTS, PERM_COPY_CONTENTS, PERM_MODIFY_ANNOTATIONS, PERM_FILLIN,
@@ -159,6 +159,10 @@ enum Keyword {
 				|| ss.equals("encrypt128_bit") || ss.equals("encrypt128_bits") || ss.equals("encrypt_128_bit")
 				|| ss.equals("encrypt_128_bits")) {
 			return Keyword.ENCRYPT_128BIT;
+		} else if (ss.equals("encrypt_aes_256") || ss.equals("encryptaes256") || ss.equals("encrypt256bit")
+				|| ss.equals("encrypt256bits") || ss.equals("encrypt_256bit") || ss.equals("encrypt_256bits")
+				|| ss.equals("encrypt_256_bit") || ss.equals("encrypt_256_bits")) {
+			return Keyword.ENCRYPT_AES256;
 		}
 
 		// user permissions; must follow USER_PERMS;

@@ -24,7 +24,9 @@
 package com.gitlab.pdftk_java;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 
 import org.openpdf.text.exceptions.BadPasswordException;
@@ -89,9 +91,9 @@ class InputPdf {
 					if (filename.equals("-")) {
 						if (buffer == null)
 							buffer = System.in.readAllBytes();
-						reader = new PdfReader(buffer, passwordBytes);
+						reader = openReader(buffer, null, passwordBytes);
 					} else {
-						reader = new PdfReader(filename, passwordBytes);
+						reader = openReader(null, filename, passwordBytes);
 					}
 				} else { // bad password
 					System.err.println("Error: Password used to decrypt " + role + " PDF:");
@@ -193,5 +195,21 @@ class InputPdf {
 		}
 
 		return openSuccess ? pr : null;
+	}
+
+	// Opens a PdfReader from either a byte buffer or a filename (exactly one is
+	// non-null). If the PDFDocEncoding password bytes are rejected, retries once
+	// with the UTF-8 encoding required by AES-256 (PDF 2.0, security handler
+	// revision 6). For an ASCII password both encodings are identical.
+	private PdfReader openReader(byte[] buffer, String path, byte[] passwordBytes) throws IOException {
+		try {
+			return buffer != null ? new PdfReader(buffer, passwordBytes) : new PdfReader(path, passwordBytes);
+		} catch (BadPasswordException bpe) {
+			byte[] utf8Bytes = password.getBytes(StandardCharsets.UTF_8);
+			if (Arrays.equals(utf8Bytes, passwordBytes)) {
+				throw bpe;
+			}
+			return buffer != null ? new PdfReader(buffer, utf8Bytes) : new PdfReader(path, utf8Bytes);
+		}
 	}
 }
