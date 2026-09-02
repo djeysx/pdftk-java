@@ -296,6 +296,23 @@ class Cat {
 		// open the doc
 		outputDoc.open();
 
+		// copy the Info dictionary metadata from the first input file, so we don't
+		// end up with OpenPDF's own default Producer marking
+		{
+			PdfReader firstReader = inputPdf.get(0).readers.get(0).second;
+			PdfObject firstInfoObj = PdfReader.getPdfObject(firstReader.getTrailer().get(PdfName.INFO));
+			PdfDictionary writerInfo = writer.getInfo();
+			if (writerInfo != null) {
+				writerInfo.remove(PdfName.PRODUCER);
+				if (firstInfoObj != null && firstInfoObj.isDictionary()) {
+					PdfDictionary infoCopy = writer.copyDictionaryPublic((PdfDictionary) firstInfoObj);
+					if (infoCopy != null) {
+						writerInfo.putAll(infoCopy);
+					}
+				}
+			}
+		}
+
 		// set any pdf version extensions we might have found
 		if (!extBaseVersions.isEmpty()) {
 			PdfDictionary extensionsDict = new PdfDictionary();

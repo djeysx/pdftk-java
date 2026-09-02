@@ -348,6 +348,11 @@ public class PdfCopyWithFileId extends PdfCopy {
 		PdfStamper stamper = new PdfStamper(reader, patched);
 		try {
 			reader.getTrailer().put(PdfName.ID, buildIdArray(desiredId));
+			// preserve the Producer already written in pass 1; without this, PdfStamper
+			// would append "; modified using OpenPDF x.y.z" on this second pass
+			Map<String, String> info = new HashMap<>();
+			info.put("Producer", reader.getInfo().get("Producer"));
+			stamper.setInfoDictionary(info);
 			stamper.close();
 		} finally {
 			reader.close();

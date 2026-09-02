@@ -30,6 +30,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.openpdf.text.DocumentException;
@@ -462,10 +463,13 @@ class Filter {
 			inputReader.removeUnusedObjects();
 
 			// done; write output
-			if (moreInfo.dict != null) {
-				Map<String, String> infoMap = moreInfo.dict;
-				writer.setInfoDictionary(infoMap);
+			Map<String, String> infoMap = moreInfo.dict != null ? moreInfo.dict : new HashMap<>();
+			if (!infoMap.containsKey("Producer")) {
+				// preserve the original Producer as-is; without this, OpenPDF appends
+				// "; modified using OpenPDF x.y.z" (or sets its own default) on close
+				infoMap.put("Producer", inputReader.getInfo().get("Producer"));
 			}
+			writer.setInfoDictionary(infoMap);
 		} finally {
 			writer.close();
 		}

@@ -117,8 +117,11 @@ class Burst {
 				writer.setFromReaderPublic(inputReader);
 
 				{ // copy the Info dictionary metadata
+					PdfDictionary writerInfo = writer.getInfo();
+					if (writerInfo != null) {
+						writerInfo.remove(PdfName.PRODUCER);
+					}
 					if (inputInfo != null) {
-						PdfDictionary writerInfo = writer.getInfo();
 						if (writerInfo != null) {
 							PdfDictionary infoCopy = writer.copyDictionaryPublic(inputInfo);
 							if (infoCopy != null) {
