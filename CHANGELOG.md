@@ -1,15 +1,31 @@
-## [3.4.0-SNAPSHOT] - 2026-07-11
+## [4.1.0] - 2026-09-02
+
+### Fixed
+ - Metadata modified by OpenPdf
+
+## [4.0.0] - 2026-09-02
 
 ### Added
  - Based on openPdf
  - AES-256 output encryption (`encrypt_aes256`)
- 
+ - Unit tests and code coverage (jacoco)
+ - Build of a fat jar and native-image configuration files
+
 ### Changed
  - Build with java 21
- - Build with maven
+ - Build with maven (CI updated)
+ - Updated libraries
+ - Methods and fields renamed to Java naming conventions
+ - Use JDK API where obvious
+ - Adjusted groupId and copyright headers
 
 ### Removed
  - Copy of old lowagi lib. code and resources
+
+### Fixed
+ - Crash when running without parameters
+ - Exception handling, unclosed resources and static calls
+ - Regression found by new tests
 
 ## [3.3.3] - 2022-09-22
 
