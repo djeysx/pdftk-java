@@ -77,7 +77,8 @@ details):
 - Updated dependencies (BouncyCastle, commons-lang3, commons-text).
 - General code modernization (Java naming conventions, resource handling,
   exception handling, formatting) with no intended functional change.
-- Maven `groupId` changed to `com.gitlab.djeysx`.
+- Maven `groupId` changed to `io.github.djeysx`.
+- Project migrated from GitLab to GitHub.
 
 ### Known differences with the original pdftk (C++)
 

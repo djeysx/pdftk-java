@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<!-- The Basics -->
-	<groupId>com.gitlab.djeysx</groupId>
+	<groupId>io.github.djeysx</groupId>
 	<version>4.1.0</version>
 	<artifactId>pdftk-java</artifactId>
 	<packaging>jar</packaging>

@@ -44,7 +44,7 @@ public class Pdftk {
 
 	private static String loadVersion() {
 		try (InputStream is = Pdftk.class
-				.getResourceAsStream("/META-INF/maven/com.gitlab.djeysx/pdftk-java/pom.properties")) {
+				.getResourceAsStream("/META-INF/maven/io.github.djeysx/pdftk-java/pom.properties")) {
 			if (is != null) {
 				Properties props = new Properties();
 				props.load(is);
