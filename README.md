@@ -101,11 +101,11 @@ derived from [pdftk](license_gpl_pdftk), also GPL-licensed.
 
 - Upstream fork: [pdftk-java](https://gitlab.com/pdftk-java/pdftk)
 - Original project: [pdftk (C++)](https://www.pdflabs.com/tools/pdftk-server/)
-- This fork: https://gitlab.com/djeysx/pdftk-java
+- This fork: https://github.com/djeysx/pdftk-java
 
 ## Bug reports / contributing
 
 Issues and feature requests can be reported on this fork's
-[GitLab repository](https://gitlab.com/djeysx/pdftk-java). Contributions are
-welcome as small, focused merge requests with a clear description of the
+[GitHub repository](https://github.com/djeysx/pdftk-java). Contributions are
+welcome as small, focused pull requests with a clear description of the
 change.

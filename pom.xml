@@ -12,7 +12,7 @@
 	<!-- More Project Information -->
 	<name>PDFtk Java</name>
 	<description>A fork of a port of pdftk into java</description>
-	<url>https://gitlab.com/djeysx/pdftk-java</url>
+	<url>https://github.com/djeysx/pdftk-java</url>
 
 	<properties>
 		<maven.compiler.source>21</maven.compiler.source>
